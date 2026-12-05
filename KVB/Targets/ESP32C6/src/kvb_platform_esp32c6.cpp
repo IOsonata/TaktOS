@@ -65,6 +65,16 @@ extern "C" KvbStatus kvb_platform_irq_probe_init(KvbPlatformIrqHandler handler, 
     s_ProbeArg = arg;
     KVB_ESP32C6_PROBE_REG = 0u;
 
+    /* The core has user mode and a CPU interrupt can be delegated to it
+     * through mideleg.  A delegated interrupt is never pending in machine
+     * mode: the matrix shows the request and the machine-mode pending bit
+     * stays clear.  Take this one back, as ESP-IDF does for every interrupt
+     * it allocates (esp_intr_alloc, RV_CLEAR_CSR(mideleg, BIT(intr))).
+     * Measured on the ESP32-C6-DevKitC-1: mideleg reads 0x111 after the boot
+     * ROM, so CPU interrupts 0, 4 and 8 are delegated. */
+    uint32_t bit = 1u << KVB_ESP32C6_PROBE_CPU_INT;
+    __asm__ volatile ("csrc mideleg, %0" :: "r"(bit) : "memory");
+
     if (!Esp32EnableSourceIrq(KVB_ESP32C6_PROBE_SOURCE, KVB_ESP32C6_PROBE_CPU_INT,
                               KVB_ESP32C6_PROBE_PRIO, kvb_esp32c6_probe_isr)) {
         return KVB_ERR_UNSUPPORTED;

@@ -44,7 +44,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 ^2 RV32 has no hardware exception frame push, so save/restore of x1-x31 + mepc + mstatus is a structural cost shared by all RTOSes on RV32. See `RISCV/README.md`.
 
-**RISC-V RV32 status (May 2026):** The `RISCV/rv32/` arch lib (`libTaktOS_RV32.a`) is the first deliverable RISC-V port. It builds for `rv32imac_zicsr / ilp32` and ships weak CLINT-based defaults for `TaktOSTickInit` and `TaktHalTrapDispatch` in `RISCV/rv32/src/TaktKernelRiscv.cpp`. Chips outside the standard CLINT layout (ESP32-C3 in particular) override both functions with strong defs. The port is compile-tested and the file structure mirrors the ARM ports; on-target validation (KVB / Thread-Metric on RV32 silicon) is pending. The legacy `RISCV/esp32c3/` tree is design-sketch only and is not built. Treat ARM as the production target and RV32 as bring-up.
+**RISC-V RV32 status (May 2026):** The `RISCV/rv32/` arch lib (`libTaktOS_RV32.a`) is the first deliverable RISC-V port. It builds for `rv32imac_zicsr / ilp32` and ships weak CLINT-based defaults for `TaktOSTickInit` and `TaktHalTrapDispatch` in `RISCV/rv32/src/TaktKernelRiscv.cpp`. Chips outside the standard CLINT layout (ESP32-C3 in particular) override both functions with strong defs. The file structure mirrors the ARM ports. On-target validation, December 2026: the KVB suite passes 12 of 12 on the ESP32-C6 (`KVB/Targets/ESP32C6`, chip-data CLINT variant). The weak CLINT defaults and the CLIC variant have not run on silicon, and Thread-Metric has not run on RV32. The legacy `RISCV/esp32c3/` tree is design-sketch only and is not built. Treat ARM as the production target and RV32 as bring-up.
 
 ---
 
@@ -426,7 +426,8 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] KVB suite TaktOS / FreeRTOS / ThreadX / Zephyr on nRF52832 and nRF54L15; 3-way on STM32F0308
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
 - [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - compile-tested, CLINT-based weak defaults, ESP32-C3 strong-def path
-- [ ] RISC-V RV32 on-target validation (KVB / Thread-Metric on RV32 silicon)
+- [x] RISC-V RV32 on-target validation, KVB on ESP32-C6 (12 of 12)
+- [ ] RISC-V RV32 Thread-Metric on RV32 silicon; KVB on a standard CLINT chip and on the CLIC variant (R9A02G021)
 - [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)
 - [ ] POSIX PSE51 functional test suite - pending KVB POSIX test group

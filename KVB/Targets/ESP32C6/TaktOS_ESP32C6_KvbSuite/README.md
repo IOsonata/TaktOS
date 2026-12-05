@@ -102,37 +102,44 @@ a thread (set by the last `mret`) and 3 in a handler.
 - coexistence: the log goes out through the IOsonata UART interrupt while the
   kernel runs, through the other entries of the same vector table.
 
-## Checked so far
+## Result on silicon
 
-- The generic RV32 code of this target (tick, switch, far vector table with
-  the stub of `takt_esp32c6_vectors.S`, a driver style handler on the external
-  interrupt, register integrity under preemption, the MPP test) runs on QEMU
-  `virt` with the QEMU CLINT addresses.
-- This project compiles and links against the IOsonata ESP32-C6 sources with
-  the command-line equivalent of the Eclipse settings. The linked image has
-  the table at a 256-byte boundary in executable RAM and the stub jumping to
-  `TaktArchTrapEntryT0Saved`.
+ESP32-C6-DevKitC-1, 160 MHz, Debug configuration, December 2026: 12 of 12
+tests pass (SCHED, SYNC, IPC, TIME and RT groups, the interrupt probe
+included).
 
-## Not verified yet
+What the run established:
 
-Nothing here has run on an ESP32-C6. The register values come from the
-Technical Reference Manual v1.2 (chapters 1.6 and 1.7) and the ESP-IDF
-register headers.
+- MTIME counts at the CPU clock. `TIME_SLEEP_001` shows no error against the
+  cycle counter over 80 samples. `KVB_ESP32C6_MTIME_HZ` stays 0.
+- MTIMECMP is a full 64-bit register. The run lasts well past 2^32 counts
+  (27 s at 160 MHz).
+- `mstatus.MPP` reads 0 in a thread and 3 in a handler, so `TaktOSInIsr()`
+  is right on this core.
+- The vector table and the far entry into the kernel work, for the tick, for
+  a switch requested by a thread and for a switch requested from a driver
+  interrupt.
+- `mideleg` reads 0x111 after the boot ROM: CPU interrupts 0, 4 and 8 are
+  delegated to user mode. A delegated interrupt is never pending in machine
+  mode. The probe (CPU interrupt 8) clears its bit, and `TaktEsp32c6Init()`
+  clears bits 3 and 7. A driver on a delegated CPU interrupt needs the same.
 
-- The clock of MTIME. The manual does not state it. The glue assumes the CPU
-  clock. If the TIME group reports a tick rate that is off by a constant
-  factor, set the measured rate in `KVB_ESP32C6_MTIME_HZ`.
-- MTIMECMP as a full 64-bit read/write register. The manual says so; the
-  ESP-IDF header marks the high words read only. If the system locks up in
-  the tick about 27 s after start (2^32 counts at 160 MHz), the high word is
-  not writable and the re-arm needs a 32-bit compare.
-- MSIP read-back. The blocking calls wait until MSIP reads 0 again. If it
-  does not read back the value written, set `SoftIntWait = 0` in
-  `takt_esp32c6.cpp`.
-- `mstatus.MPP` reading 0 in a thread. If every blocking call returns
-  `TAKTOS_ERR_INVALID`, set `IsrTest = TAKT_RISCV_ISR_TEST_NONE`.
-- Flash cache. The kernel runs from flash. Code that suspends the flash cache
-  must keep interrupts masked for that time, as the tick and the switch enter
-  flash code.
+Figures of that run, in CPU cycles: semaphore wake 303 min, 319 avg; queue
+wake 473 min, 721 avg; mutex wake 342 min, 662 avg; trigger to interrupt 242
+avg; interrupt to thread 384 avg.
+
+## Open points
+
+- Worst-case latencies have outliers that the Cortex-M targets do not show:
+  queue wake 15828 and mutex wake 20862 cycles maximum, and one 1-tick sleep
+  that woke 55200 cycles before its target. The cause is not established.
+  The kernel runs from flash through the cache, a cache miss on first
+  execution is the first thing to check (Release build, or the kernel in
+  executable RAM).
+- MSIP read-back. The blocking calls wait until MSIP reads 0 again. The run
+  passes, which does not tell whether the wait is taken. If MSIP does not
+  read back the value written, the wait ends at once and nothing breaks.
+- Flash cache. Code that suspends the flash cache must keep interrupts masked
+  for that time, as the tick and the switch enter flash code.
 - `TAKTOS_WAKE_TRACE_ENABLE` reads the `mcycle` CSR, which this core does not
   have. Leave it off on this target.

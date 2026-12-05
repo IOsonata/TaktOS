@@ -42,6 +42,12 @@ extern "C" bool TaktEsp32c6Init(uint32_t MtimeHz)
     clint.ChipMtvec      = 1u;      /* the table below, TaktOS leaves mtvec alone */
     clint.IsrTest        = TAKT_RISCV_ISR_TEST_MPP;     /* the core has user mode */
 
+    /* The core has user mode.  Keep the two kernel interrupts in machine
+     * mode whatever the boot ROM left in mideleg: a delegated interrupt is
+     * never pending in machine mode. */
+    uint32_t deleg = (1u << TAKT_ESP32C6_INT_SOFT) | (1u << TAKT_ESP32C6_INT_TIMER);
+    __asm__ volatile ("csrc mideleg, %0" :: "r"(deleg) : "memory");
+
     /* Masks the two interrupts in mie.  They are enabled by TaktOSStart(). */
     TaktRiscvClintConfig(&clint);
 

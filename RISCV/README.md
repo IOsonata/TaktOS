@@ -1,6 +1,6 @@
 # TaktOS RISC-V architecture layer
 
-**Status (May 2026):** the `RISCV/rv32/` arch lib is the first deliverable RISC-V port. It builds `libTaktOS_RV32.a` for `rv32imac_zicsr / ilp32` and ships CLINT-compatible weak defaults for `TaktOSTickInit` and `TaktHalTrapDispatch`. The port is compile-tested and follows the same file structure as the ARM ports; on-target validation (KVB / Thread-Metric on RV32 silicon) is pending. The legacy `RISCV/esp32c3/` tree is a design sketch only and is not built. Treat ARM as the production target and RV32 as bring-up.
+**Status (December 2026):** the `RISCV/rv32/` arch lib is the first deliverable RISC-V port. It builds `libTaktOS_RV32.a` for `rv32imac_zicsr / ilp32` and ships CLINT-compatible weak defaults for `TaktOSTickInit` and `TaktHalTrapDispatch`. The port follows the same file structure as the ARM ports. On-target validation, December 2026: the KVB suite passes 12 of 12 on the ESP32-C6 through the chip-data CLINT variant (`KVB/Targets/ESP32C6`). The weak CLINT defaults and the CLIC variant have not run on silicon, and Thread-Metric has not run on RV32. The legacy `RISCV/esp32c3/` tree is a design sketch only and is not built. Treat ARM as the production target and RV32 as bring-up.
 
 ---
 
@@ -153,12 +153,12 @@ The ESP32-C6 target is in `KVB/Targets/ESP32C6`. It carries the board glue
 (`takt_esp32c6.cpp`, `takt_esp32c6_vectors.S`): vector table, chip data and
 the interrupt probe.
 
-Status: the generic code runs on QEMU `virt` (tick rate, thread switch through
-the software interrupt, a far vector table, a driver style handler on the
-external interrupt, register integrity under preemption, the MPP test). The
-ESP32-C6 values come from the Technical Reference Manual and the ESP-IDF
-register headers and are not yet checked on silicon; the KVB run is that
-check.
+Status: validated on silicon. The KVB suite passes 12 of 12 on an
+ESP32-C6-DevKitC-1 at 160 MHz (December 2026), see
+`KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md`. The generic code
+also runs on QEMU `virt` (tick rate, thread switch through the software
+interrupt, a far vector table, a driver style handler on the external
+interrupt, register integrity under preemption, the MPP test).
 
 ## Thread stacks and blocking calls
 

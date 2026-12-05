@@ -26,7 +26,8 @@ drivers keep working.  It also fills the chip data of the RV32 library
 
 Values come from the ESP32-C6 Technical Reference Manual v1.2, chapters 1.6
 and 1.7, and from the register headers of ESP-IDF (soc/esp32c6/register/soc/
-clint_reg.h).  They are not yet verified on silicon.
+clint_reg.h).  Verified on an ESP32-C6-DevKitC-1 with the KVB suite, see
+TaktOS_ESP32C6_KvbSuite/README.md.
 
 @license MIT  Copyright (c) 2026 I-SYST inc.  All rights reserved.
 ----------------------------------------------------------------------------*/
