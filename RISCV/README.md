@@ -20,7 +20,7 @@ TaktOS keeps the RISC-V port split the same way as the ARM series:
 The kernel does not pull in a vendor HAL here. A target port contributes only
 what TaktOS itself needs:
 
-- thread frame sizing (`port_rv32.h` - 34-word frame: x1-x31 + mepc + mstatus, 136 B)
+- thread frame sizing (`port_rv32.h` - 32-word frame: x1, x3-x31 + mepc + mstatus, 128 B; x0 and sp are not stored)
 - deferred context-switch trigger (write 1 to `*g_TaktSoftIntReg`)
 - tick source (CLINT mtime / mtimecmp by default; strong override per chip)
 - trap dispatch (CLINT MSIP + MTIP by default; strong override per chip)
@@ -41,7 +41,7 @@ what TaktOS itself needs:
 ```
 RISCV/rv32/
 +-- include/
-|   +-- port_rv32.h               # 34-word frame layout, FP gate __riscv_flen
+|   +-- port_rv32.h               # 32-word frame layout, FP gate __riscv_flen
 |   +-- TaktKernelCore.h          # thin wrapper around ../include/TaktKernelCore.h
 |   +-- TaktKernelTick.h          # thin wrapper
 |   +-- TaktOSCriticalSection.h   # thin wrapper
@@ -50,7 +50,7 @@ RISCV/rv32/
 |                                 # FP context behind __riscv_flen
 |   +-- TaktKernelRiscv.cpp       # stack init + weak CLINT TaktOSTickInit
 |                                 # + weak CLINT TaktHalTrapDispatch
-+-- Eclipse/
++-- ioc/
     +-- Debug                     # libTaktOS_RV32.a (Debug)
     +-- Release                   # libTaktOS_RV32.a (Release)
 ```
@@ -62,7 +62,7 @@ RISCV/rv32/
 Pass the chip's software-interrupt MMIO address through `TaktOSCfg_t.SoftIntAddr`:
 
 ```c
-// CLINT-based chip (FE310, BL616, R9A02G021, ESP32-C6/H2):
+// CLINT-based chip (FE310, BL616, ESP32-C6/H2; R9A02G021 expected, not yet verified):
 TaktOSCfg_t cfg = { .KernClockHz = 16000000u };          // SoftIntAddr defaults to 0x02000000
 TaktOSInit(&cfg);
 
@@ -92,10 +92,10 @@ Three ABI variants are defined; only `rv32_ilp32` is shipped in this drop:
 | ABI | `-march` | `-mabi` | Status |
 |---|---|---|---|
 | rv32_ilp32 | `rv32imac_zicsr` | `ilp32` | Shipped (`libTaktOS_RV32.a`) |
-| rv32_ilp32f | `rv32imafc_zicsr` | `ilp32f` | Deferred until a target chip needs it |
-| rv32_ilp32d | `rv32imafdc_zicsr` | `ilp32d` | Deferred until a target chip needs it |
+| rv32_ilp32f | `rv32imafc_zicsr` | `ilp32f` | Code present, not built or tested |
+| rv32_ilp32d | `rv32imafdc_zicsr` | `ilp32d` | Code present, not built or tested |
 
-When an FP variant is added it becomes another build configuration in the same `RISCV/rv32/Eclipse/` project, not a separate arch directory. FP context save/restore in `ctx_switch.S` is already gated behind `__riscv_flen`.
+When an FP variant is added it becomes another build configuration in the same `RISCV/rv32/ioc/` project, not a separate arch directory. FP context save/restore in `ctx_switch.S` is already gated behind `__riscv_flen`.
 
 ## Toolchain
 

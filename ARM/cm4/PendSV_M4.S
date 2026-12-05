@@ -182,9 +182,11 @@ PendSV_Handler:
         /* -- 1. Save current thread ---------------------------------------- */
         MRS     r0, PSP
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT
         IT      EQ
         VSTMDBEQ r0!, {s16-s31}
+#endif
 
         STMDB   r0!, {r4-r11, lr}              /* save LR so restore uses incoming EXC_RETURN */
 
@@ -202,9 +204,11 @@ PendSV_Handler:
         /* -- 3. Restore next thread ---------------------------------------- */
         LDMIA   r0!, {r4-r11, lr}              /* lr = incoming thread's EXC_RETURN */
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT        /* test INCOMING thread's FPU state */
         IT      EQ
         VLDMIAEQ r0!, {s16-s31}
+#endif
 
         MSR     PSP, r0
 
@@ -249,9 +253,11 @@ PendSV_Handler_MPU:
         /* -- 1. Save current thread ---------------------------------------- */
         MRS     r0, PSP
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT
         IT      EQ
         VSTMDBEQ r0!, {s16-s31}
+#endif
 
         STMDB   r0!, {r4-r11, lr}              /* save LR so restore uses incoming EXC_RETURN */
 
@@ -269,9 +275,11 @@ PendSV_Handler_MPU:
         /* -- 3. Restore next thread ---------------------------------------- */
         LDMIA   r0!, {r4-r11, lr}              /* lr = incoming thread's EXC_RETURN */
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT        /* test INCOMING thread's FPU state */
         IT      EQ
         VLDMIAEQ r0!, {s16-s31}
+#endif
 
         MSR     PSP, r0
 

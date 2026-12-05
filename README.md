@@ -198,8 +198,8 @@ TaktOS/
 |   +-- rv32/                 # RV32IMAC arch lib - libTaktOS_RV32.a
 |   |   +-- src/ctx_switch.S          # SAFETY BOUNDARY - trap save/restore (rv32imac_zicsr)
 |   |   +-- src/TaktKernelRiscv.cpp   # stack init + weak CLINT tick / trap dispatch
-|   |   +-- include/port_rv32.h       # 34-word frame layout (x1-x31 + mepc + mstatus)
-|   |   +-- Eclipse/                  # Debug + Release configurations
+|   |   +-- include/port_rv32.h       # 32-word (128 B) frame layout (30 GP regs + mepc + mstatus)
+|   |   +-- ioc/                     # Debug + Release configurations
 |   +-- esp32c3/              # design sketch for non-CLINT RV32; not built
 +-- src/
 |   +-- taktos.cpp            # scheduler, init
@@ -300,7 +300,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://iocomposer.i
 
 After installing, open IOcomposer and load a TaktOS project:
 **File -> Open Projects from File System...** -> browse to
-`TaktOS/ARM/cm4/Eclipse/` (or another arch folder, e.g. `TaktOS/RISCV/rv32/Eclipse/`).
+`TaktOS/ARM/cm4/ioc/` (or another arch folder, e.g. `TaktOS/RISCV/rv32/ioc/`).
 
 ### Manual toolchain install
 
@@ -318,16 +318,16 @@ If you prefer to manage toolchains yourself:
 
 The TaktOS kernel **builds to a static library**, one `.a` per architecture variant. Your firmware is a **separate application project** that links against that library. Nothing from the kernel is merged into your source tree - no `taktos_config.h` to edit, no kernel generator, no devicetree.
 
-Kernel library builds live under `ARM/<arch>/Eclipse/<config>/` for ARM and `RISCV/rv32/Eclipse/<config>/` for RV32. Example: `ARM/cm4/Eclipse/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/Eclipse/Release/` builds `libTaktOS_RV32.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `Eclipse/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
+Kernel library builds live under `ARM/<arch>/ioc/<config>/` for ARM and `RISCV/rv32/ioc/<config>/` for RV32. Example: `ARM/cm4/ioc/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/ioc/Release/` builds `libTaktOS_RV32.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `ioc/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
 
 In your firmware's `.cproject` (or Makefile), link as:
 
-    -L .../ARM/cm4/Eclipse/ReleaseFPU
+    -L .../ARM/cm4/ioc/ReleaseFPU
     -lTaktOS_M4
     -I .../include          # public API: TaktOS.h, TaktOSThread.h, ...
     -I .../ARM/include      # arch types: TAKTOS_THREAD_STACK_LAYOUT_OVERHEAD
 
-For RV32 substitute `RISCV/rv32/Eclipse/Release` and `-lTaktOS_RV32` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
+For RV32 substitute `RISCV/rv32/ioc/Release` and `-lTaktOS_RV32` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
 
 The Thread-Metric and KVB projects under `Benchmark/ThreadMetric/` and `KVB/Targets/` are worked examples of this model on multiple MCUs.
 
@@ -389,7 +389,7 @@ A tick priority above an application ISR lets the tick pre-empt that ISR. Schedu
 
 Per-chip examples for `SoftIntAddr`:
 
-- CLINT-based chips (FE310, BL616, R9A02G021, ESP32-C6/H2): `0x02000000u` standard CLINT MSIP - or omit (default).
+- CLINT-based chips (FE310, BL616, ESP32-C6/H2): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
@@ -423,7 +423,7 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
 - [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - compile-tested, CLINT-based weak defaults, ESP32-C3 strong-def path
 - [ ] RISC-V RV32 on-target validation (KVB / Thread-Metric on RV32 silicon)
-- [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - added when a target chip needs them
+- [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)
 - [ ] POSIX PSE51 functional test suite - pending KVB POSIX test group
 - [ ] IEC 61508 SIL 2 certification campaign
