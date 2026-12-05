@@ -34,7 +34,7 @@ at MSIP.  mtime and mtimecmp are derived from that single address — no
 second config field is needed for CLINT chips.
 
 Standard MSIP base values:
-    FE310, Nuclei N-series, BL616, ESP32-C6/H2               0x02000000
+    FE310, Nuclei N-series, BL616                            0x02000000
     GD32VF103 (CLINT at non-standard base)                   0xD1000000
 
 Non-CLINT chips (ESP32-C3 — INTMTX + SYSTIMER) override TaktOSTickInit
@@ -102,10 +102,13 @@ static uint32_t s_clint_period = 0u;
 
 /* Software-interrupt trigger and clear values.  CLINT MSIP: write 1 to
  * trigger, write 0 to clear.  Chips with other semantics change these
- * through TaktRiscvClicConfig(). */
+ * through TaktRiscvClicConfig() or TaktRiscvClintConfig(). */
 extern "C" {
 uint32_t g_TaktSoftIntTrigVal = 1u;
 uint32_t g_TaktSoftIntClrVal  = 0u;
+/* 1: TaktOSCtxSwitchBlock() waits until the register no longer holds the
+ * trigger value.  Valid for a register that reads back what was written. */
+uint32_t g_TaktSoftIntWait    = 1u;
 }
 
 
@@ -153,12 +156,14 @@ static inline void taktClintWriteMtimecmp(volatile uint32_t *base, uint64_t v)
 
 /* ── 1. Bind mtvec ─────────────────────────────────────────────────────── */
 
-/* Set by TaktRiscvClicConfig() when the chip support owns mtvec and the
- * vector table.  mtvec is then left as the chip support installed it. */
+/* Set by TaktRiscvClicConfig() or TaktRiscvClintConfig() when the chip
+ * support owns mtvec and the vector table.  mtvec is then left as the chip
+ * support installed it. */
 extern "C" {
 uint32_t g_TaktMtvecByChip = 0u;
-/* Set by TaktRiscvClicConfig(): TaktOSInIsr() reads mintstatus.mil */
-uint32_t g_TaktRiscvUseMil = 0u;
+/* Test used by TaktOSInIsr(), TAKT_RISCV_ISR_TEST_xxx.  Set by
+ * TaktRiscvClicConfig() or TaktRiscvClintConfig(). */
+uint32_t g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_NONE;
 }
 
 extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)

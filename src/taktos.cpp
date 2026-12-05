@@ -165,7 +165,11 @@ static_assert(offsetof(TaktKernelCtx_t, pNextThread) == 4, "CTX_NEXT_THREAD brok
 //--- Idle thread -------------------------------------------------
 
 // Idle-thread usable payload above the reserved frame/guard overhead.
+// A port whose interrupt handlers run on the stack of the interrupted thread
+// sets a larger value in its TaktKernelCore.h.
+#ifndef TAKTOS_IDLE_THREAD_STACKSIZE
 #define TAKTOS_IDLE_THREAD_STACKSIZE      16u
+#endif
 
 // No special object alignment is required here.  TAKTOS_THREAD_MEM_SIZE()
 // already reserves the worst-case slack needed to align pStackBottom upward and

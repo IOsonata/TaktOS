@@ -35,6 +35,9 @@ what TaktOS itself needs:
   `TaktOSCtxSwitch` inlined as `*g_TaktSoftIntReg = 1`
 - `include/TaktKernelTick.h` - tick entry declaration for the trap path
 - `include/takt_riscv_port_api.h` - small target-port API surface
+- `include/TaktRiscvClic.h` - chip data for the generic CLIC code
+- `include/TaktRiscvClint.h` - chip data for a core-local timer and software
+  interrupt at chip-given addresses
 
 ## `RISCV/rv32/` - the deliverable port
 
@@ -62,7 +65,7 @@ RISCV/rv32/
 Pass the chip's software-interrupt MMIO address through `TaktOSCfg_t.SoftIntAddr`:
 
 ```c
-// CLINT-based chip (FE310, BL616, ESP32-C6/H2):
+// CLINT-based chip (FE310, BL616):
 TaktOSCfg_t cfg = { .KernClockHz = 16000000u };          // SoftIntAddr defaults to 0x02000000
 TaktOSInit(&cfg);
 
@@ -118,6 +121,62 @@ interrupt probe.
 
 Status: compile and link tested only. The R9A02G021 values come from the
 hardware manual and are not yet checked on silicon; the KVB run is that check.
+
+## Core-local timer at chip-given addresses (generic)
+
+Some chips have the machine timer and the machine software interrupt of a
+CLINT, but not at the standard register layout, or they keep a trap vector
+table of their own. The ESP32-C6 is one: MSIP at `0x20001800`, a timer control
+register at `+0x04`, mtime at `+0x08`, mtimecmp at `+0x10`, and a vectored
+only `mtvec`. The weak CLINT defaults do not fit such a chip.
+
+`rv32/src/TaktKernelClint.cpp` is the generic code for them. The chip supplies
+data only, through `TaktRiscvClintConfig()` (see `include/TaktRiscvClint.h`):
+mtime and mtimecmp addresses, software-interrupt register with its trigger and
+clear values, an optional timer control register, the mtime rate, the two
+interrupt numbers, who owns `mtvec`, and how `TaktOSInIsr()` is answered.
+
+- `ChipMtvec = 0`: TaktOS writes `mtvec` (direct mode) with
+  `TaktArchTrapEntry`.
+- `ChipMtvec = 1`: the chip support owns `mtvec`. Its entries for the two
+  interrupts go to `TaktArchTrapEntry`. A table that is out of range of a
+  `jal` to the kernel (table in RAM, kernel in flash) uses the second entry
+  point `TaktArchTrapEntryT0Saved`: the table entry allocates the frame and
+  stores `t0` itself, then jumps through `t0`. See `rv32/src/ctx_switch.S`.
+- `IsrTest = TAKT_RISCV_ISR_TEST_MPP`: for a core with user mode that runs
+  everything in machine mode. `mstatus.MPP` reads 0 in a thread and 3 in a
+  handler, `TaktOSInIsr()` uses it.
+- `SoftIntWait = 1`: the software-interrupt register reads back the value
+  written. A blocking call then waits on it until the switch is taken.
+
+The ESP32-C6 target is in `KVB/Targets/ESP32C6`. It carries the board glue
+(`takt_esp32c6.cpp`, `takt_esp32c6_vectors.S`): vector table, chip data and
+the interrupt probe.
+
+Status: the generic code runs on QEMU `virt` (tick rate, thread switch through
+the software interrupt, a far vector table, a driver style handler on the
+external interrupt, register integrity under preemption, the MPP test). The
+ESP32-C6 values come from the Technical Reference Manual and the ESP-IDF
+register headers and are not yet checked on silicon; the KVB run is that
+check.
+
+## Thread stacks and blocking calls
+
+This port has no interrupt stack. A trap builds its 128-byte frame on the
+stack of the interrupted thread, and the trap dispatch, the tick handler and
+every chip interrupt handler run below that frame on the same stack. Every
+thread stack, the idle thread included, needs room for the frame plus the
+deepest handler chain. The idle thread payload is
+`TAKTOS_IDLE_THREAD_STACKSIZE` in `include/TaktKernelCore.h`, 256 bytes; build
+the library with a larger value for a target with deeper handlers.
+
+The core recognises the software interrupt a few instructions after the store
+to the trigger register. `TaktOSCtxSwitchBlock()` in
+`include/TaktOSCriticalSection.h` therefore waits until the request has been
+taken, so that a blocking call does not read its wake result before the
+thread has blocked. The wait reads the trigger register back
+(`g_TaktSoftIntWait`, on for a CLINT MSIP, off for the CLIC variant until the
+register behaviour of the chip is known).
 
 ## FP variants
 

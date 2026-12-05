@@ -26,9 +26,10 @@ declarations in TaktOSCriticalSection.h (TaktOSCtxSwitch, TaktOSStartFirst).
 /* Port-specific default for TaktOSCfg_t.SoftIntAddr.
  * Used by TaktOSInit() when the application leaves the field 0.
  * RV32 default = standard CLINT MSIP base, per the RISC-V Privileged Spec
- * reference (SiFive E series, Nuclei N100/N200/N300, BL616, Renesas
- * ESP32-C6/H2, etc.).  Chips with CLINT at a non-standard base
- * (GD32VF103 at 0xD1000000) or no CLINT at all (ESP32-C3 - uses
+ * reference (SiFive E series, Nuclei N100/N200/N300, BL616, etc.).  Chips
+ * with CLINT at a non-standard base (GD32VF103 at 0xD1000000), with the
+ * CLINT registers at another layout (ESP32-C6 - MSIP at 0x20001800, see
+ * TaktRiscvClint.h) or no CLINT at all (ESP32-C3 - uses
  * SYSTEM_CPU_INTR_FROM_CPU_0 at 0x600C0014) supply the value explicitly in
  * cfg.SoftIntAddr. */
 #define TAKT_DEFAULT_SOFT_INT_ADDR     0x02000000u
@@ -42,8 +43,20 @@ declarations in TaktOSCriticalSection.h (TaktOSCtxSwitch, TaktOSStartFirst).
 #define TAKTOS_THREAD_INIT_FRAME_SIZE  TAKT_RISCV_THREAD_INIT_FRAME_SIZE
 #define TAKTOS_THREAD_INIT_ALIGN_SLACK TAKT_RISCV_THREAD_INIT_ALIGN_SLACK
 
-/* Idle-thread usable payload above the reserved frame/guard overhead. */
-#define TAKTOS_IDLE_THREAD_STACKSIZE   16u
+/* Idle-thread usable payload above the reserved frame/guard overhead.
+ *
+ * This port has no interrupt stack.  A trap builds its frame on the stack of
+ * the interrupted thread and TaktHalTrapDispatch, the tick handler and every
+ * chip interrupt handler then run below that frame, on the same stack.  This
+ * holds for the idle thread too.  The kernel tick path alone needs 64 bytes
+ * below the frame (rv32imac, -Os), so the 16 bytes of the Cortex-M ports let
+ * the first tick taken in the idle thread write over the idle TCB.
+ *
+ * 256 covers the kernel paths and a plain driver handler.  A target with
+ * deeper interrupt handlers builds the library with a larger value. */
+#ifndef TAKTOS_IDLE_THREAD_STACKSIZE
+#define TAKTOS_IDLE_THREAD_STACKSIZE   256u
+#endif
 
 #include "TaktOSCriticalSection.h"
 

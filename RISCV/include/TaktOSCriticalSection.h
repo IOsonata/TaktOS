@@ -88,12 +88,15 @@ TAKT_ALWAYS_INLINE void TaktOSEnableInterrupts(void)
  *
  * g_TaktSoftIntReg is set once by TaktOSInit() from Cfg->SoftIntAddr.
  * Per-chip examples (in the application's TaktOSCfg_t):
- *     CLINT-based (FE310, BL616, ESP32-C6/H2):
+ *     CLINT-based (FE310, BL616):
  *         .SoftIntAddr = 0x02000000u,    // standard CLINT MSIP
  *     GD32VF103 (CLINT at non-standard base):
  *         .SoftIntAddr = 0xD1000000u,
  *     ESP32-C3 (no CLINT, uses INTMTX-routed SYSTEM register):
  *         .SoftIntAddr = 0x600C0014u,    // SYSTEM_CPU_INTR_FROM_CPU_0
+ *     ESP32-C6 (CLINT registers at a chip-specific layout, see
+ *     TaktRiscvClint.h):
+ *         .SoftIntAddr = 0x20001800u,    // MSIP
  *
  * Hot-path cost is one load of the global pointer + one store to MMIO
  * (~3-4 cy), fully inlined at every call site.  Called from TaktReadyTask /
@@ -109,7 +112,8 @@ extern volatile uint32_t *g_TaktSoftIntReg;
 /* Value written to g_TaktSoftIntReg to trigger the software interrupt, and
  * the value written to clear it.  Defaults are 1 and 0 (CLINT MSIP).  A chip
  * whose register has other semantics sets them through TaktRiscvClicConfig()
- * (see TaktRiscvClic.h).  Cost over a constant store: one extra load. */
+ * or TaktRiscvClintConfig() (see TaktRiscvClic.h, TaktRiscvClint.h).  Cost
+ * over a constant store: one extra load. */
 extern uint32_t g_TaktSoftIntTrigVal;
 extern uint32_t g_TaktSoftIntClrVal;
 
@@ -118,27 +122,92 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitch(void)
     *g_TaktSoftIntReg = g_TaktSoftIntTrigVal;
 }
 
+/* Switch request from a blocking path: trigger, then wait until the software
+ * interrupt has been taken.
+ *
+ * A blocking slow path reads its wake result (WakeReason, ...) right after
+ * the request.  The core recognises the interrupt some instructions after
+ * the store to the trigger register, so without a wait the thread reads the
+ * result before it has blocked.  Same purpose as the DSB + ISB of the
+ * Cortex-M ports.
+ *
+ * The trap dispatch writes the clear value before it switches, so the
+ * register holds the trigger value exactly while the request is pending.
+ * The wait ends as well when interrupts are masked: the request is then
+ * taken when the caller unmasks them, as before.
+ *
+ * g_TaktSoftIntWait is 1 when the register reads back what was written
+ * (CLINT MSIP).  A chip configuration sets it to 0 when that is not known,
+ * the call is then a plain TaktOSCtxSwitch(). */
+extern uint32_t g_TaktSoftIntWait;
+
+#define TAKT_HAS_CTX_SWITCH_BLOCK   1
+
+TAKT_ALWAYS_INLINE void TaktOSCtxSwitchBlock(void)
+{
+    volatile uint32_t *reg = g_TaktSoftIntReg;
+    uint32_t trig = g_TaktSoftIntTrigVal;
+
+    *reg = trig;
+
+    if (g_TaktSoftIntWait != 0u) {
+        while (*reg == trig) {
+            uint32_t mstatus;
+            __asm__ volatile ("csrr %0, mstatus" : "=r"(mstatus));
+            if ((mstatus & 0x8u) == 0u) {
+                break;
+            }
+        }
+    }
+    __asm__ volatile ("" ::: "memory");
+}
+
 /* Interrupt context test.
  *
  * Plain RISC-V has no architectural equivalent to Cortex-M's IPSR, so the
  * default returns false and the blocking APIs treat the caller as a thread.
+ * g_TaktRiscvIsrTest selects a test when the chip offers one.  It is set by
+ * the chip configuration call, never by the application:
  *
- * A CLIC provides mintstatus (CSR 0x346) whose mil field (bits 31:24) is the
- * level of the interrupt being served, 0 in thread context.  The CLIC
- * variant of the arch library, TaktRiscvClicConfig(), sets g_TaktRiscvUseMil
- * and the test below then uses it.  A port with another way to know can
- * define TAKT_RISCV_PORT_HAS_IN_ISR=1 and supply its own TaktOSInIsr(). */
+ * TAKT_RISCV_ISR_TEST_MIL
+ *   A CLIC provides mintstatus (CSR 0x346) whose mil field (bits 31:24) is
+ *   the level of the interrupt being served, 0 in thread context.  Set by
+ *   TaktRiscvClicConfig().
+ *
+ * TAKT_RISCV_ISR_TEST_MPP
+ *   For a core that implements user mode and runs everything in machine
+ *   mode.  A trap sets mstatus.MPP to the mode it came from, machine (3).
+ *   mret sets MPP to the least privileged mode, user (0).  Every thread is
+ *   entered by mret, so MPP reads 0 in a thread and 3 in a handler.  It does
+ *   not work on a machine-mode-only core, where MPP always reads 3.
+ *   Selected through TaktRiscvClintCfg_t.IsrTest.
+ *
+ * A port with another way to know can define TAKT_RISCV_PORT_HAS_IN_ISR=1
+ * and supply its own TaktOSInIsr(). */
+#define TAKT_RISCV_ISR_TEST_NONE    0u
+#define TAKT_RISCV_ISR_TEST_MIL     1u
+#define TAKT_RISCV_ISR_TEST_MPP     2u
+
 #ifndef TAKT_RISCV_PORT_HAS_IN_ISR
-extern uint32_t g_TaktRiscvUseMil;
+extern uint32_t g_TaktRiscvIsrTest;
 
 TAKT_ALWAYS_INLINE bool TaktOSInIsr(void)
 {
-    if (g_TaktRiscvUseMil == 0u) {
+    uint32_t test = g_TaktRiscvIsrTest;
+
+    if (test == TAKT_RISCV_ISR_TEST_NONE) {
         return false;
     }
-    uint32_t mintstatus;
-    __asm__ volatile ("csrr %0, 0x346" : "=r"(mintstatus));
-    return (mintstatus >> 24) != 0u;
+
+    uint32_t v;
+
+    if (test == TAKT_RISCV_ISR_TEST_MIL) {
+        __asm__ volatile ("csrr %0, 0x346" : "=r"(v));
+        return (v >> 24) != 0u;
+    }
+
+    __asm__ volatile ("csrr %0, mstatus" : "=r"(v));
+    return (v & 0x1800u) != 0u;
 }
 #endif
 

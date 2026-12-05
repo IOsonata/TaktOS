@@ -48,8 +48,9 @@ extern "C" int  TaktHalTrapDispatch(void);
 /* Shared with TaktKernelRiscv.cpp */
 extern "C" uint32_t g_TaktSoftIntTrigVal;
 extern "C" uint32_t g_TaktSoftIntClrVal;
+extern "C" uint32_t g_TaktSoftIntWait;
 extern "C" uint32_t g_TaktMtvecByChip;
-extern "C" uint32_t g_TaktRiscvUseMil;
+extern "C" uint32_t g_TaktRiscvIsrTest;
 
 #define TAKT_CLIC_INTIP_OFF         0x1000u
 #define TAKT_CLIC_INTIE_OFF         0x1001u
@@ -141,8 +142,9 @@ extern "C" void TaktRiscvClicConfig(const TaktRiscvClicCfg_t *pCfg)
 
     g_TaktSoftIntTrigVal = pCfg->SoftIntTrigVal;
     g_TaktSoftIntClrVal  = pCfg->SoftIntClrVal;
+    g_TaktSoftIntWait    = 0u;   /* read-back of the register is chip specific */
     g_TaktMtvecByChip    = (pCfg->Vectored != 0u) ? 1u : 0u;
-    g_TaktRiscvUseMil    = 1u;   /* a CLIC has mintstatus */
+    g_TaktRiscvIsrTest   = TAKT_RISCV_ISR_TEST_MIL;   /* a CLIC has mintstatus */
 
     s_ClicValid = (pCfg->ClicBase != 0u) && (pCfg->MtimeAddr != 0u) &&
                   (pCfg->MtimecmpAddr != 0u);

@@ -391,8 +391,9 @@ A tick priority above an application ISR lets the tick pre-empt that ISR. Schedu
 
 Per-chip examples for `SoftIntAddr`:
 
-- CLINT-based chips (FE310, BL616, ESP32-C6/H2): `0x02000000u` standard CLINT MSIP - or omit (default).
+- CLINT-based chips (FE310, BL616): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
+- ESP32-C6 (CLINT registers at a chip-specific layout): `0x20001800u` MSIP, with `TaktRiscvClintConfig()` for the timer registers. See `RISCV/README.md`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
 Stack overflow detection (paint+check guard word) is always active. MPU/PMP guard regions are library build options, not application defines.

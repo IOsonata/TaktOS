@@ -9,6 +9,11 @@
  *                        calls TaktHalTrapDispatch, performs the scheduler
  *                        swap if requested, restores the frame, and mret's.
  *
+ *   TaktArchTrapEntryT0Saved
+ *                        same handler, entered after the caller has
+ *                        allocated the frame and stored t0.  For vector
+ *                        tables too far away for a jal.
+ *
  *   TaktOSStartFirst   — called once by TaktOSStart() to launch the highest-
  *                        priority ready task.  Loads its initial frame and
  *                        mret's into it.  Never returns.
@@ -250,6 +255,22 @@ TaktArchTrapEntry:
         /* ── 1. Save x5 (t0) BEFORE using it as a scratch for csrr ──────── */
         addi    sp, sp, -FRAME_SIZE
         sw      x5,  FRAME_T0(sp)
+
+        /* Second entry point, for a chip vector table that is out of range
+         * of a jal to this code (for example a table in RAM with the kernel
+         * in flash).  A far jump needs a scratch register.  The table entry
+         * does the two instructions above itself, then is free to use t0:
+         *
+         *      addi    sp, sp, -FRAME_SIZE
+         *      sw      t0, FRAME_T0(sp)
+         *      lui     t0, %hi(TaktArchTrapEntryT0Saved)
+         *      jr      %lo(TaktArchTrapEntryT0Saved)(t0)
+         *
+         * Entered with the frame allocated and t0 stored in it.  Every other
+         * register still holds the interrupted value.  No code is added to
+         * the normal path. */
+        .global TaktArchTrapEntryT0Saved
+TaktArchTrapEntryT0Saved:
 
         /* ── 2. Save mepc and mstatus (use t0 as scratch) ───────────────── */
         csrr    x5,  mepc
