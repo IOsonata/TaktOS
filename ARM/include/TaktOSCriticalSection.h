@@ -65,6 +65,7 @@ TAKT_ALWAYS_INLINE void     TaktOSDisableInterrupts(void) {}
 TAKT_ALWAYS_INLINE void     TaktOSEnableInterrupts(void) {}
 TAKT_ALWAYS_INLINE bool     TaktOSInIsr(void) { return false; }
 TAKT_ALWAYS_INLINE bool     TaktOSYieldMustDefer(void) { return false; }
+TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void) { return 0u; }
 
 #else //  ARM Cortex-M target path 
 
@@ -129,6 +130,19 @@ TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void) {
     __asm__ volatile ("MRS %0, PRIMASK" : "=r"(primask));
     return ((ipsr & 0x1FFu) != 0u) || ((primask & 1u) != 0u);
 }
+
+/* Free-running CPU cycle counter for the wake-trace diagnostics
+ * (TAKTOS_WAKE_TRACE_ENABLE only).  Cortex-M3 and later: DWT CYCCNT, which
+ * the application must enable (DEMCR.TRCENA and DWT_CTRL.CYCCNTENA).
+ * Cortex-M0/M0+ has no DWT; returns 0. */
+#if defined(__ARM_ARCH_6M__)
+TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void) { return 0u; }
+#else
+TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void)
+{
+    return *((volatile uint32_t *)0xE0001004u);
+}
+#endif
 
 #endif // TAKT_ARCH_STUB / x86 vs ARM
 

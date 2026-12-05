@@ -106,11 +106,7 @@ TaktOSWakeTrace_t g_TaktWakeTrace;
 
 static inline uint32_t TaktWakeTraceCycleCount(void)
 {
-#if defined(TAKT_ARCH_STUB) || defined(__x86_64__) || defined(__i386__) || defined(__riscv)
-    return 0u;
-#else
-    return *((volatile uint32_t*)0xE0001004u);   // DWT CYCCNT
-#endif
+    return TaktOSCycleCount();   // port-specific, see TaktOSCriticalSection.h
 }
 
 extern "C" uint32_t TaktOSWakeTraceSupported(void)

@@ -142,6 +142,15 @@ TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void)
     return ((mstatus & 0x8u) == 0u) || TaktOSInIsr();
 }
 
+/* Free-running CPU cycle counter for the wake-trace diagnostics
+ * (TAKTOS_WAKE_TRACE_ENABLE only).  Reads the low word of the mcycle CSR. */
+TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void)
+{
+    uint32_t c;
+    __asm__ volatile ("csrr %0, mcycle" : "=r"(c));
+    return c;
+}
+
 /* First-task launcher, defined in ctx_switch.S.  Loads the initial frame
  * built by TaktKernelStackInit() and issues mret to enter the highest
  * priority ready task.  Never returns. */
