@@ -153,8 +153,20 @@ static inline void taktClintWriteMtimecmp(volatile uint32_t *base, uint64_t v)
 
 /* ── 1. Bind mtvec ─────────────────────────────────────────────────────── */
 
+/* Set by TaktRiscvClicConfig() when the chip support owns mtvec and the
+ * vector table.  mtvec is then left as the chip support installed it. */
+extern "C" {
+uint32_t g_TaktMtvecByChip = 0u;
+/* Set by TaktRiscvClicConfig(): TaktOSInIsr() reads mintstatus.mil */
+uint32_t g_TaktRiscvUseMil = 0u;
+}
+
 extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
 {
+    if (g_TaktMtvecByChip != 0u) {
+        return false;
+    }
+
     /* Direct mode mtvec — low 2 bits = 00.  When HandlerBaseAddr is 0 the
      * arch lib's own TaktArchTrapEntry receives all traps.  Non-zero means
      * the application owns its own trap base (custom vector table or a

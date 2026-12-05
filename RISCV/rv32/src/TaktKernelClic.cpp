@@ -18,9 +18,13 @@ CLIC register layout used (RISC-V CLIC specification, offsets from base):
     clicintattr[i]  base + 0x1002 + 4*i        shv, trig, 1 byte
     clicintctl[i]   base + 0x1003 + 4*i        level and priority, 1 byte
 
-Interrupts are taken in non-vectored mode: all of them enter at the mtvec
-base (TaktArchTrapEntry).  The edge-latched pending bit is cleared here
+Vectored = 0: interrupts are taken non-vectored, all of them enter at the
+mtvec base (TaktArchTrapEntry).  The edge-latched pending bit is cleared here
 because a non-vectored entry does not clear it.
+
+Vectored = 1: the chip support owns mtvec and the vector table.  The two
+interrupts are hardware vectored (the CLIC clears the pending bit on entry)
+and the chip table entries jump to TaktArchTrapEntry, which reads mcause.
 
 mcause in CLIC mode carries extra state bits (minhv, mpp, mpie, mpil) above
 the exception code.  Only bit 31 and bits 15:0 are decoded.
@@ -44,14 +48,18 @@ extern "C" int  TaktHalTrapDispatch(void);
 /* Shared with TaktKernelRiscv.cpp */
 extern "C" uint32_t g_TaktSoftIntTrigVal;
 extern "C" uint32_t g_TaktSoftIntClrVal;
+extern "C" uint32_t g_TaktMtvecByChip;
+extern "C" uint32_t g_TaktRiscvUseMil;
 
 #define TAKT_CLIC_INTIP_OFF         0x1000u
 #define TAKT_CLIC_INTIE_OFF         0x1001u
 #define TAKT_CLIC_INTATTR_OFF       0x1002u
+#define TAKT_CLIC_INTCTL_OFF        0x1003u
 #define TAKT_CLIC_INT_STRIDE        4u
 
-/* clicintattr: shv = 0 (non-vectored), trig = 01 (positive edge) */
+/* clicintattr: trig = 01 (positive edge), shv = 0 non-vectored, 1 vectored */
 #define TAKT_CLIC_ATTR_NONVEC_EDGE  0x02u
+#define TAKT_CLIC_ATTR_VEC_EDGE     0x03u
 
 /* mtvec mode bits for CLIC mode */
 #define TAKT_MTVEC_MODE_CLIC        0x3u
@@ -78,7 +86,7 @@ static inline volatile uint8_t *taktClicByte(uint32_t off, uint32_t id)
 
 static inline uint64_t taktClicReadMtime(void)
 {
-    /* RV32 64-bit read: re-read the high word to guard against a carry
+    /* RV32 64-bit read: re-read the high word to detect a carry
      * between the two 32-bit reads. */
     volatile uint32_t *lo = (volatile uint32_t *)s_Clic.MtimeAddr;
     volatile uint32_t *hi = (volatile uint32_t *)(s_Clic.MtimeAddr + 4u);
@@ -109,9 +117,13 @@ static inline void taktClicWriteMtimecmp(uint64_t v)
     *hi = (uint32_t)(v >> 32);
 }
 
-static void taktClicEnableInt(uint32_t id)
+static void taktClicEnableInt(uint32_t id, uint8_t ctl)
 {
-    *taktClicByte(TAKT_CLIC_INTATTR_OFF, id) = TAKT_CLIC_ATTR_NONVEC_EDGE;
+    *taktClicByte(TAKT_CLIC_INTIE_OFF,   id) = 0u;
+    *taktClicByte(TAKT_CLIC_INTATTR_OFF, id) = (s_Clic.Vectored != 0u)
+                                               ? TAKT_CLIC_ATTR_VEC_EDGE
+                                               : TAKT_CLIC_ATTR_NONVEC_EDGE;
+    *taktClicByte(TAKT_CLIC_INTCTL_OFF,  id) = ctl;
     *taktClicByte(TAKT_CLIC_INTIP_OFF,   id) = 0u;
     *taktClicByte(TAKT_CLIC_INTIE_OFF,   id) = 1u;
 }
@@ -129,6 +141,8 @@ extern "C" void TaktRiscvClicConfig(const TaktRiscvClicCfg_t *pCfg)
 
     g_TaktSoftIntTrigVal = pCfg->SoftIntTrigVal;
     g_TaktSoftIntClrVal  = pCfg->SoftIntClrVal;
+    g_TaktMtvecByChip    = (pCfg->Vectored != 0u) ? 1u : 0u;
+    g_TaktRiscvUseMil    = 1u;   /* a CLIC has mintstatus */
 
     s_ClicValid = (pCfg->ClicBase != 0u) && (pCfg->MtimeAddr != 0u) &&
                   (pCfg->MtimecmpAddr != 0u);
@@ -159,17 +173,19 @@ extern "C" void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz,
 
     s_ClicPeriod = clk / TickHz;
 
-    /* CLIC mode: keep the base already installed by TaktKernelHandlerAssign,
-     * set the mode bits. */
-    uint32_t tvec;
-    __asm__ volatile ("csrr %0, mtvec" : "=r"(tvec));
-    tvec = (tvec & TAKT_MTVEC_BASE_MASK) | TAKT_MTVEC_MODE_CLIC;
-    __asm__ volatile ("csrw mtvec, %0" :: "r"(tvec) : "memory");
+    if (s_Clic.Vectored == 0u) {
+        /* CLIC mode: keep the base already installed by TaktKernelHandlerAssign,
+         * set the mode bits. */
+        uint32_t tvec;
+        __asm__ volatile ("csrr %0, mtvec" : "=r"(tvec));
+        tvec = (tvec & TAKT_MTVEC_BASE_MASK) | TAKT_MTVEC_MODE_CLIC;
+        __asm__ volatile ("csrw mtvec, %0" :: "r"(tvec) : "memory");
+    }
 
     taktClicWriteMtimecmp(taktClicReadMtime() + s_ClicPeriod);
 
-    taktClicEnableInt(s_TimerId);
-    taktClicEnableInt(s_SoftId);
+    taktClicEnableInt(s_TimerId, s_Clic.TimerIntCtl);
+    taktClicEnableInt(s_SoftId,  s_Clic.SoftIntCtl);
 }
 
 

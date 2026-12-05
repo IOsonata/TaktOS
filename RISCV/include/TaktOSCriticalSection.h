@@ -118,17 +118,28 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitch(void)
     *g_TaktSoftIntReg = g_TaktSoftIntTrigVal;
 }
 
-/* RISC-V has no architectural equivalent to Cortex-M's IPSR.  A target
- * port that needs the blocking-from-ISR safety check must override this
- * inline by defining TAKT_RISCV_PORT_HAS_IN_ISR=1 and supplying its own
- * TaktOSInIsr() - e.g. via a software-maintained ISR-nesting counter
- * incremented in the trap entry stub and decremented on exit, or via a
- * platform-specific status register read.  Default returns false; the
- * blocking APIs treat the caller as a thread context.  This is acceptable
- * for bring-up but a target intended for SIL 2 / ASIL D certification
- * must override it. */
+/* Interrupt context test.
+ *
+ * Plain RISC-V has no architectural equivalent to Cortex-M's IPSR, so the
+ * default returns false and the blocking APIs treat the caller as a thread.
+ *
+ * A CLIC provides mintstatus (CSR 0x346) whose mil field (bits 31:24) is the
+ * level of the interrupt being served, 0 in thread context.  The CLIC
+ * variant of the arch library, TaktRiscvClicConfig(), sets g_TaktRiscvUseMil
+ * and the test below then uses it.  A port with another way to know can
+ * define TAKT_RISCV_PORT_HAS_IN_ISR=1 and supply its own TaktOSInIsr(). */
 #ifndef TAKT_RISCV_PORT_HAS_IN_ISR
-TAKT_ALWAYS_INLINE bool TaktOSInIsr(void) { return false; }
+extern uint32_t g_TaktRiscvUseMil;
+
+TAKT_ALWAYS_INLINE bool TaktOSInIsr(void)
+{
+    if (g_TaktRiscvUseMil == 0u) {
+        return false;
+    }
+    uint32_t mintstatus;
+    __asm__ volatile ("csrr %0, 0x346" : "=r"(mintstatus));
+    return (mintstatus >> 24) != 0u;
+}
 #endif
 
 /* Returns true when TaktOSThreadYield() must not rotate the run queue now:

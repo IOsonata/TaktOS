@@ -92,13 +92,32 @@ timer block, such as the Renesas R9A02G021, use the generic CLIC code in
 `rv32/src/TaktKernelClic.cpp` instead of the CLINT defaults. The chip supplies
 data only, through `TaktRiscvClicConfig()` (see `include/TaktRiscvClic.h`):
 CLIC base, mtime and mtimecmp addresses, software-interrupt register with its
-trigger and clear values, interrupt IDs, and an optional timer control
-register. The software-interrupt trigger costs one extra load over the CLINT
-constant store. `TaktArchTrapEntry` is 64-byte aligned because the CLIC
-`mtvec` base is bits 31:6.
+trigger and clear values, interrupt IDs, the clicintctl level of the two
+interrupts, and an optional timer control register. The software-interrupt
+trigger costs one extra load over the CLINT constant store.
 
-Status: compile-tested only. The R9A02G021 values in `TaktRiscvClic.h` come
-from the hardware manual and are not yet checked on silicon.
+Two ways to take the interrupts, selected by `Vectored`:
+
+- `Vectored = 0`: TaktOS owns `mtvec`. Both interrupts are non-vectored and
+  enter at `TaktArchTrapEntry`, which is 64-byte aligned because the CLIC
+  `mtvec` base is bits 31:6.
+- `Vectored = 1`: the chip support owns `mtvec` and the vector table
+  (`mtvt`), as the IOsonata R9A02G021 start-up does. TaktOS does not write
+  `mtvec`. The two interrupts are hardware vectored and the chip table
+  entries for them must jump to `TaktArchTrapEntry`. The IOsonata drivers
+  keep working.
+
+The software interrupt must be the lowest level in use: it performs the thread
+switch after every other handler has returned. `TaktOSInIsr()` reads
+`mintstatus.mil` on a CLIC (non-zero inside a handler), enabled by
+`TaktRiscvClicConfig()`.
+
+The KVB suite for the R9A02G021 is in `KVB/Targets/R9A02G021`. It carries the
+board glue (`takt_r9a02g021.cpp`): vector entries, CLIC configuration and the
+interrupt probe.
+
+Status: compile and link tested only. The R9A02G021 values come from the
+hardware manual and are not yet checked on silicon; the KVB run is that check.
 
 ## FP variants
 

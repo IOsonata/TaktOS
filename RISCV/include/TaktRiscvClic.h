@@ -22,6 +22,9 @@ Usage, before TaktOSInit():
         .MtimeHz         = 0u,            // 0 = use KernClockHz
         .SoftIntId       = 0u,            // 0 = 3
         .TimerIntId      = 0u,            // 0 = 7
+        .SoftIntCtl      = 0x1Fu,         // level 1 of 16, lowest: switch last
+        .TimerIntCtl     = 0x8Fu,         // level 8 of 16
+        .Vectored        = 1u,            // chip support owns mtvec and mtvt
     };
     TaktRiscvClicConfig(&clic);
 
@@ -31,8 +34,15 @@ Usage, before TaktOSInit():
 Notes:
  - The values above are the R9A02G021 numbers taken from its hardware
    manual, chapter 2.  Check them against the manual before first use.
- - mtvec is put in CLIC mode by TaktOSTickInit (mode bits 0b11, base from
-   the current mtvec).  TaktArchTrapEntry is 64-byte aligned for this.
+ - Vectored = 0: mtvec is put in CLIC mode by TaktOSTickInit (mode bits
+   0b11, base from the current mtvec).  TaktArchTrapEntry is 64-byte aligned
+   for this.
+ - Vectored = 1: TaktOS does not write mtvec.  The chip support keeps its own
+   trap entry and vector table, so its drivers keep working.  The table
+   entries of the two interrupts jump to TaktArchTrapEntry.
+ - clicintctl sets the interrupt level.  A level of 0 may never be taken, so
+   give both a non-zero level.  The software interrupt must be the lowest
+   level used, it performs the thread switch after every other handler.
  - Interrupt IDs 3 (machine software) and 7 (machine timer) follow the
    CLIC specification.  Override them if the chip numbers them otherwise.
 
@@ -85,6 +95,14 @@ typedef struct __TaktRiscvClicCfg {
     uint32_t  MtimeHz;         /* mtime tick rate, 0 = use KernClockHz           */
     uint16_t  SoftIntId;       /* CLIC ID of machine software interrupt, 0 = 3   */
     uint16_t  TimerIntId;      /* CLIC ID of machine timer interrupt, 0 = 7      */
+    uint8_t   SoftIntCtl;      /* clicintctl byte (level) of the software interrupt */
+    uint8_t   TimerIntCtl;     /* clicintctl byte (level) of the timer interrupt    */
+    uint8_t   Vectored;        /* 0 = TaktOS owns mtvec and takes both interrupts
+                                *     non-vectored through TaktArchTrapEntry.
+                                * 1 = the chip support owns mtvec and the vector
+                                *     table (mtvt).  The two interrupts are hardware
+                                *     vectored and the chip vector table entries for
+                                *     them must jump to TaktArchTrapEntry. */
 } TaktRiscvClicCfg_t;
 
 /* Store the configuration and install the CLIC tick and trap handling.

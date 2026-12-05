@@ -23,6 +23,16 @@
 
 #include "board.h"            /* per-MCU: UART_TX_PORT/..., UART_DEVNO, ... */
 
+#ifndef KVB_UART_BAUD
+#define KVB_UART_BAUD       115200
+#endif
+#ifndef KVB_UART_INT_PRIO
+#define KVB_UART_INT_PRIO   6
+#endif
+#ifndef KVB_UART_DMA
+#define KVB_UART_DMA        true
+#endif
+
 #ifndef UARTFIFOSIZE
 #define UARTFIFOSIZE    CFIFO_MEMSIZE(256)
 #endif
@@ -38,20 +48,20 @@ static const UARTCfg_t s_UartCfg = {
     .DevNo         = UART_DEVNO,
     .pIOPinMap     = s_UartPins,
     .NbIOPins      = sizeof(s_UartPins) / sizeof(IOPinCfg_t),
-    .Rate          = 115200,
+    .Rate          = KVB_UART_BAUD,
     .DataBits      = 8,
     .Parity        = UART_PARITY_NONE,
     .StopBits      = 1,
     .FlowControl   = UART_FLWCTRL_NONE,
     .bIntMode      = true,
-    .IntPrio       = 6,
-    .EvtCallback   = nullptr,
+    .IntPrio       = KVB_UART_INT_PRIO,
+    .EvtCB         = nullptr,
     .bFifoBlocking = true,
     .RxMemSize     = 0,
     .pRxMem        = nullptr,
     .TxMemSize     = UARTFIFOSIZE,
     .pTxMem        = s_UartTxFifo,
-    .bDMAMode      = true,
+    .bDMAMode      = KVB_UART_DMA,
 };
 
 /* Global UART C++ instance.  The operator UARTDev_t*() on UART (uart.h)

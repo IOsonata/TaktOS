@@ -92,6 +92,14 @@ const KvbKernelFeatures *kvb_kernel_features(void)
     return &g_taktos_features;
 }
 
+/* Optional per-target hook, called before TaktOSInit().  A target that needs
+ * chip setup before the kernel starts (for example the RISC-V CLIC) defines
+ * it and may fill more fields of the configuration. */
+__attribute__((weak)) void kvb_taktos_platform_cfg(TaktOSCfg_t *cfg)
+{
+    (void)cfg;
+}
+
 KvbStatus kvb_kernel_start(KvbRunnerEntry runner, void *arg)
 {
     hTaktOSThread_t h;
@@ -107,6 +115,7 @@ KvbStatus kvb_kernel_start(KvbRunnerEntry runner, void *arg)
         .KernClockHz     = KVB_CORE_CLOCK_HZ,
         .TickHz          = KVB_TICK_HZ,
     };
+    kvb_taktos_platform_cfg(&cfg);
     if (TaktOSInit(&cfg) != TAKTOS_OK) {
         return KVB_ERR_KERNEL;
     }
