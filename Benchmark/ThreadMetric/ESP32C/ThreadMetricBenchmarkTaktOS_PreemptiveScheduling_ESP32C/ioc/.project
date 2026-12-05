@@ -1,7 +1,7 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
 	<name>ThreadMetricBenchmarkTaktOS_PreemptiveScheduling_ESP32C</name>
-	<comment />
+	<comment></comment>
 	<projects>
 	</projects>
 	<buildSpec>
@@ -31,14 +31,14 @@
 			<locationURI>virtual:/virtual</locationURI>
 		</link>
 		<link>
-			<name>src/main.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-1-PROJECT_LOC/src/main.cpp</locationURI>
-		</link>
-		<link>
 			<name>src/preemptive_scheduling.c</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/src/preemptive_scheduling.c</locationURI>
+		</link>
+		<link>
+			<name>src/main.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/src/main.cpp</locationURI>
 		</link>
 		<link>
 			<name>src/tm_api.h</name>
@@ -64,66 +64,6 @@
 			<name>src/tm_target_esp32c_stub.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/src/tm_target_esp32c_stub.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos_mutex.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_mutex.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos_queue.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_queue.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos_sem.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_sem.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos_signal.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_signal.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/taktos_thread.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_thread.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/TaktKernelRV32_esp32c3.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/src/TaktKernelRV32_esp32c3.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/ctx_switch_rv32.S</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/src/ctx_switch_rv32.S</locationURI>
-		</link>
-		<link>
-			<name>README.md</name>
-			<type>1</type>
-			<locationURI>PARENT-1-PROJECT_LOC/README.md</locationURI>
-		</link>
-		<link>
-			<name>src/startup_esp32c3.S</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/startup_esp32c3.S</locationURI>
-		</link>
-		<link>
-			<name>src/esp32c3_iram.ld</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/esp32c3_iram.ld</locationURI>
-		</link>
-		<link>
-			<name>src/takt_config_esp32c3.h</name>
-			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/takt_config_esp32c3.h</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>
