@@ -34,7 +34,7 @@ at MSIP.  mtime and mtimecmp are derived from that single address — no
 second config field is needed for CLINT chips.
 
 Standard MSIP base values:
-    FE310, Nuclei N-series, BL616, R9A02G021, ESP32-C6/H2    0x02000000
+    FE310, Nuclei N-series, BL616, ESP32-C6/H2               0x02000000
     GD32VF103 (CLINT at non-standard base)                   0xD1000000
 
 Non-CLINT chips (ESP32-C3 — INTMTX + SYSTIMER) override TaktOSTickInit
@@ -99,6 +99,14 @@ static_assert(offsetof(TaktOSThread_t, pSp) == 0u,
  * source without writing here — the timer dispatch then leaves mtimecmp
  * unchanged and only runs the kernel tick. */
 static uint32_t s_clint_period = 0u;
+
+/* Software-interrupt trigger and clear values.  CLINT MSIP: write 1 to
+ * trigger, write 0 to clear.  Chips with other semantics change these
+ * through TaktRiscvClicConfig(). */
+extern "C" {
+uint32_t g_TaktSoftIntTrigVal = 1u;
+uint32_t g_TaktSoftIntClrVal  = 0u;
+}
 
 
 /* ── CLINT register helpers ────────────────────────────────────────────── */
@@ -274,7 +282,7 @@ int TaktHalTrapDispatch(void)
 
     if (mcause == TAKT_MCAUSE_M_SOFT) {
         if (g_TaktSoftIntReg != NULL) {
-            *g_TaktSoftIntReg = 0u;
+            *g_TaktSoftIntReg = g_TaktSoftIntClrVal;
         }
         return 1;
     }

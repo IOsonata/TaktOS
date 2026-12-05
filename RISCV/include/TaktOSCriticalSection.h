@@ -88,7 +88,7 @@ TAKT_ALWAYS_INLINE void TaktOSEnableInterrupts(void)
  *
  * g_TaktSoftIntReg is set once by TaktOSInit() from Cfg->SoftIntAddr.
  * Per-chip examples (in the application's TaktOSCfg_t):
- *     CLINT-based (FE310, BL616, R9A02G021, ESP32-C6/H2):
+ *     CLINT-based (FE310, BL616, ESP32-C6/H2):
  *         .SoftIntAddr = 0x02000000u,    // standard CLINT MSIP
  *     GD32VF103 (CLINT at non-standard base):
  *         .SoftIntAddr = 0xD1000000u,
@@ -106,9 +106,16 @@ TAKT_ALWAYS_INLINE void TaktOSEnableInterrupts(void)
  */
 extern volatile uint32_t *g_TaktSoftIntReg;
 
+/* Value written to g_TaktSoftIntReg to trigger the software interrupt, and
+ * the value written to clear it.  Defaults are 1 and 0 (CLINT MSIP).  A chip
+ * whose register has other semantics sets them through TaktRiscvClicConfig()
+ * (see TaktRiscvClic.h).  Cost over a constant store: one extra load. */
+extern uint32_t g_TaktSoftIntTrigVal;
+extern uint32_t g_TaktSoftIntClrVal;
+
 TAKT_ALWAYS_INLINE void TaktOSCtxSwitch(void)
 {
-    *g_TaktSoftIntReg = 1u;
+    *g_TaktSoftIntReg = g_TaktSoftIntTrigVal;
 }
 
 /* RISC-V has no architectural equivalent to Cortex-M's IPSR.  A target

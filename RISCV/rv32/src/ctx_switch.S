@@ -244,7 +244,7 @@
         .section .text.TaktArchTrapEntry, "ax"
         .global TaktArchTrapEntry
         .type   TaktArchTrapEntry, %function
-        .align  2
+        .align  6          /* 64-byte aligned: CLIC mtvec base is bits 31:6 */
 
 TaktArchTrapEntry:
         /* ── 1. Save x5 (t0) BEFORE using it as a scratch for csrr ──────── */

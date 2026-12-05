@@ -62,7 +62,7 @@ RISCV/rv32/
 Pass the chip's software-interrupt MMIO address through `TaktOSCfg_t.SoftIntAddr`:
 
 ```c
-// CLINT-based chip (FE310, BL616, ESP32-C6/H2; R9A02G021 expected, not yet verified):
+// CLINT-based chip (FE310, BL616, ESP32-C6/H2):
 TaktOSCfg_t cfg = { .KernClockHz = 16000000u };          // SoftIntAddr defaults to 0x02000000
 TaktOSInit(&cfg);
 
@@ -84,6 +84,21 @@ For CLINT-compatible chips the weak `TaktHalTrapDispatch` in `TaktKernelRiscv.cp
 - anything else - return 0; a strong override extends for external IRQs and exceptions.
 
 `mtime` and `mtimecmp` are derived from the single `SoftIntAddr` value at the standard CLINT layout (MSIP at `base + 0x0000`, mtimecmp at `base + 0x4000`, mtime at `base + 0xBFF8`). No second config field is needed for CLINT chips.
+
+## CLIC chips (generic)
+
+Chips with a Core-Local Interrupt Controller (CLIC) and a separate machine
+timer block, such as the Renesas R9A02G021, use the generic CLIC code in
+`rv32/src/TaktKernelClic.cpp` instead of the CLINT defaults. The chip supplies
+data only, through `TaktRiscvClicConfig()` (see `include/TaktRiscvClic.h`):
+CLIC base, mtime and mtimecmp addresses, software-interrupt register with its
+trigger and clear values, interrupt IDs, and an optional timer control
+register. The software-interrupt trigger costs one extra load over the CLINT
+constant store. `TaktArchTrapEntry` is 64-byte aligned because the CLIC
+`mtvec` base is bits 31:6.
+
+Status: compile-tested only. The R9A02G021 values in `TaktRiscvClic.h` come
+from the hardware manual and are not yet checked on silicon.
 
 ## FP variants
 
