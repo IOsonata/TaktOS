@@ -197,9 +197,11 @@ PendSV_Handler:
         VSTRW.32 q0, [r0, #-16]!       /* Q0 at lowest address              */
 #endif
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT
         IT      EQ
         VSTMDBEQ r0!, {s16-s31}
+#endif
 
         STMDB   r0!, {r4-r11, lr}
 
@@ -218,9 +220,11 @@ PendSV_Handler:
         STR     r3, [r1, #CTX_CURRENT]         /* current=next; hides r0 stall */
         LDMIA   r0!, {r4-r11, lr}              /* lr = incoming EXC_RETURN    */
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT        /* INCOMING thread FPU state   */
         IT      EQ
         VLDMIAEQ r0!, {s16-s31}
+#endif
 
 #if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
         /* Restore Q0–Q7 (lowest address first = Q0), then VPR.             */
@@ -308,9 +312,11 @@ PendSV_Handler_MPU:
         VSTRW.32 q0, [r0, #-16]!
 #endif
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT
         IT      EQ
         VSTMDBEQ r0!, {s16-s31}
+#endif
 
         STMDB   r0!, {r4-r11, lr}
 
@@ -324,9 +330,11 @@ PendSV_Handler_MPU:
         STR     r3, [r1, #CTX_CURRENT]         /* current=next; hides r0 stall  */
         LDMIA   r0!, {r4-r11, lr}              /* lr = incoming EXC_RETURN      */
 
+#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         TST     lr, #EXC_RETURN_FPU_BIT        /* INCOMING thread FPU state     */
         IT      EQ
         VLDMIAEQ r0!, {s16-s31}
+#endif
 
 #if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
         VLDRW.32 q0, [r0], #16
