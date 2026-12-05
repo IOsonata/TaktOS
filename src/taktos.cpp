@@ -422,7 +422,6 @@ TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
      * no special handling because TAKTOS_TICK_CLOCK_PROCESSOR == 0 — a
      * zero-initialised field naturally selects the default. */
     uint32_t   tickHz  = (Cfg->TickHz      != 0u) ? Cfg->TickHz     : TAKTOS_DEFAULT_TICK_HZ;
-    uintptr_t  softInt = (Cfg->SoftIntAddr != 0u) ? Cfg->SoftIntAddr : TAKT_DEFAULT_SOFT_INT_ADDR;
     /* HandlerBaseAddr 0 already means "use port default" per TaktKernelHandlerAssign
      * convention; the port resolves it. */
 
@@ -441,6 +440,9 @@ TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
      * default are done by the port in TaktOSTickInit(). */
     s_TickPriority    = Cfg->TickPriority;
     s_KernelMpuActive = TaktKernelHandlerAssign(Cfg->HandlerBaseAddr);
+    /* Resolved after TaktKernelHandlerAssign(): a port may set its default
+     * there from the chip configuration. */
+    uintptr_t softInt = (Cfg->SoftIntAddr != 0u) ? Cfg->SoftIntAddr : TAKT_DEFAULT_SOFT_INT_ADDR;
     g_TaktSoftIntReg  = (volatile uint32_t *)softInt;
 
     // Idle thread at priority 0  bypasses user priority guard

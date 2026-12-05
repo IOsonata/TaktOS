@@ -13,7 +13,8 @@ The arch library provides the logic (TaktKernelClint.cpp).  A chip supplies
 only data: register addresses, trigger values and interrupt numbers.  No
 chip-specific code in the library.
 
-Usage, before TaktOSInit():
+Usage, before TaktOSInit() or from TaktHalChipInit(), the hook that
+TaktOSInit() calls first (see TaktKernelRiscv.cpp):
 
     TaktRiscvClintCfg_t clint = {
         .MtimeAddr       = 0x20001808u,   // mtime low word, high at +4
@@ -32,8 +33,8 @@ Usage, before TaktOSInit():
     };
     TaktRiscvClintConfig(&clint);
 
-    TaktOSCfg_t cfg = { .KernClockHz = ..., .SoftIntAddr = clint.SoftIntAddr };
-    TaktOSInit(&cfg);
+    TaktOSCfg_t cfg = { .KernClockHz = ... };   // SoftIntAddr 0: taken from
+    TaktOSInit(&cfg);                           // clint.SoftIntAddr
 
 Notes:
  - The values above are the ESP32-C6 numbers (Technical Reference Manual,

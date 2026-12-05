@@ -149,6 +149,14 @@ interrupt numbers, who owns `mtvec`, and how `TaktOSInIsr()` is answered.
 - `SoftIntWait = 1`: the software-interrupt register reads back the value
   written. A blocking call then waits on it until the switch is taken.
 
+An application needs no chip-specific call. `TaktOSInit()` calls the weak
+hook `TaktHalChipInit()` before it binds the traps. The glue of a chip
+defines it and makes its configuration call there. The configuration call
+also stores its `SoftIntAddr` as the default of `TaktOSCfg_t.SoftIntAddr`, so
+`TaktOSCfg_t cfg = { .KernClockHz = ... }` is enough on such a chip, as it is
+on a standard CLINT chip. The glue is linked with the application as object
+files, not from a library, so that its hook always replaces the weak one.
+
 The ESP32-C6 target is in `KVB/Targets/ESP32C6`. It carries the board glue
 (`takt_esp32c6.cpp`, `takt_esp32c6_vectors.S`): vector table, chip data and
 the interrupt probe.

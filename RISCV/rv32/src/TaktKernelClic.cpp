@@ -142,6 +142,9 @@ extern "C" void TaktRiscvClicConfig(const TaktRiscvClicCfg_t *pCfg)
 
     g_TaktSoftIntTrigVal = pCfg->SoftIntTrigVal;
     g_TaktSoftIntClrVal  = pCfg->SoftIntClrVal;
+    if (pCfg->SoftIntAddr != 0u) {
+        g_TaktSoftIntAddrDefault = pCfg->SoftIntAddr;
+    }
     g_TaktSoftIntWait    = 0u;   /* read-back of the register is chip specific */
     g_TaktMtvecByChip    = (pCfg->Vectored != 0u) ? 1u : 0u;
     g_TaktRiscvIsrTest   = TAKT_RISCV_ISR_TEST_MIL;   /* a CLIC has mintstatus */

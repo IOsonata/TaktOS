@@ -119,6 +119,9 @@ extern "C" void TaktRiscvClintConfig(const TaktRiscvClintCfg_t *pCfg)
 
     g_TaktSoftIntTrigVal = pCfg->SoftIntTrigVal;
     g_TaktSoftIntClrVal  = pCfg->SoftIntClrVal;
+    if (pCfg->SoftIntAddr != 0u) {
+        g_TaktSoftIntAddrDefault = pCfg->SoftIntAddr;
+    }
     g_TaktSoftIntWait    = (pCfg->SoftIntWait != 0u) ? 1u : 0u;
     g_TaktMtvecByChip    = (pCfg->ChipMtvec != 0u) ? 1u : 0u;
     g_TaktRiscvIsrTest   = (pCfg->IsrTest <= TAKT_RISCV_ISR_TEST_MPP)

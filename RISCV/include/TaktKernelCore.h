@@ -31,8 +31,20 @@ declarations in TaktOSCriticalSection.h (TaktOSCtxSwitch, TaktOSStartFirst).
  * CLINT registers at another layout (ESP32-C6 - MSIP at 0x20001800, see
  * TaktRiscvClint.h) or no CLINT at all (ESP32-C3 - uses
  * SYSTEM_CPU_INTR_FROM_CPU_0 at 0x600C0014) supply the value explicitly in
- * cfg.SoftIntAddr. */
-#define TAKT_DEFAULT_SOFT_INT_ADDR     0x02000000u
+ * cfg.SoftIntAddr, or through the chip configuration: TaktRiscvClintConfig()
+ * and TaktRiscvClicConfig() store their SoftIntAddr here, so an application
+ * on such a chip can leave cfg.SoftIntAddr 0 as well. */
+#define TAKT_RISCV_CLINT_MSIP_ADDR     0x02000000u
+
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern uintptr_t g_TaktSoftIntAddrDefault;
+#ifdef __cplusplus
+}
+#endif
+#define TAKT_DEFAULT_SOFT_INT_ADDR     g_TaktSoftIntAddrDefault
 
 #define TAKTOS_THREAD_STACK_LAYOUT_OVERHEAD                        \
     (sizeof(TaktOSThread_t) + sizeof(uint32_t) +                   \

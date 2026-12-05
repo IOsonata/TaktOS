@@ -56,15 +56,19 @@ extern "C" {
 #endif
 
 /// Install the TaktOS vector table and fill the chip data of the RV32
-/// library.  Call after the IOsonata start-up (from main) and before
-/// TaktOSInit().  Returns false if the vector table is not where the CPU
-/// needs it (256-byte aligned), nothing is changed then.
+/// library.  Returns false if the vector table is not where the CPU needs it
+/// (256-byte aligned), nothing is changed then.
 ///
-/// MtimeHz is the rate of MTIME in Hz, 0 for the CPU clock at the time of the
-/// call.
+/// An application does not have to call it: TaktOSInit() does, through
+/// TaktHalChipInit(), with MtimeHz 0.  Call it before TaktOSInit() only to
+/// give another MTIME rate.
+///
+/// MtimeHz is the rate of MTIME in Hz, 0 for TaktOSCfg_t.KernClockHz.  MTIME
+/// counts at the CPU clock.
 bool TaktEsp32c6Init(uint32_t MtimeHz);
 
-/// Software-interrupt register address, pass as TaktOSCfg_t.SoftIntAddr
+/// Software-interrupt register address.  TaktOSCfg_t.SoftIntAddr may be left
+/// 0, the chip data supplies this address.
 uintptr_t TaktEsp32c6SoftIntAddr(void);
 
 /// Core clock in Hz, pass as TaktOSCfg_t.KernClockHz

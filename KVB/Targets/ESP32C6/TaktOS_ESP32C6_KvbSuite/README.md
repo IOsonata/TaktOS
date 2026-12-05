@@ -61,6 +61,12 @@ IOsonata start-up installs a table whose 32 entries all go to
 `RISCV_TrapHandler`. That handler saves the caller saved registers, which is
 right for a driver interrupt and not enough to switch threads.
 
+The glue is also used outside KVB: an application links
+`takt_esp32c6.cpp` and `takt_esp32c6_vectors.S` and makes no chip-specific
+call, `TaktOSInit()` runs the glue through `TaktHalChipInit()`. The IOsonata
+example `RISCV/Espressif/ESP32C/ESP32C6/exemples/UartPrbsTxTestTaktOS` does
+that.
+
 `TaktEsp32c6Init()` installs a second table, `TaktEsp32c6VectorTable`, the
 same except for entries 3 and 7, and fills `TaktRiscvClintCfg_t` with
 `ChipMtvec = 1`. Every other interrupt and every exception still reaches the

@@ -18,6 +18,8 @@ extern "C" void TaktEsp32c6VectorTable(void);
 
 #define TAKT_ESP32C6_MTVEC_VECTORED     1u
 
+static bool s_InitDone = false;
+
 extern "C" bool TaktEsp32c6Init(uint32_t MtimeHz)
 {
     uintptr_t table = (uintptr_t)TaktEsp32c6VectorTable;
@@ -25,6 +27,8 @@ extern "C" bool TaktEsp32c6Init(uint32_t MtimeHz)
     if ((table & 0xFFu) != 0u) {
         return false;
     }
+
+    s_InitDone = true;
 
     TaktRiscvClintCfg_t clint = {};
 
@@ -36,7 +40,7 @@ extern "C" bool TaktEsp32c6Init(uint32_t MtimeHz)
     clint.SoftIntWait    = 1u;      /* MSIP is read/write */
     clint.TimerCtlAddr   = ESP32_CLINT_M_BASE + TAKT_ESP32C6_MTIMECTL_OFF;
     clint.TimerCtlVal    = TAKT_ESP32C6_MTIMECTL_MTCE | TAKT_ESP32C6_MTIMECTL_MTIE;
-    clint.MtimeHz        = (MtimeHz != 0u) ? MtimeHz : SystemCoreClockGet();
+    clint.MtimeHz        = MtimeHz;     /* 0: TaktOSCfg_t.KernClockHz */
     clint.SoftIntId      = TAKT_ESP32C6_INT_SOFT;
     clint.TimerIntId     = TAKT_ESP32C6_INT_TIMER;
     clint.ChipMtvec      = 1u;      /* the table below, TaktOS leaves mtvec alone */
@@ -60,6 +64,16 @@ extern "C" bool TaktEsp32c6Init(uint32_t MtimeHz)
     TaktOSExitCritical(state);
 
     return true;
+}
+
+/* Called by TaktOSInit().  An application that has not called
+ * TaktEsp32c6Init() itself gets the default set-up: MTIME at the rate given
+ * as TaktOSCfg_t.KernClockHz, which is the CPU clock. */
+extern "C" void TaktHalChipInit(void)
+{
+    if (!s_InitDone) {
+        (void)TaktEsp32c6Init(0u);
+    }
 }
 
 extern "C" uintptr_t TaktEsp32c6SoftIntAddr(void)

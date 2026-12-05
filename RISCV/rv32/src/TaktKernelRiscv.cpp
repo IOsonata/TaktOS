@@ -70,6 +70,7 @@ extern "C" void *TaktKernelStackInit(void *pStackTop, void (*pThreadFct)(void *)
 extern "C" void  TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz, TaktOSTickClockSrc_t TickClockSrc,
                                 uint32_t TickPriority);
 extern "C" int   TaktHalTrapDispatch(void);
+extern "C" void  TaktHalChipInit(void);
 
 
 /* TCB pSp must be at offset 0 — ctx_switch.S loads it with
@@ -109,6 +110,9 @@ uint32_t g_TaktSoftIntClrVal  = 0u;
 /* 1: TaktOSCtxSwitchBlock() waits until the register no longer holds the
  * trigger value.  Valid for a register that reads back what was written. */
 uint32_t g_TaktSoftIntWait    = 1u;
+/* Software-interrupt register used when TaktOSCfg_t.SoftIntAddr is 0.  A
+ * chip configuration call replaces the standard CLINT address with its own. */
+uintptr_t g_TaktSoftIntAddrDefault = TAKT_RISCV_CLINT_MSIP_ADDR;
 }
 
 
@@ -166,8 +170,20 @@ uint32_t g_TaktMtvecByChip = 0u;
 uint32_t g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_NONE;
 }
 
+/* Chip set-up hook, called once at the start of TaktOSInit().  Weak, does
+ * nothing by default.  The glue of a chip that needs set-up before the
+ * kernel binds its traps (chip configuration call, vector table) defines it,
+ * so that an application written for any chip needs no chip-specific call.
+ * A glue object linked with the application always takes precedence over
+ * this default. */
+extern "C" __attribute__((weak)) void TaktHalChipInit(void)
+{
+}
+
 extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
 {
+    TaktHalChipInit();
+
     if (g_TaktMtvecByChip != 0u) {
         return false;
     }
