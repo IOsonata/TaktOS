@@ -355,7 +355,7 @@ void TaktOSThreadYield(void)
     // blocked or was preempted in the interim, the stale request is discarded.
     // Neither case touches CPSIE, so the caller's critical section (if any)
     // is preserved intact until it releases it naturally.
-#if defined(TAKT_ARCH_CM0) || defined(TAKT_ARCH_CM4) || defined(TAKT_ARCH_CM7) || \
+#if defined(TAKT_ARCH_CM0) || defined(TAKT_ARCH_CM3) || defined(TAKT_ARCH_CM4) || defined(TAKT_ARCH_CM7) || \
     defined(TAKT_ARCH_CM33) || defined(TAKT_ARCH_CM55)
     {
         uint32_t ipsr, primask;

@@ -31,7 +31,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 | | ARM Cortex-M | RISC-V RV32 |
 |---|---|---|
-| **Variants** | M0/M0+, M4/M4F, M7, M33, M55 | RV32IMAC (rv32_ilp32) |
+| **Variants** | M0/M0+, M3, M4/M4F, M7, M33, M55 | RV32IMAC (rv32_ilp32) |
 | **Hardware validation** | nRF52832 (M4F), nRF54L15 (M33), STM32F0308 (M0) | Compile-tested; on-target bring-up in progress |
 | **Context switch** | ~47 cycles ^1 | structural frame + scheduler body ^2 |
 | **Interrupt model** | Application owns all IRQ vectors | Application owns all IRQs / traps |
@@ -189,6 +189,7 @@ TaktOS/
 |   +-- include/TaktOSCriticalSection.h  # SAFETY BOUNDARY - inline PRIMASK
 |   +-- src/TaktKernelCM.cpp  # TaktOSTickInit() + TaktOSStackInit()
 |   +-- cm0/PendSV_M0.S       # SAFETY BOUNDARY - M0/M0+
+|   +-- cm3/PendSV_M3.S       # SAFETY BOUNDARY - M3
 |   +-- cm4/PendSV_M4.S       # SAFETY BOUNDARY - M4/M4F
 |   +-- cm7/PendSV_M7.S       # SAFETY BOUNDARY - M7
 |   +-- cm33/PendSV_M33.S     # SAFETY BOUNDARY - M33
@@ -341,6 +342,7 @@ The Thread-Metric and KVB projects under `Benchmark/ThreadMetric/` and `KVB/Targ
 | Target | Prefix | ISA flags |
 |---|---|---|
 | ARM Cortex-M0/M0+ | `arm-none-eabi-` | `-mcpu=cortex-m0plus` |
+| ARM Cortex-M3 | `arm-none-eabi-` | `-mcpu=cortex-m3` |
 | ARM Cortex-M4/M4F | `arm-none-eabi-` | `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard` |
 | ARM Cortex-M7 | `arm-none-eabi-` | `-mcpu=cortex-m7 -mfpu=fpv5-sp-d16 -mfloat-abi=hard` |
 | ARM Cortex-M33 | `arm-none-eabi-` | `-mcpu=cortex-m33 -mfpu=fpv5-sp-d16 -mfloat-abi=hard` |
@@ -413,6 +415,7 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 ## Status
 
 - [x] ARM Cortex-M0/M0+ port - KVB + Thread-Metric validated on STM32F0308-DISCO (M0 @ 48 MHz)
+- [x] ARM Cortex-M3 port - compile-tested only (kernel and `PendSV_M3.S` build for `-mcpu=cortex-m3`); no on-target run yet
 - [x] ARM Cortex-M4/M4F port - KVB + Thread-Metric validated on nRF52832 (M4F @ 64 MHz)
 - [x] ARM Cortex-M7 port - functional, no on-target benchmark run yet
 - [x] ARM Cortex-M33 port - KVB + Thread-Metric validated on nRF54L15 (M33 @ 128 MHz)
