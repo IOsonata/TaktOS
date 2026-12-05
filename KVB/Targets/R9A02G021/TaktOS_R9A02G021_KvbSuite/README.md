@@ -16,28 +16,13 @@ switch and the interrupt legality tests.
 | Console | SAU UART0 TxD0_B P302 / RxD0_B P303, J-Link OB VCOM, 115200 8N1 |
 | LEDs | not used |
 
-## Layout
+## Application sources
 
-```
-KVB/
-|-- ports/platforms/riscv/kvb_platform_riscv.c   mcycle time, CLIC interrupt probe
-|-- ports/kernels/taktos/kvb_port_taktos.c       kvb_taktos_platform_cfg() hook
-`-- Targets/
-    |-- src/                                      shared main.cpp, UART log
-    `-- R9A02G021/
-        |-- include/
-        |   |-- board.h                           UART pins, console settings
-        |   |-- kvb_config_r9a02g021.h            stacks, windows, probe level
-        |   `-- takt_r9a02g021.h                  CLIC glue interface
-        |-- src/
-        |   |-- takt_r9a02g021.cpp                MSIP/MTIP vector entries, CLIC setup
-        |   `-- kvb_platform_r9a02g021.cpp        names, probe on CLIC ID 50
-        `-- TaktOS_R9A02G021_KvbSuite/ioc/        .project, .cproject
-```
-
-Linked-resource variables resolve from the `ioc` folder:
-`PARENT-2` is `KVB/Targets/R9A02G021`, `PARENT-3` is `KVB/Targets`,
-`PARENT-4` is `KVB`.
+The project compiles the shared KVB runner, board configuration and target
+IRQ probe. It links prebuilt TaktOS_RV32 and IOsonata MCU libraries. It does
+not compile kernel context fragments, chip adapters or a replacement vector
+table. The target platform function calls IOsonata's RiscvCoreTimerInit,
+then supplies the returned information as TaktRiscvCfg_t data to TaktOSInit.
 
 ## Dependencies
 
@@ -51,10 +36,12 @@ Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 
 ## How the interrupts are wired
 
-The IOsonata start-up owns `mtvec` (CLIC mode) and the hardware vectored table
-at `mtvt`. `takt_r9a02g021.cpp` replaces the weak table entries of CLIC ID 3
-(machine software interrupt) and ID 7 (machine timer) with a jump to
-`TaktArchTrapEntry`, and fills `TaktRiscvClicCfg_t` with `Vectored = 1`:
+IOsonata startup owns the vector table. Its weak MSIP_IRQHandler and
+MTIP_IRQHandler entries resolve to complete handlers in the TaktOS archive.
+All other entries remain IOsonata handlers. TaktOS never writes mtvec/mtvt.
+Both libraries use the documented mscratch interrupt-stack convention.
+The KVB platform supplies static IRQ storage; driver stack depth no longer
+changes the idle-thread allocation or requires a kernel rebuild.
 
 | Item | Value |
 | --- | --- |
@@ -67,24 +54,12 @@ at `mtvt`. `takt_r9a02g021.cpp` replaces the weak table entries of CLIC ID 3
 | UART | level 6 |
 | interrupt probe | ID 50 (IELSR31), level 4, made pending through clicintip |
 
-## What a pass shows
+## Validation
 
-- tick: the SCHED and TIME groups run with correct timing, which needs the
-  machine timer interrupt at the right rate (mtime clock source, mtimecmp
-  re-arm).
-- thread switch: every SCHED, SYNC and IPC test needs the software interrupt.
-- interrupt legality: the IRQ group calls kernel ISR APIs from the probe
-  handler and expects blocking calls to be refused there. That uses
-  `TaktOSInIsr()` through `mintstatus.mil`.
-- coexistence: the log goes out through the IOsonata UART interrupt while the
-  kernel runs.
+The generic RV32 QEMU regression covers static-library linking, preserved
+vector ownership, nested IRQ stack use and kernel wake/wait behavior.
+This revised MCU integration still needs a KVB run on the board.
 
-## Not verified yet
-
-- The values in the table come from the R9A02G021 manual and the CLIC
-  specification. None has run on silicon.
-- Whether `clicintip` can be written from software on this CLIC. The probe
-  depends on it. If the IRQ group reports the probe as unsupported, that is
-  the reason.
-- Memory: the linked image uses about 8.2 KB of the 12 KB data RAM for
-  `.data` and `.bss`; the rest is the start-up stack and heap.
+R9A02G021 CLIC behavior and memory headroom remain unverified on silicon.
+The software interrupt must stay at the lowest nonzero level; the tick and
+all kernel-aware driver interrupts run above it.

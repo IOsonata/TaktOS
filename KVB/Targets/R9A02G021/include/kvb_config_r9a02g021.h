@@ -5,11 +5,8 @@
  * Forced into every TU with -include in the Eclipse project settings, so
  * its values land before the #ifndef guarded defaults of include/kvb_config.h.
  *
- * Memory budget: 12 KB of data RAM at 0x20004000 (the 4 KB at 0x20000000
- * holds the DTC vector table and ECC-off code).  RV32 thread frames are
- * larger than Cortex-M ones: the kernel frame is 128 B and the IOsonata
- * interrupt entry adds 80 B per nesting level, so the helper threads get
- * 384 B of usable stack instead of the 128 B of the Cortex-M0 target.
+ * Interrupt handlers use separate caller-owned IRQ storage. The fixed
+ * RV32 context frame is included in TAKTOS_THREAD_MEM_SIZE.
  *
  * Timing: mcycle at the core clock, see ports/platforms/riscv.
  * -------------------------------------------------------------------------*/

@@ -21,7 +21,10 @@
 #include "kvb_config.h"
 
 #include "TaktOS.h"
-#include "takt_r9a02g021.h"
+#include "TaktRiscvConfig.h"
+#include "core_timer.h"
+#include "system_r9a02.h"
+#include "riscv_irq.h"
 
 #define KVB_R9A02G021_PROBE_ID   (R9A02_CLIC_ID_IELSR0 + 31u)
 
@@ -31,18 +34,44 @@ extern "C" KvbStatus kvb_platform_riscv_clic_probe_trigger(void);
 extern "C" KvbStatus kvb_platform_riscv_clic_probe_disable(void);
 extern "C" void kvb_platform_riscv_clic_probe_handler(void);
 
+alignas(16) static uint8_t s_IrqStack[1024];
+static TaktRiscvCfg_t s_ArchCfg;
+
 /* Called by the TaktOS port before TaktOSInit() */
 extern "C" void kvb_taktos_platform_cfg(TaktOSCfg_t *cfg)
 {
-    TaktR9a02ClicInit();
-    cfg->KernClockHz = TaktR9a02CoreClock();
-    cfg->SoftIntAddr = TaktR9a02SoftIntAddr();
+	RiscvCoreTimerInfo_t timer;
+
+	cfg->KernClockHz = 0u;
+	if (!RiscvCoreTimerInit(&timer))
+	{
+		return;
+	}
+	s_ArchCfg.MtimeAddr = timer.CounterAddr;
+	s_ArchCfg.MtimecmpAddr = timer.CompareAddr;
+	s_ArchCfg.ClicBase = timer.ClicBase;
+	s_ArchCfg.MtimeHz = timer.ClockHz;
+	s_ArchCfg.SoftIntTrigVal = timer.SoftIntTrigVal;
+	s_ArchCfg.SoftIntClrVal = timer.SoftIntClrVal;
+	s_ArchCfg.SoftIntId = timer.SoftIntId;
+	s_ArchCfg.TimerIntId = timer.TimerIntId;
+	s_ArchCfg.SoftIntCtl = 0x1Fu;
+	s_ArchCfg.TimerIntCtl = 0x8Fu;
+	s_ArchCfg.pIrqStack = s_IrqStack;
+	s_ArchCfg.IrqStackSize = sizeof(s_IrqStack);
+	cfg->KernClockHz = timer.ClockHz;
+	cfg->SoftIntAddr = timer.SoftIntAddr;
+	cfg->pArchCfg = &s_ArchCfg;
 }
 
 /* Hardware vectored entry of the probe input */
-extern "C" __attribute__((interrupt, used)) void IELSR31_IRQHandler(void)
+extern "C" __attribute__((naked, used)) void IELSR31_IRQHandler(void)
 {
-    kvb_platform_riscv_clic_probe_handler();
+	__asm__ volatile (
+		RISCV_IRQ_SAVE
+		"call kvb_platform_riscv_clic_probe_handler\n"
+		RISCV_IRQ_RESTORE
+	);
 }
 
 extern "C" KvbStatus kvb_platform_irq_probe_init(KvbPlatformIrqHandler handler, void *arg)

@@ -1,99 +1,13 @@
-/* ─────────────────────────────────────────────────────────────────────────────
- * TaktOS — Cortex-M55 context switch
- * ARM/cm55/PendSV_M55.S
+/*
+ * TaktOS Cortex-M55 context switch.
  *
- * Contains three functions:
- *   PendSV_Handler      — steady-state context switch (PSPLIM optional)
- *   PendSV_Handler_MPU  — steady-state context switch (PSPLIM + MPU region 7,
- *                         both always applied)
- *   TaktOSStartFirst    — bootstraps the first task through PendSV; never returns
- *
- * First-task launch is SVC-free: it pends PendSV and reuses the identical
- * restore path as every context switch (see TaktOSStartFirst below), so the
- * SVCall vector stays free for a SoftDevice-style stack that owns it. The
- * bootstrap PendSV (or PendSV_MPU) installs the first task's PSPLIM/MPU guard.
- *
- * Design:
- *   Superset of M33. Same GP register save/restore core (precomputed
- *   pNextThread, paired LDR stall hiding, TaktOSCtxSwitch() inlined in C).
- *   Adds MVE (Helium) vector context and PSPLIM on top.
- *
- *   ARMv8.1-M with Helium (M-Profile Vector Extension).
- *   FPv5-SP-D16 (single-precision, S0–S31 / D0–D15).
- *   No TrustZone use in v1.0 (NS world only).
- *
- *   PendSV_Handler_MPU / SVC_Handler_MPU are bound by TaktKernelHandlerAssign
- *   when the application relocates its vector table to RAM and passes the
- *   RAM base to TaktOSInit.  The MPU variants ALWAYS write PSPLIM (no gate),
- *   since MPU stack guard + PSPLIM are complementary and always wanted
- *   together on M55.  The default variants keep the TAKTOS_STACK_LIMIT gate.
- *
- * Compile-time gates:
- *   TAKTOS_MVE_CONTEXT=1  save/restore Q0–Q7 (8 × 128-bit = 128 bytes) and VPR.
- *                         Hardware does NOT auto-stack Helium registers.
- *                         Save order: VPR (as GP word via VMRS + STMDB),
- *                           then Q7..Q0 via VSTRW.32 pre-decrement (Q0 at lowest addr).
- *                         Restore order: Q0..Q7 via VLDRW.32 post-increment,
- *                           then VPR via LDM + VMSR.
- *                         IMPORTANT: the VLDRW restore of Q0-Q7 uses LDM r0!, {r3}
- *                           to reload VPR — this clobbers r3 which held the next TCB
- *                           pointer. After the VPR restore, r3 is reloaded from
- *                           [r1, #CTX_CURRENT] (r1 = g_TaktosCtx survives all restores).
- *                         All tasks in a system must share the same gate value.
- *                         Mixed-use (some tasks use MVE, some do not) requires
- *                         TAKTOS_MVE_CONTEXT=1 for all tasks.
- *                         Overhead: ~36cy save + ~36cy restore = ~72cy total.
- *   Always compiled in; runtime-gated by TST lr, #EXC_RETURN_FPU_BIT:
- *                         save/restore S16–S31. Hardware lazy-stacks S0–S15.
- *                         Applied after MVE save / before MVE restore.
- *                         Gate: TST lr, #EXC_RETURN_FPU_BIT; IT EQ; VSTMDB/VLDMIA.
- *                         Overhead: ~18cy.
- *   TAKTOS_STACK_LIMIT=1  write pStackBottom to PSPLIM on every switch.
- *                         r3 is reloaded from g_TaktosCtx if MVE is active
- *                         (see TAKTOS_MVE_CONTEXT note above).
- *                         Overhead: ~3cy (LDR + MSR PSPLIM).
- *   PendSV_Handler_MPU writes MPU region 7 (32-byte RO-priv stack guard, XN=1)
- *                         via RBAR + RLAR on every switch.  Always also writes
- *                         PSPLIM (no gate) — MPU + PSPLIM complement each other.
- *                         Overhead on top of PSPLIM path: ~6cy
- *                         (STR RNR + ORR RBAR + STR + ORR RLAR + STR).
- *
- * MVE frame layout (when TAKTOS_MVE_CONTEXT=1, grows downward from GP frame):
- *   [VPR  — 1 word ] ← top of MVE block (highest address, saved first)
- *   [Q7   — 4 words]
- *   [Q6   — 4 words]
- *   [Q5   — 4 words]
- *   [Q4   — 4 words]
- *   [Q3   — 4 words]
- *   [Q2   — 4 words]
- *   [Q1   — 4 words]
- *   [Q0   — 4 words] ← bottom of MVE block (lowest address, saved last)
- *   Total: 33 words = 132 bytes
- *
- * Cycle budget — no FPU, no MVE, no PSPLIM, no MPU (Cortex-M55, I-cache hit):
- * ─────────────────────────────────────────────────────────────────────────────
- *  Phase                                              Cycles (TRM)
- *  HW exception entry (auto-stack)                       12
- *  SW body (identical to M33 base case)               ~39cy
- *  HW exception return                                   10
- *                                                     ────
- *  Total (no optional gates)                          ~61cy
- *
- *  +MVE  (TAKTOS_MVE_CONTEXT=1):             +~72cy (8 VSTRW + STMDB VPR save;
- *                                                     8 VLDRW + LDM + VMSR restore)
- *  +FPU  (__VFP_FP__ && !__SOFTFP__, FPU active): +~18cy (VSTMDB/VLDMIA S16–S31)
- *  +PSPLIM (TAKTOS_STACK_LIMIT=1):           +~3cy  (LDR + MSR PSPLIM)
- *  +Reserved MPU-aware variant (not bound here): +~6cy  (LDR+ORR+LDR+STR+LDR+STR)
- *
- * TaktosCtx_t layout (taktos.cpp — static_assert enforced):
- *   offset 0: pCurrent     TaktOSThread_t*
- *   offset 4: pNextThread  TaktOSThread_t*
- *
- * TCB layout (TaktOSThread.h — static_assert enforced):
- *   offset  0: pSp          — saved stack pointer
- *   offset 16: pStackBottom — 32-byte-aligned stack floor (PSPLIM value / MPU guard base)
- *
- *
+ * Hardware stacks S0-S15, FPSCR and VPR for an active FP/MVE context.
+ * Q0-Q7 alias S0-S31. Save only S16-S31 when EXC_RETURN bit 4 is clear;
+ * no extra MVE frame or application-specific build option is required.
+ * Fresh tasks and the bootstrap use the standard integer exception frame.
+ * Both handlers install PSPLIM; the MPU variant also updates region 7.
+ * The application owns startup, coprocessor enable and the vector table.
+ * TaktOS owns PendSV and SysTick only; first launch does not use SVC.
  *
  * @license
  *
@@ -119,310 +33,160 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *
- * ─────────────────────────────────────────────────────────────────────────────
+ * ------------------------------------------------------------------------
  */
 
-        .syntax unified
-        .thumb
-        /* GNU as has no cortex-m55 CPU name (binutils 2.42 rejects it); GCC itself
-         * emits the architecture below for -mcpu=cortex-m55. */
-        .arch   armv8.1-m.main
-        .arch_extension dsp
-#if TAKTOS_MVE_CONTEXT
-        .arch_extension mve.fp
+	.syntax unified
+	.thumb
+
+	.arch   armv8.1-m.main
+	.arch_extension dsp
+#if defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0)
+	.arch_extension mve
 #endif
-#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
-        .fpu    fpv5-sp-d16
+#if (defined(__ARM_FP) && (__ARM_FP != 0)) || (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0))
+	.fpu    fpv5-sp-d16
 #endif
 
-        .extern g_TaktosCtx
+	.extern g_TaktosCtx
 
 #define EXC_RETURN_THREAD_PSP   0xFFFFFFFD
 #define EXC_RETURN_FPU_BIT      0x10
 #define CONTROL_SPSEL           0x2
 #define CTX_CURRENT             0
 #define CTX_NEXT_THREAD         4
-/* TCB_STACK_BOTTOM must match offsetof(TaktOSThread_t, pStackBottom).      */
+
 #define TCB_STACK_BOTTOM        16
 
-/* MPU region reserved for the per-task stack guard.  Must match
- * MPU_GUARD_REGION in takt_mpu_v8m.h (C header cannot be included in .S). */
 #define TAKT_MPU_GUARD_REGION   7
 
-/* MPU_RNR address — literal pool load used by the MPU-aware variants.
- * RBAR is at RNR + 4, RLAR is at RNR + 8 on ARMv8-M. */
 #define TAKT_MPU_RNR_ADDR       0xE000ED98
 
-
-        /* TaktOSCtxSwitch removed from assembly.
-         * Now always_inline in ARM/include/TaktOSCriticalSection.h:
-         *   *((volatile unsigned int*)0xE000ED04u) = (1u << 28);
-         * Saves ~5cy BL/BX overhead at every call site.            */
-
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
- * PendSV_Handler — steady-state context switch
- *
- * MVE frame layout when TAKTOS_MVE_CONTEXT=1 (below the GP frame):
- *   [VPR (1 word)] [Q0–Q7 (8 × 16 bytes = 128 bytes)] ← below STMDB {r4-r11, lr}
- *   VPR is saved as a GP word via VMRS + STMDB so it sits at the top
- *   of the MVE block; Q0 is at the lowest address (last pre-dec store).
- *   Restore is VLDRW Q0..Q7 post-inc, then LDM VPR — mirror order.
- * ═══════════════════════════════════════════════════════════════════════════ */
-
-        .section .text.PendSV_Handler, "ax", %progbits
-        .global  PendSV_Handler
-        .type    PendSV_Handler, %function
-        .thumb_func
-        .align   3
+	.section .text.PendSV_Handler, "ax", %progbits
+	.global  PendSV_Handler
+	.type    PendSV_Handler, %function
+	.thumb_func
+	.align   3
 
 PendSV_Handler:
 
-        /* ── 1. Save current thread ──────────────────────────────────── */
-        MRS     r0, PSP
+	MRS     r0, PSP
 
-#if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
-        /* Save VPR first (as a GP word at top of MVE block), then Q0–Q7.
-         * VSTRW pre-decrements 16 bytes per store; Q0 ends at lowest addr. */
-        VMRS    r3, VPR
-        STMDB   r0!, {r3}               /* VPR → frame (4 bytes)             */
-        VSTRW.32 q7, [r0, #-16]!
-        VSTRW.32 q6, [r0, #-16]!
-        VSTRW.32 q5, [r0, #-16]!
-        VSTRW.32 q4, [r0, #-16]!
-        VSTRW.32 q3, [r0, #-16]!
-        VSTRW.32 q2, [r0, #-16]!
-        VSTRW.32 q1, [r0, #-16]!
-        VSTRW.32 q0, [r0, #-16]!       /* Q0 at lowest address              */
+#if (defined(__ARM_FP) && (__ARM_FP != 0)) || (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0))
+	TST     lr, #EXC_RETURN_FPU_BIT
+	IT      EQ
+	VSTMDBEQ r0!, {s16-s31}
 #endif
 
-#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
-        TST     lr, #EXC_RETURN_FPU_BIT
-        IT      EQ
-        VSTMDBEQ r0!, {s16-s31}
+	STMDB   r0!, {r4-r11, lr}
+
+	LDR     r1, =g_TaktosCtx
+
+	LDR     r2, [r1, #CTX_CURRENT]
+	LDR     r3, [r1, #CTX_NEXT_THREAD]
+
+	STR     r0, [r2, #0]
+	LDR     r0, [r3, #0]
+	STR     r3, [r1, #CTX_CURRENT]
+	LDMIA   r0!, {r4-r11, lr}
+
+#if (defined(__ARM_FP) && (__ARM_FP != 0)) || (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0))
+	TST     lr, #EXC_RETURN_FPU_BIT
+	IT      EQ
+	VLDMIAEQ r0!, {s16-s31}
 #endif
 
-        STMDB   r0!, {r4-r11, lr}
+	MSR     PSP, r0
 
-                LDR     r1, =g_TaktosCtx
+	LDR     r0, [r3, #TCB_STACK_BOTTOM]
+	MSR     PSPLIM, r0
 
-        /* Dual-load: hides 3 load-use stalls (see M4 for full analysis).
-         * NOTE: when TAKTOS_MVE_CONTEXT=1 the VPR restore (LDM r0!, {r3})
-         * clobbers r3. In that path we reload the next TCB ptr from
-         * [r1, #CTX_CURRENT] (r1 = g_TaktosCtx, safe through all restores)
-         * before the PSPLIM and MPU blocks.                                  */
-        LDR     r2, [r1, #CTX_CURRENT]         /* r2 = current TCB            */
-        LDR     r3, [r1, #CTX_NEXT_THREAD]     /* r3 = next TCB (hides r2 stall) */
+	BX      lr
 
-        STR     r0, [r2, #0]                   /* save SP; r2 ready           */
-        LDR     r0, [r3, #0]                   /* new SP;  r3 ready           */
-        STR     r3, [r1, #CTX_CURRENT]         /* current=next; hides r0 stall */
-        LDMIA   r0!, {r4-r11, lr}              /* lr = incoming EXC_RETURN    */
+	.size   PendSV_Handler, . - PendSV_Handler
 
-#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
-        TST     lr, #EXC_RETURN_FPU_BIT        /* INCOMING thread FPU state   */
-        IT      EQ
-        VLDMIAEQ r0!, {s16-s31}
-#endif
-
-#if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
-        /* Restore Q0–Q7 (lowest address first = Q0), then VPR.             */
-        VLDRW.32 q0, [r0], #16
-        VLDRW.32 q1, [r0], #16
-        VLDRW.32 q2, [r0], #16
-        VLDRW.32 q3, [r0], #16
-        VLDRW.32 q4, [r0], #16
-        VLDRW.32 q5, [r0], #16
-        VLDRW.32 q6, [r0], #16
-        VLDRW.32 q7, [r0], #16
-        LDM     r0!, {r3}               /* VPR word                          */
-        VMSR    VPR, r3
-        /* r3 was clobbered by VPR restore above. r1 (g_TaktosCtx) survived
-         * all restores (LDMIA writes r4-r11 and lr, VLDRW writes q0-q7).  */
-        LDR     r3, [r1, #CTX_CURRENT]     /* reload next TCB ptr          */
-#endif
-
-        MSR     PSP, r0
-
-#if TAKTOS_STACK_LIMIT
-        /* r3 = next TCB (reloaded above if MVE, direct if no MVE)         */
-        LDR     r0, [r3, #TCB_STACK_BOTTOM]
-        MSR     PSPLIM, r0
-#endif
-
-
-
-        BX      lr
-
-        .size   PendSV_Handler, . - PendSV_Handler
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
- * PendSV_Handler_MPU — steady-state context switch, PSPLIM + MPU region 7
- *
- * Applies BOTH protections on every switch, unconditionally:
- *   PSPLIM : pStackBottom → PSPLIM  (no TAKTOS_STACK_LIMIT gate)
- *   MPU #7 : RNR=7, RBAR=base|0x05 (SH=00, AP=10 RO-priv, XN=1),
- *            RLAR=base|0x01 (AttrIndx=0 Normal-WB, EN=1)
- *
- * ARMv8-M MPU has no 'no-access' AP encoding; AP=10 (RO-priv) causes a
- * MemManage fault on any write from privileged code (tasks run privileged).
- * Combined with PSPLIM, this gives defense-in-depth stack overflow
- * detection:
- *   PSPLIM : fires when SP descends below pStackBottom.
- *   MPU #7 : fires on any write into [pStackBottom, pStackBottom+31]
- *            without moving SP (indexed stores, stale pointers).
- *
- * MVE / FPU paths are identical to PendSV_Handler — same save/restore
- * macros, same r3-reload-after-VPR-clobber dance when TAKTOS_MVE_CONTEXT=1.
- *
- * Register liveness through the protection writes:
- *   r3 = next TCB (preserved by LDMIA; reloaded from g_TaktosCtx after VPR
- *        clobber if MVE is active).
- *   r0 = pStackBottom (from [r3, #TCB_STACK_BOTTOM] for PSPLIM, reused
- *        by the MPU ORR without reloading).
- *   r1 = scratch (RBAR/RLAR values, region number 7).
- *   r2 = MPU_RNR address (literal pool).
- *
- * No DSB/ISB in-handler: BX lr flushes the pipeline via exception return.
- * ═══════════════════════════════════════════════════════════════════════════ */
-
-        .section .text.PendSV_Handler_MPU, "ax", %progbits
-        .global  PendSV_Handler_MPU
-        .type    PendSV_Handler_MPU, %function
-        .thumb_func
-        .align   3
+	.section .text.PendSV_Handler_MPU, "ax", %progbits
+	.global  PendSV_Handler_MPU
+	.type    PendSV_Handler_MPU, %function
+	.thumb_func
+	.align   3
 
 PendSV_Handler_MPU:
 
-        /* ── 1. Save current thread ──────────────────────────────────── */
-        MRS     r0, PSP
+	MRS     r0, PSP
 
-#if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
-        VMRS    r3, VPR
-        STMDB   r0!, {r3}
-        VSTRW.32 q7, [r0, #-16]!
-        VSTRW.32 q6, [r0, #-16]!
-        VSTRW.32 q5, [r0, #-16]!
-        VSTRW.32 q4, [r0, #-16]!
-        VSTRW.32 q3, [r0, #-16]!
-        VSTRW.32 q2, [r0, #-16]!
-        VSTRW.32 q1, [r0, #-16]!
-        VSTRW.32 q0, [r0, #-16]!
+#if (defined(__ARM_FP) && (__ARM_FP != 0)) || (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0))
+	TST     lr, #EXC_RETURN_FPU_BIT
+	IT      EQ
+	VSTMDBEQ r0!, {s16-s31}
 #endif
 
-#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
-        TST     lr, #EXC_RETURN_FPU_BIT
-        IT      EQ
-        VSTMDBEQ r0!, {s16-s31}
+	STMDB   r0!, {r4-r11, lr}
+
+	LDR     r1, =g_TaktosCtx
+
+	LDR     r2, [r1, #CTX_CURRENT]
+	LDR     r3, [r1, #CTX_NEXT_THREAD]
+
+	STR     r0, [r2, #0]
+	LDR     r0, [r3, #0]
+	STR     r3, [r1, #CTX_CURRENT]
+	LDMIA   r0!, {r4-r11, lr}
+
+#if (defined(__ARM_FP) && (__ARM_FP != 0)) || (defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE != 0))
+	TST     lr, #EXC_RETURN_FPU_BIT
+	IT      EQ
+	VLDMIAEQ r0!, {s16-s31}
 #endif
 
-        STMDB   r0!, {r4-r11, lr}
+	MSR     PSP, r0
 
-        LDR     r1, =g_TaktosCtx
+	LDR     r0, [r3, #TCB_STACK_BOTTOM]
+	MSR     PSPLIM, r0
 
-        LDR     r2, [r1, #CTX_CURRENT]         /* r2 = current TCB              */
-        LDR     r3, [r1, #CTX_NEXT_THREAD]     /* r3 = next TCB (hides r2 stall) */
+	LDR     r2, =TAKT_MPU_RNR_ADDR
+	MOVS    r1, #TAKT_MPU_GUARD_REGION
+	STR     r1, [r2]
 
-        STR     r0, [r2, #0]                   /* save SP; r2 ready             */
-        LDR     r0, [r3, #0]                   /* new SP;  r3 ready             */
-        STR     r3, [r1, #CTX_CURRENT]         /* current=next; hides r0 stall  */
-        LDMIA   r0!, {r4-r11, lr}              /* lr = incoming EXC_RETURN      */
+	ORR     r1, r0, #0x05
+	STR     r1, [r2, #4]
+	ORR     r1, r0, #0x01
+	STR     r1, [r2, #8]
 
-#if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
-        TST     lr, #EXC_RETURN_FPU_BIT        /* INCOMING thread FPU state     */
-        IT      EQ
-        VLDMIAEQ r0!, {s16-s31}
-#endif
+	BX      lr
 
-#if ((defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)) && TAKTOS_MVE_CONTEXT
-        VLDRW.32 q0, [r0], #16
-        VLDRW.32 q1, [r0], #16
-        VLDRW.32 q2, [r0], #16
-        VLDRW.32 q3, [r0], #16
-        VLDRW.32 q4, [r0], #16
-        VLDRW.32 q5, [r0], #16
-        VLDRW.32 q6, [r0], #16
-        VLDRW.32 q7, [r0], #16
-        LDM     r0!, {r3}                       /* VPR word — clobbers r3       */
-        VMSR    VPR, r3
-        /* r1 (g_TaktosCtx) survived all restores — reload next TCB ptr.        */
-        LDR     r3, [r1, #CTX_CURRENT]
-#endif
+	.size   PendSV_Handler_MPU, . - PendSV_Handler_MPU
 
-        MSR     PSP, r0
-
-        /* ── 2. PSPLIM + MPU region 7 — unconditional in the _MPU variant ─── */
-        /* r3 = next TCB (reloaded above if MVE, direct if not).                */
-        LDR     r0, [r3, #TCB_STACK_BOTTOM]    /* 32-byte-aligned guard base    */
-        MSR     PSPLIM, r0
-
-        LDR     r2, =TAKT_MPU_RNR_ADDR         /* MPU_RNR                       */
-        MOVS    r1, #TAKT_MPU_GUARD_REGION
-        STR     r1, [r2]                       /* RNR = 7                       */
-
-        ORR     r1, r0, #0x05                  /* RBAR: base | SH=00 | AP=10 | XN=1 */
-        STR     r1, [r2, #4]                   /* RBAR @ RNR+4                  */
-        ORR     r1, r0, #0x01                  /* RLAR: base | AttrIndx=0 | EN=1     */
-        STR     r1, [r2, #8]                   /* RLAR @ RNR+8                  */
-
-        BX      lr
-
-        .size   PendSV_Handler_MPU, . - PendSV_Handler_MPU
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
- * TaktOSStartFirst — SVC-free first-task launch via a PendSV bootstrap
- *
- * Replaces the old "SVC #0" launch so the SVCall vector stays free for a
- * SoftDevice-style stack that statically owns SVC_Handler (e.g. nRF54L
- * sdk-nrf-bm).  The first task is launched through PendSV, reusing the exact
- * restore path of every context switch — no duplicated frame logic and no
- * first-launch branch in the steady-state PendSV hot path.
- *
- *   1. pCurrent = g_TaktBootDiscard so the bootstrap PendSV's save half writes
- *      the throwaway boot context into discardable scratch (never read again).
- *   2. Clear PSPLIM, set PSP = top of g_TaktBootScratch, then switch CONTROL to
- *      PSP.  Writing CONTROL=#SPSEL also clears FPCA, so the bootstrap save uses
- *      a standard (no-FP/MVE) frame.  Entering PendSV from Thread/PSP makes
- *      hardware set EXC_RETURN to 0xFFFFFFFD, so the restore returns to
- *      Thread/PSP.
- *   3. Pend PendSV; it tail-chains immediately (lowest priority, nothing else
- *      pending) and restores the first real task, installing its PSPLIM/MPU
- *      guard.  Never returns here.
- * ═══════════════════════════════════════════════════════════════════════════ */
-
-        .section .text.TaktOSStartFirst, "ax", %progbits
-        .global  TaktOSStartFirst
-        .type    TaktOSStartFirst, %function
-        .thumb_func
-        .align   2
+	.section .text.TaktOSStartFirst, "ax", %progbits
+	.global  TaktOSStartFirst
+	.type    TaktOSStartFirst, %function
+	.thumb_func
+	.align   2
 
 TaktOSStartFirst:
-        LDR     r1, =g_TaktosCtx
-        LDR     r2, =g_TaktBootDiscard
-        STR     r2, [r1, #CTX_CURRENT]           /* pCurrent = discard target  */
+	LDR     r1, =g_TaktosCtx
+	LDR     r2, =g_TaktBootDiscard
+	STR     r2, [r1, #CTX_CURRENT]
 
-        MOVS    r3, #0
-        MSR     PSPLIM, r3                        /* clear limit for scratch     */
-        LDR     r0, =g_TaktBootScratchTop
-        LDR     r0, [r0]                          /* r0 = top of boot scratch   */
-        MSR     PSP, r0
+	MOVS    r3, #0
+	MSR     PSPLIM, r3
+	LDR     r0, =g_TaktBootScratchTop
+	LDR     r0, [r0]
+	MSR     PSP, r0
 
-        MOV     r0, #CONTROL_SPSEL                /* SPSEL=1 (PSP); clears FPCA  */
-        MSR     CONTROL, r0
-        ISB
+	MOV     r0, #CONTROL_SPSEL
+	MSR     CONTROL, r0
+	ISB
 
-        LDR     r0, =0xE000ED04                   /* SCB ICSR                    */
-        LDR     r1, =0x10000000                   /* PENDSVSET                   */
-        STR     r1, [r0]
-        DSB
-        ISB
-        CPSIE   i                                 /* allow PendSV to fire        */
-1:      B       1b                                /* never reached               */
+	LDR     r0, =0xE000ED04
+	LDR     r1, =0x10000000
+	STR     r1, [r0]
+	DSB
+	ISB
+	CPSIE   i
+1:      B       1b
 
-        .size   TaktOSStartFirst, . - TaktOSStartFirst
+	.size   TaktOSStartFirst, . - TaktOSStartFirst
 
-        .ltorg
-        .end
+	.ltorg
+	.end

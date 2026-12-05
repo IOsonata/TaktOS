@@ -8,10 +8,10 @@ Defines the context frame layout consumed by ctx_switch.S, the offsets of
 the kernel scheduler context block read by the switch path, and the TCB
 offset used to load each task's saved stack pointer.
 
-Frame: 32 words (128 bytes), built on the interrupted task's stack on
+Frame: 36 words (144 bytes), built on the interrupted task's stack on
 trap entry and rebuilt by TaktKernelStackInit() for a fresh task.
 
-Layout (lowest address = sp+0, highest = sp+124):
+Layout (lowest address = sp+0, highest register = sp+128):
 
     Offset  Reg   ABI    Notes
     ─────────────────────────────────────────────────────────────────────
@@ -47,6 +47,8 @@ Layout (lowest address = sp+0, highest = sp+124):
     116     x25   s9
     120     x26   s10
     124     x27   s11
+    128           mcause (CLIC return level and privilege state)
+    132..143      padding
 
 x0 is hard-wired zero — never saved.
 x2 (sp) is held in the TCB.pSp field, not in the frame.
@@ -91,8 +93,9 @@ SOFTWARE.
 #define TAKT_RISCV_THREAD_INIT_ALIGN_SLACK 15   /* up to 15 bytes lost to    */
                                                 /* 16-byte RV ABI alignment  */
 
-/* ── GP-register block (32 words = 128 bytes), present for all ABIs ──────── */
-#define FRAME_GP_SIZE     128
+/* ── GP-register block (36 words = 144 bytes), present for all ABIs ──────── */
+#define FRAME_GP_SIZE     144
+#define FRAME_MCAUSE      128
 
 #define FRAME_MEPC        0
 #define FRAME_MSTATUS     4
@@ -130,21 +133,21 @@ SOFTWARE.
 /* ── FP-register block (only present in ilp32f / ilp32d builds) ──────────── */
 /* Eager save: all 32 FP regs + fcsr saved on every context switch.          */
 /* FRAME_SIZE is rounded up to the next multiple of 16 to keep stack ABI     */
-/* alignment across the C call to TaktHalTrapDispatch.                       */
+/* alignment across the C call to TaktArchTrapDispatch.                       */
 
 #if defined(__riscv_flen) && (__riscv_flen == 64)
   /* ilp32d: 32 × 8 = 256 B for F regs, +4 B for fcsr = 260 B; pad to 272.   */
   #define FRAME_F_BASE      FRAME_GP_SIZE
   #define FRAME_F_STRIDE    8
-  #define FRAME_FCSR        (FRAME_F_BASE + 32*FRAME_F_STRIDE)   /* 384 */
-  #define FRAME_SIZE        400         /* 128 + 260 → next mult of 16 */
+  #define FRAME_FCSR        (FRAME_F_BASE + 32*FRAME_F_STRIDE)   /* 400 */
+  #define FRAME_SIZE        416         /* 144 + 260, rounded to 16 */
 
 #elif defined(__riscv_flen) && (__riscv_flen == 32)
   /* ilp32f: 32 × 4 = 128 B for F regs, +4 B for fcsr = 132 B; pad to 144.   */
   #define FRAME_F_BASE      FRAME_GP_SIZE
   #define FRAME_F_STRIDE    4
-  #define FRAME_FCSR        (FRAME_F_BASE + 32*FRAME_F_STRIDE)   /* 256 */
-  #define FRAME_SIZE        272         /* 128 + 132 → next mult of 16 */
+  #define FRAME_FCSR        (FRAME_F_BASE + 32*FRAME_F_STRIDE)   /* 272 */
+  #define FRAME_SIZE        288         /* 144 + 132, rounded to 16 */
 
 #else
   /* ilp32: GP regs only. */
@@ -157,7 +160,11 @@ SOFTWARE.
 /* ── Initial mstatus value placed in a fresh task frame ──────────────────── */
 /* MPP  [12:11] = 11 (M-mode)                                                 */
 /* MPIE [7]     = 1  (mret will set MIE = 1, task starts with IRQs on)        */
-#define MSTATUS_TASK_INIT ((3 << 11) | (1 << 7))    /* 0x1880 */
+#if defined(__riscv_flen)
+#define MSTATUS_TASK_INIT ((3 << 11) | (1 << 7) | (1 << 13))
+#else
+#define MSTATUS_TASK_INIT ((3 << 11) | (1 << 7))
+#endif
 
 /* ── TaktKernelCtx_t offsets ─────────────────────────────────────────────── */
 /* struct __TaktKernelCtx { TaktOSThread_t* pCurrent; TaktOSThread_t* pNextThread; }; */
@@ -166,7 +173,7 @@ SOFTWARE.
 
 /* ── TCB offsets ─────────────────────────────────────────────────────────── */
 /* Must stay in sync with TaktOSThread_t in TaktOSThread.h.                   */
-/* Validated by static_assert in task_init_riscv.cpp.                         */
+/* Validated by static_assert in TaktKernelRiscv.cpp.                         */
 #define TCB_SP            0     /* offsetof(TaktOSThread_t, pSp) */
 
 #endif /* __PORT_RV32_H__ */

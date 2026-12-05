@@ -25,7 +25,9 @@
 #include "kvb_config.h"
 
 #include "TaktOS.h"
-#include "takt_esp32c6.h"
+#include "TaktRiscvConfig.h"
+#include "core_timer.h"
+#include "coredev/system_core_clock.h"
 
 /* Interrupt matrix source and trigger register of FROM_CPU_INTR1.
  * ESP-IDF soc/esp32c6: interrupts.h, intpri_reg.h */
@@ -35,13 +37,34 @@
 static KvbPlatformIrqHandler s_ProbeHandler;
 static void *s_ProbeArg;
 static bool s_ProbeReady;
+alignas(16) static uint8_t s_IrqStack[2048];
+static TaktRiscvCfg_t s_ArchCfg;
 
 /* Called by the TaktOS port before TaktOSInit() */
 extern "C" void kvb_taktos_platform_cfg(TaktOSCfg_t *cfg)
 {
-    (void)TaktEsp32c6Init(KVB_ESP32C6_MTIME_HZ);
-    cfg->KernClockHz = TaktEsp32c6CoreClock();
-    cfg->SoftIntAddr = TaktEsp32c6SoftIntAddr();
+	RiscvCoreTimerInfo_t timer;
+
+	cfg->KernClockHz = 0u;
+	if (!RiscvCoreTimerInit(&timer))
+	{
+		return;
+	}
+	s_ArchCfg.MtimeAddr = timer.CounterAddr;
+	s_ArchCfg.MtimecmpAddr = timer.CompareAddr;
+	s_ArchCfg.ClicBase = timer.ClicBase;
+	s_ArchCfg.MtimeHz = timer.ClockHz;
+	s_ArchCfg.SoftIntTrigVal = timer.SoftIntTrigVal;
+	s_ArchCfg.SoftIntClrVal = timer.SoftIntClrVal;
+	s_ArchCfg.SoftIntId = timer.SoftIntId;
+	s_ArchCfg.TimerIntId = timer.TimerIntId;
+	s_ArchCfg.SoftIntCtl = 0x1Fu;
+	s_ArchCfg.TimerIntCtl = 0x8Fu;
+	s_ArchCfg.pIrqStack = s_IrqStack;
+	s_ArchCfg.IrqStackSize = sizeof(s_IrqStack);
+	cfg->KernClockHz = timer.ClockHz;
+	cfg->SoftIntAddr = timer.SoftIntAddr;
+	cfg->pArchCfg = &s_ArchCfg;
 }
 
 /* Runs in the IOsonata interrupt handler */

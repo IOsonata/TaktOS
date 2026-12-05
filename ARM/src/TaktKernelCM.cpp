@@ -136,7 +136,7 @@ static bool TaktArmVectorTableIsWritable(uintptr_t HandlerBaseAddr)
 extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
 {
 #if defined(__ARM_ARCH_6M__) || defined(__ARM_ARCH_7M__) || defined(__ARM_ARCH_7EM__) || defined(__ARM_ARCH_8M_MAIN__)
-    if (MpuRegionCount() == 0u)
+    if (MpuRegionCount() <= MPU_GUARD_REGION)
     {
         return false;
     }
@@ -301,8 +301,7 @@ void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz, TaktOSTickClockSrc_t 
     // TaktArchTickPrioField() clamps out-of-range input and returns 0xFF for
     // TAKTOS_TICK_PRIORITY_DEFAULT (0), which equals this port default, so no
     // separate default branch is required here.
-    uint8_t tickPrioField = TickPriority == TAKTOS_TICK_PRIORITY_DEFAULT ?
-    						TAKTOS_PRIORITY_LOWEST : TaktArchTickPrioField(TickPriority);
+    uint8_t tickPrioField = TaktArchTickPrioField(TickPriority);
 
     SysTickStop();
     PendSVSetPriority(0xFFu);               // lowest priority  must tail-chain after ISRs
