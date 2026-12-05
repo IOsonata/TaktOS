@@ -49,7 +49,7 @@ struct TmThreadDesc {
     uint8_t         tm_priority;
     void          (*entry)(void);
     TaktOSThread_t *handle;
-    uint8_t         mem[TAKTOS_THREAD_STACK_SIZE(TM_TAKTOS_STACK_BYTES)] __attribute__((aligned(8)));
+    uint8_t         mem[TAKTOS_THREAD_MEM_SIZE(TM_TAKTOS_STACK_BYTES)] __attribute__((aligned(8)));
 };
 
 static TmThreadDesc  g_threads[TM_TAKTOS_MAX_THREADS];
@@ -143,17 +143,16 @@ static int tm_materialize_thread(int thread_id)
 static void tm_materialize_all_threads(void)
 {
     int i;
+
     for (i = 0; i < TM_TAKTOS_MAX_THREADS; ++i) {
         if (g_threads[i].allocated && tm_materialize_thread(i) != TM_SUCCESS) {
-            tm_check_fail("FATAL: TaktOS thread creation failed
-");
+            tm_check_fail("FATAL: TaktOS thread creation failed\n");
         }
     }
     for (i = 0; i < TM_TAKTOS_MAX_THREADS; ++i) {
         if (g_threads[i].allocated && !g_threads[i].resume_before_start) {
             if (TaktOSThreadSuspend(g_threads[i].handle) != TAKTOS_OK) {
-                tm_check_fail("FATAL: initial thread suspend failed
-");
+                tm_check_fail("FATAL: initial thread suspend failed\n");
             }
         }
     }
@@ -189,8 +188,7 @@ extern "C" void tm_initialize(void (*test_initialization_function)(void))
         .TickHz          = TM_TAKTOS_TICK_HZ,
     };
     if (TaktOSInit(&cfg) != TAKTOS_OK) {
-        tm_check_fail("FATAL: TaktOSInit failed
-");
+        tm_check_fail("FATAL: TaktOSInit failed\n");
     }
 
     test_initialization_function();
@@ -284,7 +282,7 @@ extern "C" int tm_queue_send(int queue_id, unsigned long *message_ptr)
     if (queue_id < 0 || queue_id >= TM_TAKTOS_MAX_QUEUES || !g_queue_created[queue_id] || message_ptr == NULL)
         return TM_ERROR;
 
-    return (TaktOSQueueSend(&g_queues[queue_id], message_ptr, false) == TAKTOS_OK) ? TM_SUCCESS : TM_ERROR;
+    return (TaktOSQueueSend(&g_queues[queue_id], message_ptr, false, TAKTOS_WAIT_FOREVER) == TAKTOS_OK) ? TM_SUCCESS : TM_ERROR;
 }
 
 extern "C" int tm_queue_receive(int queue_id, unsigned long *message_ptr)
@@ -376,8 +374,7 @@ extern "C" int tm_memory_pool_deallocate(int pool_id, unsigned char *memory_ptr)
 extern "C" void tm_cause_interrupt(void)
 {
     if (!g_soft_irq_installed) {
-        tm_check_fail("FATAL: software interrupt path not installed
-");
+        tm_check_fail("FATAL: software interrupt path not installed");
     }
     tm_target_raise_soft_irq();
 }
@@ -390,9 +387,7 @@ extern "C" void tm_putchar(int c)
         g_uart_tx_buf[g_uart_tx_idx++] = (char)c;
     }
 
-    if ((c == '
-' && last_c == '
-') || (g_uart_tx_idx >= TM_UART_BUF_SIZE)) {
+    if ((c == '\n' && last_c == '\n') || (g_uart_tx_idx >= TM_UART_BUF_SIZE)) {
         tm_uart_flush();
     }
 

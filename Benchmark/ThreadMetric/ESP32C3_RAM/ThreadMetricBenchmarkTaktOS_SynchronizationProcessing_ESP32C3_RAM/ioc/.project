@@ -123,7 +123,7 @@
 		<link>
 			<name>src/ctx_switch_rv32.S</name>
 			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/ctx_switch_rv32.S</locationURI>
+			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/src/ctx_switch_rv32.S</locationURI>
 		</link>
 		<link>
 			<name>README.md</name>
