@@ -131,6 +131,17 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitch(void)
 TAKT_ALWAYS_INLINE bool TaktOSInIsr(void) { return false; }
 #endif
 
+/* Returns true when TaktOSThreadYield() must not rotate the run queue now:
+ * interrupts are masked (mstatus.MIE clear, which includes a trap handler
+ * running with nesting disabled), or the port reports interrupt context
+ * through TaktOSInIsr().  The yield is then deferred to the next tick. */
+TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void)
+{
+    uint32_t mstatus;
+    __asm__ volatile ("csrr %0, mstatus" : "=r"(mstatus));
+    return ((mstatus & 0x8u) == 0u) || TaktOSInIsr();
+}
+
 /* First-task launcher, defined in ctx_switch.S.  Loads the initial frame
  * built by TaktKernelStackInit() and issues mret to enter the highest
  * priority ready task.  Never returns. */

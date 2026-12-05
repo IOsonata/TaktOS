@@ -64,6 +64,7 @@ TAKT_ALWAYS_INLINE void     TaktOSExitCritical(uint32_t) {}
 TAKT_ALWAYS_INLINE void     TaktOSDisableInterrupts(void) {}
 TAKT_ALWAYS_INLINE void     TaktOSEnableInterrupts(void) {}
 TAKT_ALWAYS_INLINE bool     TaktOSInIsr(void) { return false; }
+TAKT_ALWAYS_INLINE bool     TaktOSYieldMustDefer(void) { return false; }
 
 #else //  ARM Cortex-M target path 
 
@@ -115,6 +116,18 @@ TAKT_ALWAYS_INLINE bool TaktOSInIsr(void) {
     uint32_t ipsr;
     __asm__ volatile ("MRS %0, IPSR" : "=r"(ipsr));
     return (ipsr & 0x1FFu) != 0u;
+}
+
+/* Returns true when TaktOSThreadYield() must not rotate the run queue now:
+ * the caller is in Handler mode (pCurrent is stale there), or Thread mode
+ * with PRIMASK set (the unconditional CPSIE in the yield path would
+ * re-enable interrupts inside the caller's critical section).  The yield is
+ * then deferred to the next tick. */
+TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void) {
+    uint32_t ipsr, primask;
+    __asm__ volatile ("MRS %0, IPSR"    : "=r"(ipsr));
+    __asm__ volatile ("MRS %0, PRIMASK" : "=r"(primask));
+    return ((ipsr & 0x1FFu) != 0u) || ((primask & 1u) != 0u);
 }
 
 #endif // TAKT_ARCH_STUB / x86 vs ARM

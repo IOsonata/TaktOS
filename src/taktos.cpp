@@ -355,20 +355,13 @@ void TaktOSThreadYield(void)
     // blocked or was preempted in the interim, the stale request is discarded.
     // Neither case touches CPSIE, so the caller's critical section (if any)
     // is preserved intact until it releases it naturally.
-#if defined(TAKT_ARCH_CM0) || defined(TAKT_ARCH_CM3) || defined(TAKT_ARCH_CM4) || defined(TAKT_ARCH_CM7) || \
-    defined(TAKT_ARCH_CM33) || defined(TAKT_ARCH_CM55)
+    // TaktOSYieldMustDefer() is supplied by the port's TaktOSCriticalSection.h:
+    // true in interrupt context or with interrupts masked.
+    if (TaktOSYieldMustDefer())
     {
-        uint32_t ipsr, primask;
-        asm volatile ("MRS %0, IPSR"    : "=r"(ipsr));
-        asm volatile ("MRS %0, PRIMASK" : "=r"(primask));
-
-        if ((ipsr & 0x1FFu) || (primask & 1u))
-        {
-            s_DeferredYieldFor = g_TaktosCtx.pCurrent;
-            return;
-        }
+        s_DeferredYieldFor = g_TaktosCtx.pCurrent;
+        return;
     }
-#endif
 
     TaktOSThread_t *cur = g_TaktosCtx.pCurrent;
 
