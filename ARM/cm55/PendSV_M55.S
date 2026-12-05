@@ -124,7 +124,13 @@
 
         .syntax unified
         .thumb
-        .cpu    cortex-m55
+        /* GNU as has no cortex-m55 CPU name (binutils 2.42 rejects it); GCC itself
+         * emits the architecture below for -mcpu=cortex-m55. */
+        .arch   armv8.1-m.main
+        .arch_extension dsp
+#if TAKTOS_MVE_CONTEXT
+        .arch_extension mve.fp
+#endif
 #if (defined(__VFP_FP__) && !defined(__SOFTFP__)) || defined(__ARMVFP__)
         .fpu    fpv5-sp-d16
 #endif
