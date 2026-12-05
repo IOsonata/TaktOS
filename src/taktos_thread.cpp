@@ -60,7 +60,7 @@ SOFTWARE.
 // pStackBottom must be at offset 16 on 32-bit targets so PendSV assembly
 // can load it by numeric offset (TCB_STACK_BOTTOM = 16).
 // Guard for 32-bit only  pointers are 8 bytes on 64-bit hosts.
-#if defined(__arm__) || defined(__thumb__) || defined(__riscv)
+#if UINTPTR_MAX == 0xFFFFFFFFu
 static_assert(offsetof(TaktOSThread_t, pStackBottom) == 16u,
               "TCB_STACK_BOTTOM mismatch -- update PendSV_M*.S defines");
 #endif

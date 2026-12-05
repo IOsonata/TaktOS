@@ -157,7 +157,7 @@ extern "C" const TaktOSWakeTrace_t *TaktOSWakeTraceSnapshot(void)
 // These offsets are consumed by PendSV/ctx_switch assembly.  Only valid on
 // 32-bit targets where pointers are 4 bytes.  Host (x86_64/i386) stub builds
 // use 8-byte pointers so the assert would always fail there  skip it.
-#if !defined(TAKT_ARCH_STUB) && !defined(__x86_64__) && !defined(__i386__)
+#if UINTPTR_MAX == 0xFFFFFFFFu
 static_assert(offsetof(TaktKernelCtx_t, pCurrent)     == 0, "CTX_CURRENT broken");
 static_assert(offsetof(TaktKernelCtx_t, pNextThread) == 4, "CTX_NEXT_THREAD broken");
 #endif
