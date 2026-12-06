@@ -30,15 +30,13 @@ Build these in the same configuration (Debug or Release) first:
 - `IOsonata_ESP32C6`: `IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc`
 - `TaktOS_RV32`: `RISCV/rv32/ioc` (rv32imac, the Debug and Release configurations)
 
-Keep the `TaktOS` and `IOsonata` checkouts in the same parent directory.
-Both Debug and Release use that sibling IOsonata checkout for headers,
-linker scripts and the MCU archive. The project does not fall back to an
-IOcomposer installation, which could contain a different header version.
+Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
+`iocomposer_home`.
 
-After changing either checkout, clean and rebuild both libraries above,
-then clean and rebuild this application. Matching headers and archives are
-required: different `TimerDev_t` layouts can make a trigger call invoke the
-wrong function even though linking succeeds.
+Header and library searches use the sibling `IOsonata` checkout first when
+available, followed by the IOcomposer installation paths. Both Debug and
+Release retain this search order. Keep the selected headers and archive at
+the same revision, and clean and rebuild after changing revisions.
 
 The IOsonata library is built as rv32imc, the TaktOS library and this project
 as rv32imac. The chip has the A extension, the objects link together.
@@ -71,3 +69,4 @@ The generic RV32 QEMU regression covers archive linking, vector ownership,
 ordinary ISR wakeups and timed waits. The revised MCU integration needs a
 KVB run on the board, including stack high-water and latency measurements.
 Emulation does not establish MCU timer routing or hardware timing.
+
