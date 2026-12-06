@@ -47,6 +47,8 @@ static void kvb_log_metadata(void)
              (unsigned)KVB_QUEUE_DEPTH,
              (unsigned)KVB_QUEUE_MESSAGE_SIZE);
 
+	kvb_logf("[KVB] CONFIG_LOG drain_ms=%u", (unsigned)KVB_LOG_DRAIN_MS);
+
     kvb_logf("[KVB] CONFIG_STACK default=%u test=%u sched=%u rt=%u sync=%u runner=%u rt_tests=%u",
              (unsigned)KVB_DEFAULT_STACK_SIZE,
              (unsigned)KVB_TEST_THREAD_STACK_SIZE,
@@ -149,6 +151,13 @@ int kvb_run_all_tests(void)
 {
     uint32_t i;
     uint32_t count;
+	uint32_t drain_ticks = 0u;
+
+	if (KVB_LOG_DRAIN_MS != 0u)
+	{
+		/* One extra tick covers starting just before a tick boundary. */
+		drain_ticks = (uint32_t)(((uint64_t)KVB_LOG_DRAIN_MS * KVB_TICK_HZ + 999u) / 1000u) + 1u;
+	}
 
     g_pass_count = 0u;
     g_fail_count = 0u;
@@ -173,7 +182,18 @@ int kvb_run_all_tests(void)
         kvb_result_init(&result, test);
         kvb_logf("[KVB] BEGIN id=%s group=%s name=\"%s\"", test->id, test->group, test->name);
 
-        test->run(&result);
+		/* Buffered log output may still be generating interrupts after
+		 * log_write returns. Drain before any test starts measuring. */
+		kvb_platform_log_flush();
+		if (drain_ticks != 0u && kvb_thread_sleep_ticks(drain_ticks) != KVB_OK)
+		{
+			result.state = KVB_RESULT_INVALID;
+			result.message = "log drain wait failed";
+		}
+		else
+		{
+			test->run(&result);
+		}
 
         kvb_count_result(result.state);
         kvb_log_test_result(&result);

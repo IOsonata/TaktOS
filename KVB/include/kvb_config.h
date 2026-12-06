@@ -157,8 +157,11 @@
 #define KVB_STARTUP_QUIET_MS 250u
 #endif
 
-/* Conservative drain window for UART platform ports that can enqueue bytes
-   into a TX FIFO but cannot query a hardware/driver TX-empty flag. */
+/* After flushing each BEGIN record, the runner sleeps for at least this
+   interval before starting the test. Include the maximum queued output's
+   transmission time at the configured baud rate. Platform flush functions
+   may also use this window before the scheduler starts. Zero disables the
+   runner's additional wait for synchronous logging backends. */
 #ifndef KVB_LOG_DRAIN_MS
 #define KVB_LOG_DRAIN_MS 40u
 #endif

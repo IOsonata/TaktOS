@@ -193,6 +193,8 @@ const KvbTestCase kvb_test_time_sleep_001 = {
 
 typedef struct {
     uint32_t samples;
+	uint32_t max_sample;
+	uint64_t first_cycles;
     uint64_t min_cycles;
     uint64_t max_cycles;
     uint64_t total_cycles;
@@ -201,6 +203,8 @@ typedef struct {
 static void kvb_rt_stats_init(KvbRtStats *stats)
 {
     stats->samples = 0u;
+	stats->max_sample = 0u;
+	stats->first_cycles = 0u;
     stats->min_cycles = 0xFFFFFFFFFFFFFFFFull;
     stats->max_cycles = 0u;
     stats->total_cycles = 0u;
@@ -208,12 +212,18 @@ static void kvb_rt_stats_init(KvbRtStats *stats)
 
 static void kvb_rt_stats_add(KvbRtStats *stats, uint64_t cycles)
 {
+	if (stats->samples == 0u)
+	{
+		stats->first_cycles = cycles;
+	}
+
     if (cycles < stats->min_cycles) {
         stats->min_cycles = cycles;
     }
 
-    if (cycles > stats->max_cycles) {
+    if (stats->samples == 0u || cycles > stats->max_cycles) {
         stats->max_cycles = cycles;
+		stats->max_sample = stats->samples + 1u;
     }
 
     stats->total_cycles += cycles;
@@ -360,6 +370,8 @@ static void kvb_rt_add_latency_metrics(KvbTestResult *result,
     kvb_result_add_metric(result, "min_ns", (int64_t)kvb_rt_cycles_to_ns(stats->min_cycles, hz), "ns");
     kvb_result_add_metric(result, "avg_ns", (int64_t)kvb_rt_cycles_to_ns(avg, hz), "ns");
     kvb_result_add_metric(result, "max_ns", (int64_t)kvb_rt_cycles_to_ns(stats->max_cycles, hz), "ns");
+	kvb_result_add_metric(result, "first_latency", (int64_t)stats->first_cycles, unit);
+	kvb_result_add_metric(result, "max_sample", (int64_t)stats->max_sample, "sample");
 }
 
 typedef struct {

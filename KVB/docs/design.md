@@ -1123,6 +1123,14 @@ Warmup counters must not be included in final metrics.
 
 Logging must not occur inside hot loops unless the test is explicitly measuring logging.
 
+The runner flushes the BEGIN record and waits for `KVB_LOG_DRAIN_MS` before
+calling the test. Buffered logging can generate UART interrupts after the
+write returns, so moving the write outside the loop alone is insufficient.
+The wait leaves interrupts enabled and includes an extra scheduler tick to
+cover the phase of the first tick. Configure the drain window for the
+maximum queued output at the console baud rate; synchronous backends may
+set it to zero. A failed drain wait makes the test INVALID.
+
 ### 10.4 Counter Width
 
 All operation counters should be at least 64-bit.
@@ -1143,6 +1151,13 @@ p99
 p999
 sample_count
 ```
+
+The semaphore, queue and mutex wake tests also report `first_latency` in
+the same units as `min_latency`, and `max_sample` as a one-based sample
+number. Ties retain the first maximum. All samples remain in the reported
+minimum, average and maximum, including the first sample. These fields
+help distinguish first-use costs from a later interruption without silently
+discarding either.
 
 ---
 

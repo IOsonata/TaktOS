@@ -65,8 +65,26 @@ MTIME initialization is added.
 
 ## Validation
 
+The board run supplied on 2026-12-06 completed all 12 configured tests:
+12 PASS, 0 FAIL, 0 unsupported, 0 skipped and 0 invalid. The interrupt probe
+reported zero sequence errors and zero ISR errors. See the
+[raw console output](results/2026-12-06-before-log-drain.txt).
+
+That run measured queue and mutex maximum wake latencies of 83.268 us and
+82.300 us. It was collected before the runner drained its BEGIN output
+before each test, so queued UART interrupts could overlap measurement.
+The aggregate log does not identify the cause of those maximum samples.
+
+The runner now flushes each BEGIN record and waits for the configured log
+drain interval with interrupts enabled. At 115200 8N1, the C6's 256-byte
+software TX buffer and 128-byte hardware FIFO take about 33.4 ms to empty.
+The default 40 ms interval covers this pending output. The wake tests also
+report the first latency and the one-based sample number of the maximum.
+Rebuild and rerun on the board to compare the maxima and these new fields.
+
 The generic RV32 QEMU regression covers archive linking, vector ownership,
-ordinary ISR wakeups and timed waits. The revised MCU integration needs a
-KVB run on the board, including stack high-water and latency measurements.
-Emulation does not establish MCU timer routing or hardware timing.
+ordinary ISR wakeups and timed waits. The board result establishes the
+configured C6 integration's functional run; it does not establish a maximum
+latency guarantee or interrupt stack headroom. Stack high-water measurements
+remain to be collected.
 
