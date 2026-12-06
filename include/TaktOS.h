@@ -153,9 +153,12 @@ typedef enum {
 #define TAKTOS_TICK_PRIORITY_DEFAULT    0u
 
 //--- Kernel configuration --------------------------------
-// Passed once to TaktOSInit. Cortex-M needs KernClockHz; RV32 also requires
-// pArchCfg (TaktRiscvCfg_t), including caller-owned interrupt stack storage.
-// Startup, vector installation and chip initialization belong to the HAL.
+// Passed to TaktOSInit() at kernel startup.  Any field left zero is
+// filled in by TaktOSInit() from the documented per-field default, so the
+// minimum-effort init is:
+//     TaktOSCfg_t cfg = { .KernClockHz = <chip clock> };
+//     TaktOSInit(&cfg);
+// Set only the fields that deviate from the default for your chip.
 typedef struct __TaktOSCfg {
     uint32_t              KernClockHz;     // Tick peripheral input clock (Hz).  REQUIRED - 0 -> error.
     uint32_t              TickHz;          // Kernel tick rate (Hz).  0 -> TAKTOS_DEFAULT_TICK_HZ (1000).
@@ -164,9 +167,8 @@ typedef struct __TaktOSCfg {
                                            //   (TAKTOS_PRIORITY_LOWEST..TAKTOS_PRIORITY_CRITICAL,
                                            //   higher = more urgent).  The port maps it to the
                                            //   hardware encoding.  0 -> port default.
-    uintptr_t             HandlerBaseAddr; // ARM RAM vector base for MPU handlers; RV32 must be 0.
+    uintptr_t             HandlerBaseAddr; // Arch exception/trap base address.  0 -> port's statically linked handlers.
     uintptr_t             SoftIntAddr;     // Software-interrupt trigger MMIO.  0 -> port's TAKT_DEFAULT_SOFT_INT_ADDR.
-	const void *pArchCfg; // RV32: required TaktRiscvCfg_t. Cortex-M: unused.
 } TaktOSCfg_t;
 
 //--- Priority Ceiling Protocol -----------------------------------
@@ -198,16 +200,44 @@ extern "C" {
  * Sets up scheduler state, the idle thread, the tick source, and the
  * deferred-context-switch trigger.  All configuration is passed in a single
  * TaktOSCfg_t struct; see its field documentation above for per-field
- * meaning. Cortex-M can use the default SysTick with KernClockHz only.
- * RV32 additionally requires TaktRiscvCfg_t through pArchCfg, including
- * static IRQ storage. See RISCV/README.md for the HAL entry requirements.
- * This function does not perform MCU startup or install an RV32 vector table.
+ * meaning.  Any zero / DEFAULT field is replaced with the port's documented
+ * default - only KernClockHz is required.
+ *
+ * Minimum-effort init for a standard CLINT-based RV32 chip:
+ * @code
+ *     TaktOSCfg_t cfg = { .KernClockHz = 16000000u };
+ *     TaktOSInit(&cfg);
+ *     TaktOSStart();
+ * @endcode
+ *
+ * Init that overrides one default (ESP32-C3 - no CLINT, so SoftIntAddr
+ * must be set explicitly to the SYSTEM_CPU_INTR_FROM_CPU_0 register):
+ * @code
+ *     TaktOSCfg_t cfg = {
+ *         .KernClockHz = 16000000u,
+ *         .SoftIntAddr = 0x600C0014u,
+ *     };
+ *     TaktOSInit(&cfg);
+ *     TaktOSStart();
+ * @endcode
+ *
+ * Init that raises the tick above the lowest priority level.  TickPriority
+ * uses the standard priority scale, so the same source builds for every
+ * port; each port converts the level to its interrupt controller encoding:
+ * @code
+ *     TaktOSCfg_t cfg = {
+ *         .KernClockHz  = 64000000u,
+ *         .TickPriority = TAKTOS_PRIORITY_HIGH,
+ *     };
+ *     TaktOSInit(&cfg);
+ *     TaktOSStart();
+ * @endcode
  *
  * @param  Cfg : Pointer to a filled-in TaktOSCfg_t.  Must remain valid
  *               for the duration of the call; TaktOS copies what it needs.
  *
  * @return	TAKTOS_OK on success, TAKTOS_ERR_INVALID if Cfg is null or
- *          KernClockHz is 0, or architecture configuration is invalid.
+ *          KernClockHz is 0.
  */
 TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg);
 

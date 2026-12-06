@@ -362,8 +362,8 @@ TaktOSInit(&cfg);
 ```
 
 Cortex-M can override its tick priority or provide a RAM vector table for
-MPU-aware handlers. RV32 additionally requires `pArchCfg` with timer/controller
-addresses and caller-owned IRQ stack storage; see [RV32 initialization](RISCV/README.md).
+MPU-aware handlers. RV32 uses the existing port functions for application
+timer integration; see [RV32 initialization](RISCV/README.md).
 Startup and vector installation belong to the HAL. TaktOS does not depend on
 IOsonata or any other HAL implementation.
 
@@ -382,14 +382,15 @@ The Cortex-M column is the raw 8-bit priority field written directly to SHPR/IPR
 
 A tick priority above an application ISR lets the tick pre-empt that ISR. Scheduler state stays consistent because kernel critical sections mask all interrupts; the cost is that the ISR worst-case latency then includes the tick handler execution time.
 
-RV32 CLIC uses `TaktRiscvCfg_t.TimerIntCtl` and `SoftIntCtl` for its controller
-levels. The software interrupt must have the lowest nonzero level.
+On RV32 CLIC, application integration configures the software interrupt at
+the lowest nonzero level. The R9A02 KVB integration maps `TickPriority` to
+levels 2 through 15 and reserves level 1 for context switching.
 
 Per-chip examples for `SoftIntAddr`:
 
 - CLINT-based chips (FE310, BL616): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
-- ESP32-C6 (CLINT registers at a chip-specific layout): `0x20001800u` MSIP, with `TaktRiscvCfg_t` through `TaktOSCfg_t.pArchCfg` for the timer registers and IRQ stack. See `RISCV/README.md`.
+- ESP32-C6: `0x20001800u` MSIP. The KVB application supplies `TaktOSTickInit` using IOsonata Timer. See `RISCV/README.md`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
 Stack overflow detection (paint+check guard word) is always active. MPU/PMP guard regions are library build options, not application defines.
@@ -422,7 +423,7 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] KVB suite TaktOS / FreeRTOS / ThreadX / Zephyr on nRF52832 and nRF54L15; 3-way on STM32F0308
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
 - [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - compile-tested, CLINT-based weak defaults, ESP32-C3 strong-def path
-- [x] RISC-V RV32 on-target validation, KVB on ESP32-C6 (12 of 12)
+- [x] Earlier RISC-V RV32 KVB implementation on ESP32-C6 (12 of 12); revised Timer integration awaits hardware validation
 - [ ] RISC-V RV32 Thread-Metric on RV32 silicon; KVB on a standard CLINT chip and on the CLIC variant (R9A02G021)
 - [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)

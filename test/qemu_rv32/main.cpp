@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "TaktOS.h"
-#include "TaktRiscvConfig.h"
+#include "TaktKernel.h"
 #include "TaktOSThread.h"
 #include "TaktOSSem.h"
 #include "TaktOSQueue.h"
@@ -15,9 +15,7 @@ extern "C" uint32_t g_TickCount;
 #define UART0_DATA (*(volatile uint8_t *)0x10000000u)
 #define UART0_IER (*(volatile uint8_t *)0x10000001u)
 #define UART0_LSR (*(volatile uint8_t *)0x10000005u)
-alignas(16) static uint8_t s_IrqStack[4096];
 static volatile uint32_t s_IrqCount;
-static volatile uint32_t s_NestedCount;
 static void putc_(char c) { while ((UART0_LSR & 0x20u) == 0u) {} UART0_DATA = c; }
 static void puts_(const char *s) { while (*s) putc_(*s++); }
 static void putu(uint32_t v) { char b[12]; int i = 0; do { b[i++] = '0' + v % 10u; v /= 10u; } while (v); while (i) putc_(b[--i]); }
@@ -31,28 +29,23 @@ static int g_fail, g_pass;
 #define CHECK(c) do { if (c) { g_pass++; } else { g_fail++; puts_("FAIL line "); putu(__LINE__); puts_(": " #c "\n"); } } while (0)
 
 extern "C" void Irq0_Handler(void);
-extern "C" void TestIrqDispatch(uint32_t *frame)
+extern "C" void TestIrqDispatch(void)
 {
- uintptr_t sp;
+ uintptr_t scratch;
  uint32_t cause;
  uint32_t claim;
- __asm__ volatile ("mv %0, sp" : "=r"(sp));
+ __asm__ volatile ("csrr %0, mscratch" : "=r"(scratch));
  __asm__ volatile ("csrr %0, mcause" : "=r"(cause));
  CHECK(TaktOSInIsr());
- CHECK(sp > (uintptr_t)s_IrqStack && sp < (uintptr_t)(s_IrqStack + sizeof(s_IrqStack)));
- if (cause == 11u)
- {
-  ++s_NestedCount;
-  frame[16] += 4u;
-  return;
- }
- if (cause != 0x8000000bu) { puts_("unexpected trap "); putu(cause); puts_(" pc "); putu(frame[16]); qemu_exit(1); }
+ CHECK(scratch == 0x12345678u);
+ if (cause != 0x8000000bu) { puts_("unexpected trap "); putu(cause); qemu_exit(1); }
  claim = *(volatile uint32_t *)0x0c200004u;
+ if (claim == 0u) { return; }
+ CHECK(claim == 10u);
  UART0_IER = 0u;
- __asm__ volatile ("ecall" ::: "memory");
- CHECK(TaktOSInIsr());
  ++s_IrqCount;
  Irq0_Handler();
+ CHECK(TaktOSInIsr());
  *(volatile uint32_t *)0x0c200004u = claim;
 }
 static void IrqPend(void)
@@ -353,44 +346,44 @@ static void MainThread(void *)
         CHECK(bad == 0);
     }
 
-    CHECK(s_IrqCount != 0u && s_IrqCount == s_NestedCount);
+    CHECK(s_IrqCount >= 1500u);
     CHECK(!TaktOSInIsr());
     puts_("pass "); putu(g_pass); puts_(" fail "); putu(g_fail); puts_("\n");
     puts_(g_fail ? "TEST FAILED\n" : "ALL TESTS PASSED\n");
     qemu_exit(g_fail ? 1 : 0);
 }
 
+/* Application selects the existing ISR test; the kernel does not own mtvec. */
+extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
+{
+	(void)HandlerBaseAddr;
+	g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_MPP;
+	__asm__ volatile ("csrc mstatus, %0" :: "r"(0x1800u) : "memory");
+	return false;
+}
+
 int main(void)
 {
-    *(volatile uint32_t *)0x0c000028u = 1u;
-    *(volatile uint32_t *)0x0c002000u = 1u << 10;
-    *(volatile uint32_t *)0x0c200000u = 0u;
-    __asm__ volatile ("csrs mie, %0" :: "r"(1u << 11));
+	TaktOSCfg_t cfg = {};
+	uintptr_t before;
+	uintptr_t after;
+	uintptr_t scratch;
 
-    TaktOSCfg_t cfg = {};
-    cfg.KernClockHz = 10000000u;
-    TaktRiscvCfg_t arch = {};
-    uintptr_t before, after;
-    arch.MtimeAddr = 0x0200bff8u;
-    arch.MtimecmpAddr = 0x02004000u;
-    arch.SoftIntTrigVal = 1u;
-    arch.pIrqStack = s_IrqStack;
-    arch.IrqStackSize = sizeof(s_IrqStack);
-    CHECK(TaktOSInit(&cfg) == TAKTOS_ERR_INVALID);
-    cfg.pArchCfg = &arch;
-    cfg.KernClockHz = 10000000u;
-    cfg.TickHz = 1000u;
-    __asm__ volatile ("csrr %0, mtvec" : "=r"(before));
-    arch.pIrqStack = s_IrqStack + 1;
-    CHECK(TaktOSInit(&cfg) == TAKTOS_ERR_INVALID);
-    arch.pIrqStack = s_IrqStack;
-    cfg.HandlerBaseAddr = before;
-    CHECK(TaktOSInit(&cfg) == TAKTOS_ERR_INVALID);
-    cfg.HandlerBaseAddr = 0;
-    CHECK(TaktOSInit(&cfg) == TAKTOS_OK);
-    __asm__ volatile ("csrr %0, mtvec" : "=r"(after));
-    CHECK(before == after);
-    hMain = TaktOSThreadCreate(s_MainMem, sizeof(s_MainMem), MainThread, nullptr, 10);
-    TaktOSStart();
-    return 0;
+	*(volatile uint32_t *)0x0c000028u = 1u;
+	*(volatile uint32_t *)0x0c002000u = 1u << 10;
+	*(volatile uint32_t *)0x0c200000u = 0u;
+	__asm__ volatile ("csrs mie, %0" :: "r"(1u << 11));
+	CHECK(TaktOSInit(&cfg) == TAKTOS_ERR_INVALID);
+	cfg.KernClockHz = 10000000u;
+	cfg.TickHz = 1000u;
+	__asm__ volatile ("csrr %0, mtvec" : "=r"(before));
+	CHECK(TaktOSInit(&cfg) == TAKTOS_OK);
+	__asm__ volatile ("csrr %0, mtvec" : "=r"(after));
+	__asm__ volatile ("csrr %0, mscratch" : "=r"(scratch));
+	CHECK(before == after);
+	CHECK(scratch == 0x12345678u);
+	CHECK(!TaktOSInIsr());
+	hMain = TaktOSThreadCreate(s_MainMem, sizeof(s_MainMem), MainThread, nullptr, 10);
+	TaktOSStart();
+	return 0;
 }

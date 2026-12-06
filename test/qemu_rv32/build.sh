@@ -3,7 +3,6 @@
 set -eu
 cd "$(dirname "$0")"
 R=../..
-: "${IOSONATA:?set IOSONATA to the IOsonata source root}"
 : "${NEWLIB_INCLUDE:?set NEWLIB_INCLUDE to the newlib headers directory}"
 OUT=${1:-test.elf}
 BUILD=$(mktemp -d)
@@ -18,5 +17,5 @@ done
 "$CC" $F -c "$R/RISCV/rv32/src/ctx_switch.S" -o "$BUILD/ctx.o"
 "$AR" rcs "$BUILD/libTaktOS.a" "$BUILD"/*.o
 "$CXX" $F -fno-exceptions -fno-rtti -std=c++17 -c main.cpp -o "$BUILD/main.o"
-for s in startup.S irq.c runtime.c; do "$CC" $F -I"$IOSONATA/RISCV/include" -fno-builtin -c "$s" -o "$BUILD/$s.o"; done
+for s in startup.S irq.c runtime.c; do "$CC" $F -fno-builtin -c "$s" -o "$BUILD/$s.o"; done
 "$CC" $F -nostdlib -T link.ld -Wl,--gc-sections "$BUILD/main.o" "$BUILD/startup.S.o" "$BUILD/irq.c.o" "$BUILD/runtime.c.o" "$BUILD/libTaktOS.a" -lgcc -o "$OUT"

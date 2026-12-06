@@ -1,10 +1,9 @@
 /* TaktOS RV32 context switch. MIT License, Copyright (c) 2026 I-SYST inc.
-	* Complete machine software/timer interrupt entries, supplied by libTaktOS.
-	* MCU vectors branch here without saving any part of the kernel frame.
-	* Only the fixed context frame uses the interrupted stack. C dispatch uses
-	* mscratch's IRQ stack; zero denotes an already active interrupt stack.
-	* CLIC software interrupts must have the lowest nonzero interrupt level.
-	*/
+ * Complete machine software interrupt entry, supplied by libTaktOS.
+ * MCU vectors branch here with every interrupted register intact.
+ * Context save and C dispatch use the interrupted thread's stack.
+ * CLIC software interrupts must have the lowest nonzero interrupt level.
+ */
 
 	.option arch, +c, +zicsr
 #if defined(__riscv_flen) && (__riscv_flen >= 32)
@@ -172,19 +171,16 @@
 #endif
 
 	.extern g_TaktosCtx
-	.extern TaktArchTrapDispatch
+	.extern TaktHalTrapDispatch
 
-	.section .irq.text.TaktArchTrapEntry, "ax"
+	.section .iram.text.TaktArchTrapEntry, "ax"
 	.global TaktArchTrapEntry
 	.type   TaktArchTrapEntry, %function
 	.align  6
 
 	.global MSIP_IRQHandler
-	.global MTIP_IRQHandler
 	.type MSIP_IRQHandler, %function
-	.type MTIP_IRQHandler, %function
 MSIP_IRQHandler:
-MTIP_IRQHandler:
 TaktArchTrapEntry:
 
 	addi    sp, sp, -FRAME_SIZE
@@ -230,16 +226,8 @@ TaktArchTrapEntry:
 
 	TAKT_FSAVE
 
-	mv      s0, sp
-	csrrw   s1, mscratch, zero
-	beqz    s1, 1f
-	mv      sp, s1
-1:
-	call    TaktArchTrapDispatch
-	mv      sp, s0
-	csrw    mscratch, s1
+	call    TaktHalTrapDispatch
 	beqz    a0, TaktArchRestoreAndReturn
-	beqz    s1, TaktArchRestoreAndReturn
 
 	la      t0, g_TaktosCtx
 	lw      t1, CTX_CURRENT(t0)
@@ -307,10 +295,6 @@ TaktArchRestoreAndReturn:
 
 TaktOSStartFirst:
 	csrci   mstatus, 0x8
-
-	la      t0, g_TaktIrqStackTop
-	lw      t1, 0(t0)
-	csrw    mscratch, t1
 
 	la      t0, g_TaktosCtx
 	lw      t1, CTX_NEXT_THREAD(t0)

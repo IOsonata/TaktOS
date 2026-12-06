@@ -11,8 +11,8 @@ Arch-level values (frame size, alignment, guard granularity) come from the
 arch lib's port header (port_rv32.h, port_rv32f.h, ...).  Selected at compile
 time based on the FP ABI advertised by the toolchain.
 
-The HAL is not involved here.  HAL-side glue is supplied through extern
-declarations in TaktOSCriticalSection.h (TaktOSCtxSwitch, TaktOSStartFirst).
+The HAL is not involved here. TaktOSCriticalSection.h supplies the kernel
+interrupt primitives and declares the architecture first-thread launcher.
 ----------------------------------------------------------------------------*/
 #ifndef __TAKTKERNELCORE_H__
 #define __TAKTKERNELCORE_H__
@@ -27,6 +27,12 @@ declarations in TaktOSCriticalSection.h (TaktOSCtxSwitch, TaktOSStartFirst).
 #define TAKT_RISCV_CLINT_MSIP_ADDR 0x02000000u
 #define TAKT_DEFAULT_SOFT_INT_ADDR TAKT_RISCV_CLINT_MSIP_ADDR
 #define TAKTOS_SOFT_STACK_CHECK
+
+/* Interrupt handlers execute on the interrupted thread stack. Applications
+ * must also reserve their worst-case ISR depth in every thread allocation. */
+#ifndef TAKTOS_IDLE_THREAD_STACKSIZE
+#define TAKTOS_IDLE_THREAD_STACKSIZE 512u
+#endif
 
 #define TAKTOS_THREAD_STACK_LAYOUT_OVERHEAD                        \
     (sizeof(TaktOSThread_t) + sizeof(uint32_t) +                   \

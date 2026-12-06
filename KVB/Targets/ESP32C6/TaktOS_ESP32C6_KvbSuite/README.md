@@ -1,7 +1,7 @@
 # TaktOS_ESP32C6_KvbSuite
 
-KVB benchmark and validation suite running on TaktOS (RV32 port, core-local
-timer at chip-given addresses) for the Espressif ESP32-C6-DevKitC-1. The suite
+KVB benchmark and validation suite running on TaktOS (RV32 port, IOsonata
+Timer for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
 validates the tick, thread switching and ISR API behavior on the board.
 
 ## Board
@@ -17,11 +17,11 @@ validates the tick, thread switching and ISR API behavior on the board.
 
 ## Application sources
 
-The project compiles the shared KVB runner, board configuration and target
-IRQ probe. It links prebuilt TaktOS_RV32 and IOsonata MCU libraries. It does
-not compile kernel context fragments, chip adapters or a replacement vector
-table. The target platform function calls IOsonata's RiscvCoreTimerInit,
-then supplies the returned information as TaktRiscvCfg_t data to TaktOSInit.
+The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
+archive. Its platform source defines the existing `TaktOSTickInit` and
+`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
+the latter selects ISR detection and software-interrupt polarity. The
+portable `TaktOSCfg_t` is unchanged.
 
 ## Dependencies
 
@@ -38,40 +38,29 @@ as rv32imac. The chip has the A extension, the objects link together.
 
 ## How the interrupts are wired
 
-IOsonata startup owns the vector table. Its weak MSIP_IRQHandler and
-MTIP_IRQHandler entries resolve to complete handlers in the TaktOS archive.
-All other entries remain IOsonata handlers. TaktOS never writes mtvec/mtvt.
-Both libraries use the documented mscratch interrupt-stack convention.
-The KVB platform supplies static IRQ storage; driver stack depth no longer
-changes the idle-thread allocation or requires a kernel rebuild.
+IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
+the complete context-switch handler from the TaktOS archive. Other vectors,
+including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
 | software interrupt | MSIP 0x20001800, 1 raises, 0 clears, CPU interrupt 3 |
-| timer control | MTIMECTL 0x20001804 = 3 (counter enable, interrupt enable) |
-| mtime, mtimecmp | 0x20001808, 0x20001810 |
-| tick | CPU interrupt 7 |
-| thread switch | CPU interrupt 3 |
-| mtime rate | CPU clock (assumed, see below) |
-| UART0 | interrupt matrix source 43, CPU interrupt 2, priority 1 (IOsonata) |
-| interrupt probe | FROM_CPU_INTR1, source 23, register 0x600C5094, CPU interrupt 8, priority 4 |
+| scheduler tick | IOsonata Timer DevNo 0, TIMG0, trigger 0 |
+| timer IRQ | matrix source 51, CPU interrupt 10 |
+| tick priority | TaktOS 1..31 maps to hardware 1..15; default 1 |
+| UART0 | matrix source 43, CPU interrupt 2, priority 1 |
+| interrupt probe | FROM_CPU_INTR1, source 23, CPU interrupt 8, priority 4 |
 
-The two core-local interrupts have a fixed priority below every interrupt
-routed through the matrix, and the IOsonata handler does not re-enable
-interrupts. A thread switch requested from a driver handler is therefore taken
-after that handler has returned.
-
-`TaktOSInIsr()` uses the shared mscratch IRQ-stack convention. It does not
-depend on the core implementing user mode.
+The ordinary IOsonata handler keeps MIE clear, so a requested switch waits
+for the handler to return. ISR detection uses MPP on this user-mode-capable
+core with every task running in machine mode. This detection mode requires
+non-nesting handlers. TimerInit owns timer clocks and routing; no CLINT
+MTIME initialization is added.
 
 ## Validation
 
-The generic RV32 QEMU regression covers static-library linking, preserved
-vector ownership, nested IRQ stack use and kernel wake/wait behavior.
-This revised MCU integration still needs a KVB run on the board.
-
-The earlier ESP32-C6 implementation was reported to pass 12/12 KVB tests
-in December 2026. Those results establish the hardware timer addresses and
-clock source used here; they do not validate this revised implementation or
-provide its latency figures. Wake tracing still requires a standard mcycle
-CSR and must stay disabled on this core.
+The generic RV32 QEMU regression covers archive linking, vector ownership,
+ordinary ISR wakeups and timed waits. The revised MCU integration needs a
+KVB run on the board, including stack high-water and latency measurements.
+Emulation does not establish MCU timer routing or hardware timing.

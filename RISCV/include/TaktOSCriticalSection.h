@@ -7,8 +7,8 @@ This shared header provides the common RISC-V machine-mode interrupt masking
 primitives used by TaktOS.  The deferred context-switch trigger
 (TaktOSCtxSwitch) is inlined here and writes the configured trigger value to
 g_TaktSoftIntReg. TaktOSInit obtains the register address from SoftIntAddr
-and the trigger value from TaktRiscvCfg_t. The application supplies both as
-runtime data; the architecture archive contains no chip initialization.
+and the trigger value from g_TaktSoftIntTrigVal. The architecture archive
+contains no chip initialization.
 
 No vendor HAL is referenced here.  The arch library compiles standalone
 and the user's application supplies the address from its board / chip
@@ -83,7 +83,7 @@ TAKT_ALWAYS_INLINE void TaktOSEnableInterrupts(void)
 extern volatile uint32_t *g_TaktSoftIntReg;
 extern uint32_t g_TaktSoftIntTrigVal;
 extern volatile uint32_t g_TaktSwitchSequence;
-extern uintptr_t g_TaktIrqStackTop;
+extern uint32_t g_TaktSoftIntClrVal;
 
 TAKT_ALWAYS_INLINE void TaktOSCtxSwitch(void)
 {
@@ -111,15 +111,35 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitchBlock(void)
 	__asm__ volatile ("" ::: "memory");
 }
 
-/* The MCU IRQ entries and kernel entries use the same interrupt-stack
- * convention. No optional CSR or assumption about user-mode support. */
+/* Existing runtime ISR tests. The application selects one before starting
+ * the scheduler. MPP requires a core with user mode, all tasks in M-mode,
+ * and non-nesting handlers: a nested mret clears the outer handler's MPP.
+ * MIL requires a CLIC. NONE cannot distinguish a nested, MIE-enabled ISR.
+ * HAL interrupt entries preserve their own trap state; mscratch is untouched. */
+#define TAKT_RISCV_ISR_TEST_NONE 0u
+#define TAKT_RISCV_ISR_TEST_MIL  1u
+#define TAKT_RISCV_ISR_TEST_MPP  2u
+
+#ifndef TAKT_RISCV_PORT_HAS_IN_ISR
+extern uint32_t g_TaktRiscvIsrTest;
+
 TAKT_ALWAYS_INLINE bool TaktOSInIsr(void)
 {
-	uintptr_t scratch;
+	uint32_t value;
 
-	__asm__ volatile ("csrr %0, mscratch" : "=r"(scratch));
-	return g_TaktIrqStackTop != 0u && scratch == 0u;
+	if (g_TaktRiscvIsrTest == TAKT_RISCV_ISR_TEST_NONE)
+	{
+		return false;
+	}
+	if (g_TaktRiscvIsrTest == TAKT_RISCV_ISR_TEST_MIL)
+	{
+		__asm__ volatile ("csrr %0, 0x346" : "=r"(value));
+		return (value >> 24) != 0u;
+	}
+	__asm__ volatile ("csrr %0, mstatus" : "=r"(value));
+	return (value & 0x1800u) != 0u;
 }
+#endif
 
 /* Returns true when TaktOSThreadYield() must not rotate the run queue now:
  * interrupts are masked (mstatus.MIE clear, which includes a trap handler

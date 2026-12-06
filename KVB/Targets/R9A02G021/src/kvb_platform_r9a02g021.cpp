@@ -21,10 +21,13 @@
 #include "kvb_config.h"
 
 #include "TaktOS.h"
-#include "TaktRiscvConfig.h"
-#include "core_timer.h"
+#include "TaktKernel.h"
+#include "TaktKernelTick.h"
+#include "coredev/timer.h"
 #include "system_r9a02.h"
-#include "riscv_irq.h"
+#include "interrupt_r9a02.h"
+#include "clic.h"
+#include "coredev/system_core_clock.h"
 
 #define KVB_R9A02G021_PROBE_ID   (R9A02_CLIC_ID_IELSR0 + 31u)
 
@@ -34,44 +37,94 @@ extern "C" KvbStatus kvb_platform_riscv_clic_probe_trigger(void);
 extern "C" KvbStatus kvb_platform_riscv_clic_probe_disable(void);
 extern "C" void kvb_platform_riscv_clic_probe_handler(void);
 
-alignas(16) static uint8_t s_IrqStack[1024];
-static TaktRiscvCfg_t s_ArchCfg;
+static TimerDev_t s_TickTimer;
 
-/* Called by the TaktOS port before TaktOSInit() */
+/* Application integration uses the existing port functions and Timer API. */
 extern "C" void kvb_taktos_platform_cfg(TaktOSCfg_t *cfg)
 {
-	RiscvCoreTimerInfo_t timer;
+	cfg->KernClockHz = SystemCoreClockGet();
+	cfg->SoftIntAddr = (uintptr_t)&R9A02_IMT->MSIP;
+}
 
-	cfg->KernClockHz = 0u;
-	if (!RiscvCoreTimerInit(&timer))
+extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
+{
+	(void)HandlerBaseAddr;
+	g_TaktSoftIntTrigVal = 0u;
+	g_TaktSoftIntClrVal = 1u;
+	g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_MIL;
+	return false;
+}
+
+static void kvb_tick_isr(TimerDev_t *pTimer, int TrigNo, void *pContext)
+{
+	(void)pTimer;
+	(void)TrigNo;
+	(void)pContext;
+	TaktKernelTickHandler();
+}
+
+extern "C" void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz,
+	TaktOSTickClockSrc_t TickClockSrc, uint32_t TickPriority)
+{
+	TimerCfg_t cfg = {};
+	uint32_t priority = TickPriority != 0u ? TickPriority : 1u;
+	uint64_t period;
+	uint64_t actual;
+	uint64_t error;
+	bool ready;
+
+	(void)KernClockHz;
+	(void)TickClockSrc;
+	TaktOSDisableInterrupts();
+	CLIC_INT_IE_REG(R9A02_CLIC_CTRL_BASE, R9A02_CLIC_ID_MSIP) = 0u;
+	*g_TaktSoftIntReg = g_TaktSoftIntClrVal;
+	if (TickHz == 0u)
 	{
-		return;
+		for (;;)
+		{
+			__asm__ volatile ("wfi");
+		}
 	}
-	s_ArchCfg.MtimeAddr = timer.CounterAddr;
-	s_ArchCfg.MtimecmpAddr = timer.CompareAddr;
-	s_ArchCfg.ClicBase = timer.ClicBase;
-	s_ArchCfg.MtimeHz = timer.ClockHz;
-	s_ArchCfg.SoftIntTrigVal = timer.SoftIntTrigVal;
-	s_ArchCfg.SoftIntClrVal = timer.SoftIntClrVal;
-	s_ArchCfg.SoftIntId = timer.SoftIntId;
-	s_ArchCfg.TimerIntId = timer.TimerIntId;
-	s_ArchCfg.SoftIntCtl = 0x1Fu;
-	s_ArchCfg.TimerIntCtl = 0x8Fu;
-	s_ArchCfg.pIrqStack = s_IrqStack;
-	s_ArchCfg.IrqStackSize = sizeof(s_IrqStack);
-	cfg->KernClockHz = timer.ClockHz;
-	cfg->SoftIntAddr = timer.SoftIntAddr;
-	cfg->pArchCfg = &s_ArchCfg;
+	if (priority > 31u)
+	{
+		priority = 31u;
+	}
+	cfg.DevNo = TimerGetHighFreqDevNo();
+	cfg.ClkSrc = TIMER_CLKSRC_DEFAULT;
+	/* 1000 counter ticks per scheduler tick, rounded by the Timer driver. */
+	cfg.Freq = TickHz <= UINT32_MAX / 1000u ? TickHz * 1000u : 0u;
+	cfg.IntPrio = (int)(2u + (priority - 1u) * 13u / 30u);
+	period = (1000000000ULL + TickHz / 2u) / TickHz;
+	ready = TimerInit(&s_TickTimer, &cfg);
+	/* Some HAL timers enable global delivery during Init. The trigger is
+	 * still disarmed; hold interrupts until the first task's mret. */
+	TaktOSDisableInterrupts();
+	if (ready)
+	{
+		actual = nsTimerEnableTrigger(&s_TickTimer, 0, period,
+			TIMER_TRIG_TYPE_CONTINUOUS, kvb_tick_isr, NULL);
+		error = actual > period ? actual - period : period - actual;
+		ready = actual != 0u && s_TickTimer.Freq != 0u &&
+			error <= (1000000000ULL + s_TickTimer.Freq - 1u) / s_TickTimer.Freq;
+	}
+	if (!ready)
+	{
+		/* Do not run a scheduler with a missing or out-of-range tick. */
+		for (;;)
+		{
+			__asm__ volatile ("wfi");
+		}
+	}
+	/* Level 1 is reserved for the deferred context switch. */
+	ClicEnableSlotRaw(R9A02_CLIC_CTRL_BASE, R9A02_CLIC_ID_MSIP,
+		CLIC_INT_ATTR_SHV_Msk, ClicCtlFromLevel(1u, R9A02_CLIC_NLBITS));
+	__asm__ volatile ("fence iorw, iorw" ::: "memory");
 }
 
 /* Hardware vectored entry of the probe input */
-extern "C" __attribute__((naked, used)) void IELSR31_IRQHandler(void)
+extern "C" __attribute__((interrupt("machine"), used)) void IELSR31_IRQHandler(void)
 {
-	__asm__ volatile (
-		RISCV_IRQ_SAVE
-		"call kvb_platform_riscv_clic_probe_handler\n"
-		RISCV_IRQ_RESTORE
-	);
+	kvb_platform_riscv_clic_probe_handler();
 }
 
 extern "C" KvbStatus kvb_platform_irq_probe_init(KvbPlatformIrqHandler handler, void *arg)

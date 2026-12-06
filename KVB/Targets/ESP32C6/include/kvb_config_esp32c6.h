@@ -5,7 +5,7 @@
  * Forced into every TU with -include in the Eclipse project settings, so
  * its values land before the #ifndef guarded defaults of include/kvb_config.h.
  *
- * Interrupt handlers use separate caller-owned IRQ storage. The fixed
+ * Interrupt handlers use the interrupted thread stack. The fixed
  * RV32 context frame is included in TAKTOS_THREAD_MEM_SIZE.
  *
  * Timing: the ESP32-C6 has no standard cycle counter.  CPU cycles are

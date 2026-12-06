@@ -1,45 +1,32 @@
 /*
- * TaktOS RV32 machine timer, software interrupt and initial context.
+ * TaktOS RV32 context and weak standard CLINT scheduler tick.
  * MIT License. Copyright (c) 2026 I-SYST inc.
- * One architecture library supports CLINT and CLIC using runtime data.
- * MCU startup owns vector tables, clock control and peripheral routing.
+ * Startup, vectors, clocks and peripheral routing belong to the HAL/application.
  */
 #include <stddef.h>
 #include <stdint.h>
 #include "TaktKernel.h"
 #include "TaktOSThread.h"
-#include "TaktRiscvConfig.h"
 #include "port_rv32.h"
-
-#define TAKT_CLIC_INTIP 0x1000u
-#define TAKT_CLIC_INTIE 0x1001u
-#define TAKT_CLIC_INTATTR 0x1002u
-#define TAKT_CLIC_INTCTL 0x1003u
 
 extern "C" void TaktOSThreadExit(void);
 extern "C" void TaktKernelTickHandler(void);
-extern "C" int TaktArchTrapDispatch(void);
+extern "C" int TaktHalTrapDispatch(void);
 extern "C" {
 uint32_t g_TaktSoftIntTrigVal = 1u;
+uint32_t g_TaktSoftIntClrVal = 0u;
+uint32_t g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_NONE;
 volatile uint32_t g_TaktSwitchSequence;
-uintptr_t g_TaktIrqStackTop;
 }
 
-static TaktRiscvCfg_t s_Cfg;
 static uint32_t s_Period;
-static uint32_t s_MieMask;
 
 static_assert(offsetof(TaktOSThread_t, pSp) == TCB_SP, "TCB stack offset");
 static_assert((FRAME_SIZE & 15u) == 0u, "RV32 frame alignment");
 
-static volatile uint8_t *ClicReg(uint32_t Offset, uint32_t Id)
-{
-	return (volatile uint8_t *)(s_Cfg.ClicBase + Offset + 4u * Id);
-}
-
 static uint64_t ReadTime(void)
 {
-	volatile uint32_t *reg = (volatile uint32_t *)s_Cfg.MtimeAddr;
+	volatile uint32_t *reg = (volatile uint32_t *)((uintptr_t)g_TaktSoftIntReg + 0xBFF8u);
 	uint32_t lo;
 	uint32_t hi;
 	uint32_t next;
@@ -55,85 +42,18 @@ static uint64_t ReadTime(void)
 
 static uint64_t ReadCompare(void)
 {
-	volatile uint32_t *reg = (volatile uint32_t *)s_Cfg.MtimecmpAddr;
+	volatile uint32_t *reg = (volatile uint32_t *)((uintptr_t)g_TaktSoftIntReg + 0x4000u);
+
 	return ((uint64_t)reg[1] << 32) | reg[0];
 }
 
 static void WriteCompare(uint64_t Value)
 {
-	volatile uint32_t *reg = (volatile uint32_t *)s_Cfg.MtimecmpAddr;
+	volatile uint32_t *reg = (volatile uint32_t *)((uintptr_t)g_TaktSoftIntReg + 0x4000u);
 
 	reg[1] = 0xFFFFFFFFu;
 	reg[0] = (uint32_t)Value;
 	reg[1] = (uint32_t)(Value >> 32);
-}
-
-extern "C" bool TaktKernelConfigure(const TaktOSCfg_t *Cfg)
-{
-	TaktRiscvCfg_t cfg = {};
-	uintptr_t soft = Cfg->SoftIntAddr != 0u ? Cfg->SoftIntAddr : TAKT_DEFAULT_SOFT_INT_ADDR;
-	uintptr_t stack;
-	uint32_t tick = Cfg->TickHz != 0u ? Cfg->TickHz : TAKTOS_DEFAULT_TICK_HZ;
-	uint32_t clock;
-	uint32_t saved;
-	uintptr_t vector;
-
-	if (Cfg->pArchCfg == NULL)
-	{
-		return false;
-	}
-	cfg = *(const TaktRiscvCfg_t *)Cfg->pArchCfg;
-	cfg.SoftIntId = cfg.SoftIntId != 0u ? cfg.SoftIntId : 3u;
-	cfg.TimerIntId = cfg.TimerIntId != 0u ? cfg.TimerIntId : 7u;
-	clock = cfg.MtimeHz != 0u ? cfg.MtimeHz : Cfg->KernClockHz;
-	stack = (uintptr_t)cfg.pIrqStack;
-	__asm__ volatile ("csrr %0, mtvec" : "=r"(vector));
-	if (Cfg->HandlerBaseAddr != 0u || vector == 0u || clock < tick ||
-		cfg.MtimeAddr == 0u || cfg.MtimecmpAddr == 0u ||
-		((cfg.MtimeAddr | cfg.MtimecmpAddr | soft) & 3u) != 0u ||
-		cfg.SoftIntId == cfg.TimerIntId || cfg.SoftIntTrigVal == cfg.SoftIntClrVal)
-	{
-		return false;
-	}
-	if (stack == 0u || ((stack | cfg.IrqStackSize) & 15u) != 0u ||
-		cfg.IrqStackSize < 256u || stack + cfg.IrqStackSize < stack)
-	{
-		return false;
-	}
-	if (cfg.ClicBase == 0u)
-	{
-		if (cfg.SoftIntId >= 32u || cfg.TimerIntId >= 32u)
-		{
-			return false;
-		}
-	}
-	else if ((cfg.ClicBase & 3u) != 0u || cfg.SoftIntId >= 4096u ||
-		cfg.TimerIntId >= 4096u || cfg.SoftIntCtl == 0u ||
-		cfg.TimerIntCtl <= cfg.SoftIntCtl || (vector & 3u) != 3u)
-	{
-		return false;
-	}
-
-	saved = TaktOSEnterCritical();
-	s_Cfg = cfg;
-	s_Period = clock / tick;
-	s_MieMask = 0u;
-	if (cfg.ClicBase != 0u)
-	{
-		*ClicReg(TAKT_CLIC_INTIE, cfg.SoftIntId) = 0u;
-		*ClicReg(TAKT_CLIC_INTIE, cfg.TimerIntId) = 0u;
-	}
-	else
-	{
-		s_MieMask = (1u << cfg.SoftIntId) | (1u << cfg.TimerIntId);
-		__asm__ volatile ("csrc mie, %0" :: "r"(s_MieMask) : "memory");
-	}
-	g_TaktSoftIntTrigVal = cfg.SoftIntTrigVal;
-	g_TaktSwitchSequence = 0u;
-	g_TaktIrqStackTop = stack + cfg.IrqStackSize;
-	__asm__ volatile ("csrw mscratch, %0" :: "r"(g_TaktIrqStackTop) : "memory");
-	TaktOSExitCritical(saved);
-	return true;
 }
 
 extern "C" void *TaktKernelStackInit(void *pStackTop, void (*pThreadFct)(void *), void *pArg)
@@ -161,65 +81,50 @@ extern "C" void *TaktKernelStackInit(void *pStackTop, void (*pThreadFct)(void *)
 	return (void *)sp;
 }
 
-static void EnableClic(uint32_t Id, uint8_t Control)
-{
-	*ClicReg(TAKT_CLIC_INTATTR, Id) = 0xC3u; /* Machine mode, hardware vectored, rising edge. */
-	*ClicReg(TAKT_CLIC_INTCTL, Id) = Control;
-	*ClicReg(TAKT_CLIC_INTIP, Id) = 0u;
-	*ClicReg(TAKT_CLIC_INTIE, Id) = 1u;
-}
-
-extern "C" void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz,
+/* Standard hart-0 CLINT default. Other timer layouts use an application
+ * definition of this existing hook, for example IOsonata's Timer interface. */
+extern "C" __attribute__((weak)) void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz,
 	TaktOSTickClockSrc_t TickClockSrc, uint32_t TickPriority)
 {
-	(void)KernClockHz;
-	(void)TickHz;
+	uint32_t mask = (1u << 3) | (1u << 7);
+
 	(void)TickClockSrc;
 	(void)TickPriority;
-
-	/* Leave global interrupts masked until the first task's mret. */
 	TaktOSDisableInterrupts();
-	*g_TaktSoftIntReg = s_Cfg.SoftIntClrVal;
+	if (g_TaktSoftIntReg == NULL || TickHz == 0u || KernClockHz < TickHz)
+	{
+		for (;;)
+		{
+			__asm__ volatile ("wfi");
+		}
+	}
+	s_Period = KernClockHz / TickHz;
+	*g_TaktSoftIntReg = g_TaktSoftIntClrVal;
 	WriteCompare(ReadTime() + s_Period);
-	if (s_Cfg.ClicBase != 0u)
-	{
-		EnableClic(s_Cfg.TimerIntId, s_Cfg.TimerIntCtl);
-		EnableClic(s_Cfg.SoftIntId, s_Cfg.SoftIntCtl);
-	}
-	else
-	{
-		__asm__ volatile ("csrs mie, %0" :: "r"(s_MieMask) : "memory");
-	}
+	__asm__ volatile ("fence iorw, iorw" ::: "memory");
+	__asm__ volatile ("csrs mie, %0" :: "r"(mask) : "memory");
 }
 
-extern "C" int TaktArchTrapDispatch(void)
+extern "C" __attribute__((weak)) int TaktHalTrapDispatch(void)
 {
 	uint32_t cause;
 	uint32_t id;
 
 	__asm__ volatile ("csrr %0, mcause" : "=r"(cause));
-	id = cause & 0xFFFFu;
+	id = cause & 0xFFFu;
 	if ((cause & 0x80000000u) == 0u)
 	{
 		return 0;
 	}
-	if (id == s_Cfg.TimerIntId)
+	if (id == 7u && s_Period != 0u)
 	{
 		WriteCompare(ReadCompare() + s_Period);
-		if (s_Cfg.ClicBase != 0u)
-		{
-			*ClicReg(TAKT_CLIC_INTIP, id) = 0u;
-		}
 		TaktKernelTickHandler();
 		return 0;
 	}
-	if (id == s_Cfg.SoftIntId)
+	if (id == 3u)
 	{
-		*g_TaktSoftIntReg = s_Cfg.SoftIntClrVal;
-		if (s_Cfg.ClicBase != 0u)
-		{
-			*ClicReg(TAKT_CLIC_INTIP, id) = 0u;
-		}
+		*g_TaktSoftIntReg = g_TaktSoftIntClrVal;
 		__asm__ volatile ("fence iorw, iorw" ::: "memory");
 		++g_TaktSwitchSequence;
 		return 1;

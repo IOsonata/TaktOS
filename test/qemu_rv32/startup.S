@@ -4,7 +4,8 @@
 _start:
  csrci mstatus, 8
  csrw mie, zero
- csrw mscratch, zero
+ li t0, 0x12345678
+ csrw mscratch, t0
 .option push
 .option norelax
  la gp, __global_pointer$
@@ -29,7 +30,7 @@ TestVectors:
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry
- j MTIP_IRQHandler
+ j TaktArchTrapEntry
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry

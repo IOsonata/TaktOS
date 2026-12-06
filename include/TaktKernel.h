@@ -114,7 +114,7 @@ struct __TaktOSThread_s {
 	struct __TaktOSThread_s *pNext;		//!< offset 12  run queue and sleep list
 	void *pStackBottom;					//!< offset 16  aligned stack floor / guard base
 	                                    //!<   MPU guard base when the arch binds the MPU-aware handler path
-	                                    //!<   PSPLIM value (M33/M55)
+	                                    //!<   PSPLIM value  (TAKTOS_STACK_LIMIT=1, M33+)
 	struct __TaktOSThread_s *pWaitNext;	//!< offset 20  semaphore / mutex wait list only
 	TaktKernelWaitList_t *pWaitList;	//!< offset 24  wait list this thread is blocked on (null if none)
 	                                	//!<   tick ISR uses this to remove on timeout
@@ -445,10 +445,6 @@ void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz, TaktOSTickClockSrc_t 
  * @return	Updated stack pointer after the fake frame has been pushed.
  */
 void *TaktKernelStackInit(void *pStackTop, void (*pThreadFct)(void*), void *pArg);
-
-/* Validate and copy architecture data; no MCU startup or HAL callback.
- * The default accepts ports that need no extra configuration. */
-bool TaktKernelConfigure(const TaktOSCfg_t *Cfg);
 
 /**
  * @brief	Bind the kernel exception / trap handlers to an architecture-defined base.

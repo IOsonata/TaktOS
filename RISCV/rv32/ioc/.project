@@ -250,10 +250,5 @@
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/src/std/threads.cpp</locationURI>
 		</link>
-		<link>
-			<name>include/TaktRiscvConfig.h</name>
-			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/include/TaktRiscvConfig.h</locationURI>
-		</link>
 	</linkedResources>
 </projectDescription>

@@ -165,8 +165,11 @@ static_assert(offsetof(TaktKernelCtx_t, pNextThread) == 4, "CTX_NEXT_THREAD brok
 //--- Idle thread -------------------------------------------------
 
 // Idle-thread usable payload above the reserved frame/guard overhead.
-// Architecture ports run interrupt C handlers on a separate interrupt stack.
+// A port whose interrupt handlers run on the stack of the interrupted thread
+// sets a larger value in its TaktKernelCore.h.
+#ifndef TAKTOS_IDLE_THREAD_STACKSIZE
 #define TAKTOS_IDLE_THREAD_STACKSIZE      16u
+#endif
 
 // No special object alignment is required here.  TAKTOS_THREAD_MEM_SIZE()
 // already reserves the worst-case slack needed to align pStackBottom upward and
@@ -189,12 +192,6 @@ static void IdleThread(void *pArg)
     for (;;)
     {
     }
-}
-
-extern "C" TAKT_WEAK bool TaktKernelConfigure(const TaktOSCfg_t *Cfg)
-{
-	(void)Cfg;
-	return true;
 }
 
 extern "C" TAKT_WEAK bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
@@ -415,7 +412,7 @@ void TaktOSThreadYield(void)
  */
 TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
 {
-    if (Cfg == nullptr || Cfg->KernClockHz == 0u || !TaktKernelConfigure(Cfg)) {
+    if (Cfg == nullptr || Cfg->KernClockHz == 0u) {
         return TAKTOS_ERR_INVALID;
     }
 
@@ -443,6 +440,8 @@ TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
      * default are done by the port in TaktOSTickInit(). */
     s_TickPriority    = Cfg->TickPriority;
     s_KernelMpuActive = TaktKernelHandlerAssign(Cfg->HandlerBaseAddr);
+    /* Resolved after TaktKernelHandlerAssign(): a port may set its default
+     * there from the chip configuration. */
     uintptr_t softInt = (Cfg->SoftIntAddr != 0u) ? Cfg->SoftIntAddr : TAKT_DEFAULT_SOFT_INT_ADDR;
     g_TaktSoftIntReg  = (volatile uint32_t *)softInt;
 

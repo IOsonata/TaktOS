@@ -18,11 +18,11 @@ switch and the interrupt legality tests.
 
 ## Application sources
 
-The project compiles the shared KVB runner, board configuration and target
-IRQ probe. It links prebuilt TaktOS_RV32 and IOsonata MCU libraries. It does
-not compile kernel context fragments, chip adapters or a replacement vector
-table. The target platform function calls IOsonata's RiscvCoreTimerInit,
-then supplies the returned information as TaktRiscvCfg_t data to TaktOSInit.
+The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
+archive. Its platform source defines the existing `TaktOSTickInit` and
+`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
+the latter selects ISR detection and software-interrupt polarity. The
+portable `TaktOSCfg_t` is unchanged.
 
 ## Dependencies
 
@@ -36,30 +36,29 @@ Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 
 ## How the interrupts are wired
 
-IOsonata startup owns the vector table. Its weak MSIP_IRQHandler and
-MTIP_IRQHandler entries resolve to complete handlers in the TaktOS archive.
-All other entries remain IOsonata handlers. TaktOS never writes mtvec/mtvt.
-Both libraries use the documented mscratch interrupt-stack convention.
-The KVB platform supplies static IRQ storage; driver stack depth no longer
-changes the idle-thread allocation or requires a kernel rebuild.
+IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
+the complete context-switch handler from the TaktOS archive. Other vectors,
+including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
-| CLIC | 0xE2000000, interrupt control at +0x1000 |
-| mtime, mtimecmp | 0xE6000000, 0xE6000008 |
 | software interrupt | MSIP 0xE6000FFC, 0 raises, 1 clears |
-| timer clock | MACTCR (0x4001A000) = 3, CPU clock |
-| tick | ID 7, level 8 |
-| thread switch | ID 3, level 1, lowest in use |
+| thread switch | CLIC ID 3, level 1 |
+| scheduler tick | IOsonata Timer DevNo 1, TAU0 channel 0, trigger 0 |
+| tick priority | TaktOS 1..31 maps to CLIC levels 2..15; default 2 |
 | UART | level 6 |
-| interrupt probe | ID 50 (IELSR31), level 4, made pending through clicintip |
+| interrupt probe | CLIC ID 50 (IELSR31), level 4 |
+
+ISR detection uses CLIC's current interrupt level, including nested handlers.
+All kernel-aware interrupts must run above the software-interrupt level 1.
+The existing Timer driver owns TAU clock acquisition and ICU event routing.
+The MTIMER driver and its low-frequency clock are unchanged and available
+for other application uses. Thread stack sizes must cover nested ISR depth.
 
 ## Validation
 
-The generic RV32 QEMU regression covers static-library linking, preserved
-vector ownership, nested IRQ stack use and kernel wake/wait behavior.
-This revised MCU integration still needs a KVB run on the board.
-
-R9A02G021 CLIC behavior and memory headroom remain unverified on silicon.
-The software interrupt must stay at the lowest nonzero level; the tick and
-all kernel-aware driver interrupts run above it.
+The generic RV32 QEMU regression covers archive linking, vector ownership,
+ordinary ISR wakeups and timed waits. The revised MCU integration needs a
+KVB run on the board, including stack high-water and latency measurements.
+Emulation does not establish MCU timer routing or hardware timing.

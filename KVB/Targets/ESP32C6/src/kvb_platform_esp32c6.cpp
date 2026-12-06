@@ -25,8 +25,9 @@
 #include "kvb_config.h"
 
 #include "TaktOS.h"
-#include "TaktRiscvConfig.h"
-#include "core_timer.h"
+#include "TaktKernel.h"
+#include "TaktKernelTick.h"
+#include "coredev/timer.h"
 #include "coredev/system_core_clock.h"
 
 /* Interrupt matrix source and trigger register of FROM_CPU_INTR1.
@@ -37,34 +38,90 @@
 static KvbPlatformIrqHandler s_ProbeHandler;
 static void *s_ProbeArg;
 static bool s_ProbeReady;
-alignas(16) static uint8_t s_IrqStack[2048];
-static TaktRiscvCfg_t s_ArchCfg;
+static TimerDev_t s_TickTimer;
 
-/* Called by the TaktOS port before TaktOSInit() */
+/* Application integration uses the existing port functions and Timer API. */
 extern "C" void kvb_taktos_platform_cfg(TaktOSCfg_t *cfg)
 {
-	RiscvCoreTimerInfo_t timer;
+	cfg->KernClockHz = SystemCoreClockGet();
+	cfg->SoftIntAddr = ESP32_CLINT_M_BASE;
+}
 
-	cfg->KernClockHz = 0u;
-	if (!RiscvCoreTimerInit(&timer))
+extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
+{
+	(void)HandlerBaseAddr;
+	g_TaktSoftIntTrigVal = 1u;
+	g_TaktSoftIntClrVal = 0u;
+	g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_MPP;
+	/* All tasks run in M-mode. On this U-capable core, mret clears MPP. */
+	__asm__ volatile ("csrc mstatus, %0" :: "r"(0x1800u) : "memory");
+	return false;
+}
+
+static void kvb_tick_isr(TimerDev_t *pTimer, int TrigNo, void *pContext)
+{
+	(void)pTimer;
+	(void)TrigNo;
+	(void)pContext;
+	TaktKernelTickHandler();
+}
+
+extern "C" void TaktOSTickInit(uint32_t KernClockHz, uint32_t TickHz,
+	TaktOSTickClockSrc_t TickClockSrc, uint32_t TickPriority)
+{
+	TimerCfg_t cfg = {};
+	uint32_t priority = TickPriority != 0u ? TickPriority : 1u;
+	uint64_t period;
+	uint64_t actual;
+	uint64_t error;
+	bool ready;
+	uint32_t mask = 1u << 3;
+
+	(void)KernClockHz;
+	(void)TickClockSrc;
+	TaktOSDisableInterrupts();
+	__asm__ volatile ("csrc mie, %0" :: "r"(mask) : "memory");
+	__asm__ volatile ("csrc mideleg, %0" :: "r"(mask) : "memory");
+	*g_TaktSoftIntReg = g_TaktSoftIntClrVal;
+	if (TickHz == 0u)
 	{
-		return;
+		for (;;)
+		{
+			__asm__ volatile ("wfi");
+		}
 	}
-	s_ArchCfg.MtimeAddr = timer.CounterAddr;
-	s_ArchCfg.MtimecmpAddr = timer.CompareAddr;
-	s_ArchCfg.ClicBase = timer.ClicBase;
-	s_ArchCfg.MtimeHz = timer.ClockHz;
-	s_ArchCfg.SoftIntTrigVal = timer.SoftIntTrigVal;
-	s_ArchCfg.SoftIntClrVal = timer.SoftIntClrVal;
-	s_ArchCfg.SoftIntId = timer.SoftIntId;
-	s_ArchCfg.TimerIntId = timer.TimerIntId;
-	s_ArchCfg.SoftIntCtl = 0x1Fu;
-	s_ArchCfg.TimerIntCtl = 0x8Fu;
-	s_ArchCfg.pIrqStack = s_IrqStack;
-	s_ArchCfg.IrqStackSize = sizeof(s_IrqStack);
-	cfg->KernClockHz = timer.ClockHz;
-	cfg->SoftIntAddr = timer.SoftIntAddr;
-	cfg->pArchCfg = &s_ArchCfg;
+	if (priority > 31u)
+	{
+		priority = 31u;
+	}
+	cfg.DevNo = TimerGetHighFreqDevNo();
+	cfg.ClkSrc = TIMER_CLKSRC_DEFAULT;
+	/* 1000 counter ticks per scheduler tick, rounded by the Timer driver. */
+	cfg.Freq = TickHz <= UINT32_MAX / 1000u ? TickHz * 1000u : 0u;
+	cfg.IntPrio = (int)(1u + (priority - 1u) * 14u / 30u);
+	period = (1000000000ULL + TickHz / 2u) / TickHz;
+	ready = TimerInit(&s_TickTimer, &cfg);
+	/* Some HAL timers enable global delivery during Init. The trigger is
+	 * still disarmed; hold interrupts until the first task's mret. */
+	TaktOSDisableInterrupts();
+	if (ready)
+	{
+		actual = nsTimerEnableTrigger(&s_TickTimer, 0, period,
+			TIMER_TRIG_TYPE_CONTINUOUS, kvb_tick_isr, NULL);
+		error = actual > period ? actual - period : period - actual;
+		ready = actual != 0u && s_TickTimer.Freq != 0u &&
+			error <= (1000000000ULL + s_TickTimer.Freq - 1u) / s_TickTimer.Freq;
+	}
+	if (!ready)
+	{
+		/* Do not run a scheduler with a missing or out-of-range tick. */
+		for (;;)
+		{
+			__asm__ volatile ("wfi");
+		}
+	}
+	__asm__ volatile ("csrs mie, %0" :: "r"(mask) : "memory");
+	__asm__ volatile ("fence iorw, iorw" ::: "memory");
 }
 
 /* Runs in the IOsonata interrupt handler */
