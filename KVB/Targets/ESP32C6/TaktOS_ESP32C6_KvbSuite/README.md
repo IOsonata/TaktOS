@@ -30,8 +30,15 @@ Build these in the same configuration (Debug or Release) first:
 - `IOsonata_ESP32C6`: `IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc`
 - `TaktOS_RV32`: `RISCV/rv32/ioc` (rv32imac, the Debug and Release configurations)
 
-Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
-`iocomposer_home`.
+Keep the `TaktOS` and `IOsonata` checkouts in the same parent directory.
+Both Debug and Release use that sibling IOsonata checkout for headers,
+linker scripts and the MCU archive. The project does not fall back to an
+IOcomposer installation, which could contain a different header version.
+
+After changing either checkout, clean and rebuild both libraries above,
+then clean and rebuild this application. Matching headers and archives are
+required: different `TimerDev_t` layouts can make a trigger call invoke the
+wrong function even though linking succeeds.
 
 The IOsonata library is built as rv32imc, the TaktOS library and this project
 as rv32imac. The chip has the A extension, the objects link together.
