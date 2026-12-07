@@ -22,8 +22,8 @@ The project links the reusable TaktOS_RV32_CLIC archive and the IOsonata MCU
 archive. TaktOS implements MTIMER with CLIC directly; the HAL supplies
 only target data and startup clocks/vectors. The application platform
 source contains benchmark identification and the interrupt probe.
-Clean-build both archives. The architecture refactoring requires
-fresh hardware validation.
+Clean-build both archives. Hardware validation of the new CLIC/MTIMER
+implementation is deferred (defective board, 2026-12-07).
 
 ## Dependencies
 

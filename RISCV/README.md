@@ -163,8 +163,12 @@ RISC-V GCC 15.2.0. Standalone HAL links without TaktOS pass for all three MCUs. 
 QEMU regression passes 6,077 checks with zero failures in both normal
 and inline RV32IMC builds and in the RV32IMAC build; omitting the target-data provider fails at link
 time as intended. C6 wake-IRAM link regression passes. The 2026-12-07 ESP32-C3 Release hardware run passed 12/12 KVB tests
-with no failures, unsupported, skipped or invalid tests. New C6 and
-R9A02 board runs and CLINT silicon validation remain pending.
+with no failures, unsupported, skipped or invalid tests. The 2026-12-07 ESP32-C6 Release hardware run also passed 12/12 KVB tests
+with no failures, unsupported, skipped or invalid tests. The maintainer
+also confirmed the unchanged IOsonata UART PRBS TX with TaktOS example
+works on both C3 and C6 (receiver statistics not supplied). R9A02 board
+validation is deferred because the board is defective; CLINT silicon
+validation remains pending.
 
 All 24 managed architecture configurations compile in a command-line
 cross-build using their ISA/ABI options (three architectures, four ISA

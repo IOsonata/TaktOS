@@ -1,7 +1,7 @@
 # TaktOS_ESP32C6_KvbSuite
 
-KVB benchmark and validation suite running on TaktOS (RV32 port, IOsonata
-Timer for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
+KVB benchmark and validation suite running on TaktOS (RV32 INTMTX port,
+SYSTIMER for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
 validates the tick, thread switching and ISR API behavior on the board.
 
 ## Board
@@ -21,8 +21,8 @@ The project links the reusable TaktOS_RV32_INTMTX archive and the IOsonata MCU
 archive. TaktOS implements SYSTIMER with INTMTX directly; the HAL supplies
 only target data and startup clocks/vectors. The application platform
 source contains benchmark identification and the interrupt probe.
-Clean-build both archives. The architecture refactoring requires
-fresh hardware validation.
+Clean-build both archives. The new architecture passed Release hardware
+validation on 2026-12-07.
 
 ## Dependencies
 
@@ -67,8 +67,54 @@ owns system timer and routing. Both TIMG channels remain free.
 
 ## Validation
 
-Recorded hardware measurements below are from the preceding implementation
-using TIMG0. They require repetition for the INTMTX/SYSTIMER port.
+### INTMTX/SYSTIMER Release hardware result — 2026-12-07
+
+[Complete board log](results/2026-12-07-release-intmtx.txt).
+Maintainer-reported Release run after the architecture refactoring
+(exact commit not recorded in the console log). ESP32-C6-DevKitC-1,
+RV32IMAC at 160 MHz, 1 kHz tick, GCC 15.2.0, size optimization,
+soft-float. **12 PASS, 0 FAIL, 0 unsupported, 0 skipped, 0 invalid.**
+The maintainer also confirmed successful operation of IOsonata
+UartPrbsTxTestTaktOS with the refactored architecture.
+
+| Throughput (10-second measurements) | Operations/s |
+| --- | ---: |
+| Cooperative yield | 679,829 |
+| Semaphore give/take pairs | 1,393,982 |
+| Mutex lock/unlock pairs | 1,261,853 |
+| Priority-protect mutex pairs | 620,221 |
+| Queue send/receive pairs | 239,048 |
+
+All three scheduling workers executed 2,266,095 yields each.
+Non-owner mutex unlock was rejected; all 80 sleep-accuracy samples
+reported zero tick error.
+
+| Wake latency | Pass 1 min / avg / max (cycles) | Pass 2 min / avg / max (cycles) |
+| --- | ---: | ---: |
+| Semaphore | 321 / 328 / 798 | 321 / 321 / 321 |
+| Queue | 488 / 693 / 13,664 | 488 / 488 / 488 |
+| Mutex | 365 / 571 / 13,169 | 365 / 365 / 365 |
+
+All first-pass maxima occurred at sample 1. All 64 samples in each
+second pass reported identical values (2.01, 3.05 and 2.28 us).
+The interrupt probe had zero errors and zero ISR errors over 64 samples.
+
+| IRQ interval | Average (cycles) | Maximum (cycles) |
+| --- | ---: | ---: |
+| Trigger to KVB callback | 176 | 1,834 |
+| KVB callback to thread | 391 | 994 |
+| Trigger to thread | 567 | 2,828 |
+
+The total mean was 3.54 us, maximum 17.68 us, at sample 1.
+Cycle-based sleep jitter reported 28 early and zero late samples,
+with an absolute maximum of 242 us. The first-use peaks and fractional
+tick jitter are performance observations, not functional failures.
+
+### Historical TIMG0 results
+
+The following measurements were made with the preceding implementation
+using TIMG0. They are retained as historical evidence, distinct from the
+new INTMTX/SYSTIMER run.
 
 The board run supplied on 2026-12-06 completed all 12 configured tests:
 12 PASS, 0 FAIL, 0 unsupported, 0 skipped and 0 invalid. The interrupt probe
