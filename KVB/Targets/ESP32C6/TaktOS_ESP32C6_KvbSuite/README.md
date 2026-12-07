@@ -268,9 +268,36 @@ The RISC-V link regression passes with both probe functions selected and
 rejects each selector removed separately. It also checks that platform
 probe initialization and tick setup remain in flash. IRQ metrics, sample
 counts and timestamp locations are unchanged. No HAL or kernel-library
-rebuild is required. A clean application build and board rerun will test
-whether removing these two flash accesses removes the remaining peak;
-that result is still pending.
+rebuild is required.
+
+The [board run after placing the probe in RAM](results/wake-iram-irq-ram.txt)
+completes 12 PASS, 0 FAIL, with zero sequence and ISR errors. The large
+first-interrupt peak is absent in this run:
+
+| Interval | Probe in flash: maximum, cycles | Probe in RAM: average, cycles | Probe in RAM: maximum, cycles |
+| --- | ---: | ---: | ---: |
+| Trigger to KVB callback | 850 | 149 | 151 |
+| KVB callback to waiter | 437 | 382 | 382 |
+| Trigger to waiter | 1287 | 531 | 533 |
+
+The RAM maxima correspond to 0.94375 us, 2.3875 us and 3.33125 us at
+160 MHz. Callback-to-waiter time is constant across all 64 samples. The
+other maxima are only two cycles above their reported averages. All
+`max_*_sample` values remain 1; for the constant callback interval this
+records the first of equal values, not an initial spike. The comparison
+supports flash fetches in the two probe functions as the source of the
+large first-interrupt peak. The capture contains console output only;
+it does not include the build-time placement-check message or ELF.
+
+Semaphore and queue wake times remain constant across both passes at
+321 cycles (2.00625 us) and 473 cycles (2.95625 us). Mutex pass 1 is
+constant at 362 cycles (2.2625 us). Mutex pass 2 reports min/avg/max of
+362/368/798 cycles, with its maximum at sample 18 and its first sample at
+362 cycles. This later maximum of 4.9875 us is separate from the first-use
+peaks. The aggregate log does not identify its cause or the number of
+elevated samples; attributing it to the scheduler tick would require an
+interrupt trace. No further kernel or HAL change is justified by that
+sample alone.
 
 ## Remaining validation
 
