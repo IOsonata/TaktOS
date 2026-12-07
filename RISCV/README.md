@@ -32,6 +32,54 @@ or D. Select hardware-FP builds only for a target with that extension,
 and enable the FPU during target startup before executing FP code.
 Build once per architecture, ISA/ABI and build configuration, not per MCU.
 
+## Build and link an application
+
+Keep the TaktOS and IOsonata repositories beside one another. Import the
+MCU library, matching TaktOS architecture library, and example's ioc folder
+in IOcomposer. Use matching build profiles, with the explicit ISA suffix
+on TaktOS only:
+
+| MCU | IOsonata Release | TaktOS Release | KVB / UART example |
+| --- | --- | --- | --- |
+| ESP32-C3 | IOsonata_ESP32C3: Release | TaktOS_RV32_INTMTX: Release_imc | Release |
+| ESP32-C6 | IOsonata_ESP32C6: Release | TaktOS_RV32_INTMTX: Release_imac | Release |
+| R9A02G021 | IOsonata_R9A02G021: Release | TaktOS_RV32_CLIC: Release_imac | Release |
+
+For Debug use the corresponding Debug, Debug_imc or Debug_imac
+configurations. Build the MCU library and TaktOS library before the
+application; do not link a Debug archive into a Release application.
+The C6 Release_WakeIRAM diagnostic links the regular Release_imac
+TaktOS archive. Remove the obsolete TaktOS_RV32 project from the IDE
+workspace without deleting repository files. Import the new architecture
+project instead.
+
+The IOsonata installer library-discovery scripts currently look for
+RISCV/<core>/ioc, not RISCV/rv32/<architecture>/ioc. Import and build the
+new RV32 architecture libraries manually until discovery is updated.
+
+Check the managed project configuration and consumer references from the
+TaktOS repository:
+
+```sh
+python3 test/check_rv32_configs.py --iosonata-root ../IOsonata
+```
+
+## Floating-point context
+
+| ISA | ABI | Saved context frame |
+| --- | --- | ---: |
+| IMC / IMAC | ilp32 | 144 bytes |
+| IMAFC | ilp32f | 288 bytes |
+| IMAFDC | ilp32d | 416 bytes |
+
+F and D use hardware floating-point registers; the context entry eagerly
+saves and restores all 32 registers and fcsr. IMC/IMAC use software
+floating-point and do not execute FP instructions. The target must
+enable the FPU before executing hardware-FP code. No FP-specific
+changes are required in the portable scheduler. Use the matching
+FP ABI across all linked libraries and allocate thread stacks with
+TAKTOS_THREAD_MEM_SIZE, allowing for interrupt call depth.
+
 ## Target interface
 
 The HAL owns startup, clocks, peripheral pin/interrupt allocations and the
@@ -95,7 +143,7 @@ C3, C6 and R9A02 Debug and Release command-line compile/link checks use their
 managed project source lists, production core MCU objects and xPack
 RISC-V GCC 15.2.0. Standalone HAL links without TaktOS pass for all three MCUs. The CLINT
 QEMU regression passes 6,077 checks with zero failures in both normal
-and inline RV32IMC builds; omitting the target-data provider fails at link
+and inline RV32IMC builds and in the RV32IMAC build; omitting the target-data provider fails at link
 time as intended. C6 wake-IRAM link regression passes. Hardware results
 remain pending.
 
@@ -104,3 +152,8 @@ cross-build using their ISA/ABI options (three architectures, four ISA
 variants, two build profiles). Hardware-FP variants pass the CLINT QEMU
 regression (6,146 checks each for F and D), including all FP registers and
 fcsr across preemption. There is no F/D MCU hardware validation yet.
+
+See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
+[C6 KVB](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md),
+[R9A02 KVB](../KVB/Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md)
+and the [QEMU regression](../test/qemu_rv32/README.md).
