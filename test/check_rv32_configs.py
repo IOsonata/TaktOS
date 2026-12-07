@@ -52,6 +52,10 @@ def CheckArchProject(root, arch, used_ids):
 		used_ids.update(ids)
 		folder = config.find("folderInfo")
 		for tool in folder.findall("./toolChain/tool"):
+			if arch == "intmtx" and tool.get("superClass", "").endswith((".assembler", ".c.compiler", ".cpp.compiler")):
+				defs = [e.get("value") for o in tool.findall("option")
+					if o.get("superClass", "").endswith(".defs") for e in o.findall("listOptionValue")]
+				assert "TAKT_RV32_INTMTX" in defs, (path, name, tool.get("name"))
 			if tool.get("superClass", "").endswith((".c.compiler", ".cpp.compiler")):
 				inp = tool.find("inputType")
 				expected_scanners.add(";".join([config.get("id"), folder.get("id"), tool.get("id"), inp.get("id")]))

@@ -151,12 +151,18 @@ TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void)
 }
 
 /* Free-running CPU cycle counter for the wake-trace diagnostics
- * (TAKTOS_WAKE_TRACE_ENABLE only).  Reads the low word of the mcycle CSR. */
+ * (TAKTOS_WAKE_TRACE_ENABLE only). The INTMTX architecture uses MPCCR;
+ * CLINT and CLIC retain the standard mcycle CSR. */
 TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void)
 {
-    uint32_t c;
-    __asm__ volatile ("csrr %0, mcycle" : "=r"(c));
-    return c;
+	uint32_t c;
+
+#if defined(TAKT_RV32_INTMTX)
+	__asm__ volatile ("csrr %0, 0x7E2" : "=r"(c));
+#else
+	__asm__ volatile ("csrr %0, mcycle" : "=r"(c));
+#endif
+	return c;
 }
 
 /* First-task launcher, defined in ctx_switch.S.  Loads the initial frame

@@ -53,8 +53,9 @@ available to drivers. KVB uses separate FROM_CPU1 (source 51, CPU input 8)
 for its benchmark interrupt probe.
 
 The shared RV32 cycle reader is configured for MPCCR, already enabled by
-IOsonata. Do not enable TaktOS wake tracing, which reads the unsupported
-standard `mcycle` CSR on C3. Keep the CPU at the default 160 MHz during
+IOsonata. The INTMTX library also selects MPCCR for its optional wake
+trace cycle reads; leave tracing disabled for normal benchmark runs.
+Keep the CPU at the default 160 MHz during
 measurements. MPCCR measures active cycles and stops in WFI; this project
 uses the ordinary TaktOS busy idle loop, not a low-power idle override.
 

@@ -64,6 +64,24 @@ TaktOS repository:
 python3 test/check_rv32_configs.py --iosonata-root ../IOsonata
 ```
 
+## Diagnostic cycle counter
+
+The INTMTX library defines `TAKT_RV32_INTMTX` for its own C, C++ and
+assembly builds. The optional kernel wake-trace timestamps read MPCCR
+(CSR 0x7E2), not the unsupported ESP32-C3/C6 `mcycle` CSR. CLINT and CLIC
+retain `mcycle`. No HAL call or runtime counter selection is needed.
+The target startup must enable MPCCR, as IOsonata does. Normal builds
+without `TAKTOS_WAKE_TRACE_ENABLE` execute no diagnostic reads.
+GCC 15.2.0 compile/disassembly checks confirm MPCCR on INTMTX IMC and
+IMAC, mcycle on CLINT and CLIC, and neither CSR in non-trace builds.
+RV32 wake-trace hardware operation has not been validated.
+
+On C6, the observed boot-ROM `mideleg` value 0x111 delegates inputs 0,
+4 and 8, not the scheduler inputs 3 and 9. INTMTX initialization still
+clears the target-supplied mask for inputs 3 and 9 to guarantee machine-mode
+ownership independently of the initial state. C3 supplies zero, so it
+does not access that CSR.
+
 ## Floating-point context
 
 | ISA | ABI | Saved context frame |
