@@ -18,6 +18,10 @@ The UART0 console is 1,000,000 baud (GPIO21 TX, GPIO20 RX).
 The vector table at 0x40380000 contains direct jumps at slots 3 and 9.
 Direct Boot magic remains at flash offset 0; execution starts at
 0x42000008. The startup copy writes through SRAM1 data alias 0x3FC80000.
-The C3 Release link and vector checks pass; board execution is pending.
+The C3 Release link and vector checks pass. The 2026-12-07 Release
+board run passed all 12 KVB tests; see the shared KVB example for
+the log and measured performance. The maintainer also confirmed that
+IOsonata UartPrbsTxTestTaktOS works on C3 after the refactoring;
+receiver statistics were not supplied.
 Legacy RAM Thread-Metric projects are not runnable examples of this
 integration.

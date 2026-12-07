@@ -37,8 +37,7 @@ as the C3 UART example. Open the USB-to-UART bridge at **1,000,000 baud,
 Capture the complete `[KVB]` output through the final summary. The run
 identifies `ESP32-C3-DevKitM-1`, `RV32IMC @ 160 MHz (ESP32-C3)` and
 `MPCCR (CSR 0x7E2)`. Throughput cases use 10-second windows; wake tests
-use 64 samples per pass. Twelve registered tests do not imply twelve
-passing tests: the C3 board result is still pending.
+use 64 samples per pass. The 2026-12-07 Release hardware run passed all twelve tests.
 
 ## Ownership
 
@@ -68,4 +67,41 @@ https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf
 The new command-line Debug and Release compile/link checks with xPack GCC 15.2.0
 pass. Vector slots 3 and 9 enter the strong architecture context entry,
 Direct Boot magic is correct, and startup writes through the SRAM1 data
-alias. A hardware run with freshly built libraries remains pending.
+alias. The maintainer-reported Release board run after the architecture
+refactoring passed 12/12 tests (exact commit not recorded in the log).
+
+### Release hardware result — 2026-12-07
+
+[Complete board log](results/2026-12-07-release.txt): ESP32-C3-DevKitM-1,
+RV32IMC at 160 MHz, 1 kHz tick, GCC 15.2.0, size optimization, soft-float,
+MPCCR cycle counter. **12 PASS, 0 FAIL, 0 unsupported, 0 skipped, 0 invalid.**
+
+| Throughput (10-second measurements) | Operations/s |
+| --- | ---: |
+| Cooperative yield | 685,692 |
+| Semaphore give/take pairs | 1,368,867 |
+| Mutex lock/unlock pairs | 1,241,258 |
+| Priority-protect mutex pairs | 627,246 |
+| Queue send/receive pairs | 207,908 |
+
+Three scheduling workers differed by at most one yield. Non-owner mutex
+unlock was rejected; all 80 sleep-accuracy samples had zero tick error.
+
+| Wake latency | First pass min / avg / max (cycles) | Second pass min / avg / max (cycles) |
+| --- | ---: | ---: |
+| Semaphore | 329 / 447 / 7,910 | 329 / 329 / 329 |
+| Queue | 514 / 760 / 16,274 | 514 / 514 / 514 |
+| Mutex | 363 / 779 / 27,022 | 363 / 366 / 590 |
+
+All three first-pass maxima occurred on sample 1. Second-pass mean
+latencies were 2.06, 3.21 and 2.29 microseconds respectively. The
+64-sample IRQ probe had zero errors: trigger-to-ISR averaged 347 cycles
+(2.17 microseconds), ISR-to-thread 527 cycles (3.29 microseconds), total
+874 cycles (5.46 microseconds). The total maximum was 20,583 cycles
+(128.64 microseconds), also on sample 1. These observations suggest a
+first-use effect but do not establish its cause or a worst-case bound.
+
+Cycle-based sleep jitter reported 28 early samples, no late samples,
+and maximum absolute jitter of 353 microseconds. Tick-count accuracy
+passed; the fractional-tick timing observation is distinct from the
+functional result and remains a performance investigation item.
