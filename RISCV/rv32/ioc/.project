@@ -166,6 +166,11 @@
 			<locationURI>PARENT-1-PROJECT_LOC/src/TaktKernelRiscv.cpp</locationURI>
 		</link>
 		<link>
+			<name>src/TaktKernelTick.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/src/TaktKernelTick.cpp</locationURI>
+		</link>
+		<link>
 			<name>include/cxx/gthr-taktos.h</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/include/cxx/gthr-taktos.h</locationURI>

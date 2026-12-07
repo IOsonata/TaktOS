@@ -47,8 +47,8 @@ unchanged. The C3 platform file supplies only benchmark identification
 and the interrupt probe. It contains no TaktOS API calls or scheduler
 initialization; the project selects the TaktOS kernel adapter.
 
-IOsonata supplies the existing `TaktOSTickInit` implementation, TIMG0 tick,
-startup, vectors and interrupt routing. The scheduler reserves FROM_CPU0
+The RV32 TaktOS library supplies `TaktOSTickInit` using IOsonata's
+Timer API; IOsonata supplies TIMG0, startup, vectors and interrupt routing. The scheduler reserves FROM_CPU0
 and CPU input 3. KVB uses separate FROM_CPU1 (source 51, register
 `0x600C002C`) on CPU input 8, level-triggered at priority 4. The probe runs
 through IOsonata's ordinary non-nesting interrupt handler, clears its source
@@ -67,11 +67,16 @@ https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf
 
 ## Validation
 
-Command-line Debug and Release compile/link checks pass with xPack RISC-V
+Prior to the shared Timer refactoring, command-line Debug and Release compile/link checks passed with xPack RISC-V
 GCC 15.2.0, using the prebuilt IMC kernel and production IOsonata dependency
-archives. Final ELF checks confirm the HAL tick definition, generic context
+archives. Final ELF checks confirmed the old HAL tick definition, generic context
 entry at vector slot 3, MPCCR reads, all 12 test descriptors and the Direct
 Boot header. No atomic instructions or C6 `mideleg` accesses are present.
 
 The maintainer reported a successful build of the preceding C3 integration.
-This newly added KVB project still needs an IOcomposer build and a board run.
+Clean-build IOsonata, TaktOS and the KVB application on the updated branch.
+The C3 KVB board run remains pending. The ELF must now contain a strong
+TaktOSTickInit from TaktKernelTick.cpp and TaktRiscvIrqInit from IOsonata.
+The new Release command-line link passes and vector slot 3 jumps to
+MSIP_IRQHandler; the Direct Boot magic and SRAM1 write alias are correct.
+A standalone IOsonata C3 link without TaktOS also passes.

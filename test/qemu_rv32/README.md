@@ -8,7 +8,9 @@ qemu-system-riscv32 -M virt -bios none -nographic -kernel test.elf
 The compiler prefix defaults to `riscv64-unknown-elf-`; override it through
 `CROSS_COMPILE`. The test builds a static TaktOS archive, then links its own
 startup and test code against it. Newlib supplies declarations; small
-freestanding routines supply the required C functions. No HAL is needed.
+freestanding routines supply the required C functions. The test-local
+clint_tick.cpp supplies the CLINT tick and interrupt dispatch; production
+RV32 uses IOsonata Timer. No HAL is needed for this regression.
 
 To exercise the C3 instruction set, build with `RISCV_ARCH=rv32imc_zicsr`
 and run QEMU with `-cpu rv32,a=false,zawrs=false`. Use

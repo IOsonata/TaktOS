@@ -44,7 +44,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 ^2 RV32 has no hardware exception frame push, so save/restore of x1-x31 + mepc + mstatus is a structural cost shared by all RTOSes on RV32. See `RISCV/README.md`.
 
-**RISC-V RV32 status (May 2026):** The `RISCV/rv32/` arch lib (`libTaktOS_RV32.a`) is the first deliverable RISC-V port. It builds for `rv32imac_zicsr / ilp32` and ships weak CLINT-based defaults for `TaktOSTickInit` and `TaktHalTrapDispatch` in `RISCV/rv32/src/TaktKernelRiscv.cpp`. Chips outside the standard CLINT layout override the existing tick hook in their HAL/application. ESP32-C3 uses the same RV32 sources in the `Debug_imc` / `Release_imc` configurations, with IOsonata providing tick setup and software-interrupt routing. The file structure mirrors the ARM ports. On-target validation, December 2026: the KVB suite passes 12 of 12 on the ESP32-C6 (`KVB/Targets/ESP32C6`, chip-data CLINT variant). The weak CLINT defaults and the CLIC variant have not run on silicon, and Thread-Metric has not run on RV32. The duplicated C3 port has been removed; C3 hardware validation is pending. Treat ARM as the production target and RV32 as bring-up.
+**RISC-V RV32 status (December 2026):** The `RISCV/rv32/` architecture library (`libTaktOS_RV32.a`) builds for RV32IMAC and RV32IMC. It owns the shared scheduler tick through IOsonata's Timer API, context save/restore and deferred software-interrupt dispatch. IOsonata supplies MCU-specific software-interrupt routing and priority conversion, not scheduler timer setup. The KVB suite previously passed 12 of 12 on the ESP32-C6; the shared Timer refactoring requires fresh hardware validation. The C3 board run and R9A02 CLIC validation are pending. Treat ARM as the production target and RV32 as bring-up.
 
 ---
 
@@ -198,7 +198,8 @@ TaktOS/
 |   +-- include/              # shared RV32 headers (CriticalSection, KernelCore, KernelTick)
 |   +-- rv32/                 # RV32IMAC arch lib - libTaktOS_RV32.a
 |   |   +-- src/ctx_switch.S          # SAFETY BOUNDARY - trap save/restore (rv32imac_zicsr)
-|   |   +-- src/TaktKernelRiscv.cpp   # stack init + weak CLINT tick / trap dispatch
+|   |   +-- src/TaktKernelRiscv.cpp   # stack init + software interrupt dispatch
+|   |   +-- src/TaktKernelTick.cpp    # shared RV32 tick via IOsonata Timer
 |   |   +-- include/port_rv32.h       # 144 B integer frame, including mcause and padding
 |   |   +-- ioc/                     # Debug + Release configurations
 |   +-- esp32c3/              # migration pointer to the shared RV32 port
@@ -240,11 +241,15 @@ void *TaktOSStackInit (void *stackTop, void (*entry)(void*), void *arg);
 
 On Cortex-M, `TaktArchTickPrioField()` converts the TaktOS priority to the raw 8-bit SHPR/IPR priority field used by direct register writes. `TaktArchTickPrioNvic()` converts the same TaktOS priority to the unshifted logical priority value expected by CMSIS `NVIC_SetPriority()`. Do not pass the raw field returned by `TaktArchTickPrioField()` directly to `NVIC_SetPriority()`.
 
-On ESP32-C3, `TaktArchTickPrioMap()` converts the TaktOS priority to the INTMTX priority encoding. RV32 CLINT has no configurable machine-timer interrupt priority and ignores `TickPriority`.
+On RV32, the shared `TaktOSTickInit` configures the timer using IOsonata's
+generic Timer API. The MCU HAL implements `TaktRiscvIrqInit` to configure
+software-interrupt routing and translate the tick priority. The generic
+context entry uses the existing weak software-interrupt trap dispatcher.
 
-A HAL that replaces the weak `TaktOSTickInit` must use the mapper appropriate to the API it calls. On Cortex-M, PendSV stays pinned at `0xFF` regardless of the tick priority, so a context switch always tail-chains after the tick and after every user ISR.
-
-`TaktOSTickInit` and the trap dispatch entry are declared weak. The kernel ships CLINT-compatible weak defaults for RV32 (`RISCV/rv32/src/TaktKernelRiscv.cpp`) and SysTick-based defaults for ARM (`ARM/src/TaktKernelCM.cpp`). Chips whose interrupt fabric differs from the standard pattern (ESP32-C3 SYSTIMER + INTMTX, GD32VF103 CLINT at a non-standard base) override these with strong defs - in app code, in chip-specific source, or anywhere convenient. TaktOS is HAL-agnostic.
+On Cortex-M, PendSV stays pinned at `0xFF` so a context switch always
+tail-chains after the tick and after every user ISR. Its SysTick
+implementation is unchanged. The QEMU virt test supplies its own standalone
+CLINT adapter; it does not require IOsonata.
 
 ### Layer model
 
@@ -362,27 +367,26 @@ TaktOSInit(&cfg);
 ```
 
 Cortex-M can override its tick priority or provide a RAM vector table for
-MPU-aware handlers. RV32 uses the existing port functions for application
-timer integration; see [RV32 initialization](RISCV/README.md).
-Startup and vector installation belong to the HAL. TaktOS does not depend on
-IOsonata or any other HAL implementation.
+MPU-aware handlers. RV32 uses the shared IOsonata Timer interface; see [RV32 initialization](RISCV/README.md).
+Startup and vector installation belong to the HAL. Cortex-M retains its
+architectural SysTick implementation.
 
 `TickPriority` uses the **TaktOS standard priority scale** - the same `TAKTOS_PRIORITY_*` levels used for thread priority and mutex ceilings, `LOWEST(1)` through `CRITICAL(31)`, higher value = more urgent. The port converts the level to the hardware encoding:
 
 | TaktOS level | Cortex-M raw SHPR/IPR field | ESP32-C3 INTMTX | RV32 CLINT |
 |---|---|---|---|
 | `TAKTOS_PRIORITY_LOWEST` (1) | `0xFF` (lowest) | 1 | n/a |
-| `TAKTOS_PRIORITY_LOW` (8) | `0xC3` | 2 | n/a |
-| `TAKTOS_PRIORITY_NORMAL` (16) | `0x7F` | 4 | n/a |
-| `TAKTOS_PRIORITY_HIGH` (24) | `0x3B` | 5 | n/a |
-| `TAKTOS_PRIORITY_CRITICAL` (31) | `0x00` (highest) | 7 | n/a |
+| `TAKTOS_PRIORITY_LOW` (8) | `0xC3` | 4 | n/a |
+| `TAKTOS_PRIORITY_NORMAL` (16) | `0x7F` | 8 | n/a |
+| `TAKTOS_PRIORITY_HIGH` (24) | `0x3B` | 12 | n/a |
+| `TAKTOS_PRIORITY_CRITICAL` (31) | `0x00` (highest) | 15 | n/a |
 | `TAKTOS_TICK_PRIORITY_DEFAULT` (0) | `0xFF` | 2 | n/a |
 
 The Cortex-M column is the raw 8-bit priority field written directly to SHPR/IPR. A Cortex-M part implements only the top `__NVIC_PRIO_BITS` bits of that field, so the effective hardware priority is quantised while remaining monotonic. Code that uses CMSIS `NVIC_SetPriority()` must use `TaktArchTickPrioNvic(TickPriority, __NVIC_PRIO_BITS)` instead of passing the raw field value. RV32 CLINT ignores the field because the machine timer interrupt has no configurable priority.
 
 A tick priority above an application ISR lets the tick pre-empt that ISR. Scheduler state stays consistent because kernel critical sections mask all interrupts; the cost is that the ISR worst-case latency then includes the tick handler execution time.
 
-On RV32 CLIC, application integration configures the software interrupt at
+On RV32 CLIC, the MCU HAL configures the software interrupt at
 the lowest nonzero level. The R9A02 KVB integration maps `TickPriority` to
 levels 2 through 15 and reserves level 1 for context switching.
 
@@ -390,7 +394,7 @@ Per-chip examples for `SoftIntAddr`:
 
 - CLINT-based chips (FE310, BL616): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
-- ESP32-C6: `0x20001800u` MSIP. The KVB application supplies `TaktOSTickInit` using IOsonata Timer. See `RISCV/README.md`.
+- ESP32-C6: `0x20001800u` MSIP. The RV32 library supplies `TaktOSTickInit` using IOsonata Timer. See `RISCV/README.md`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
 Stack overflow detection (paint+check guard word) is always active. MPU/PMP guard regions are library build options, not application defines.

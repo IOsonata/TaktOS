@@ -18,10 +18,12 @@ validates the tick, thread switching and ISR API behavior on the board.
 ## Application sources
 
 The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
-archive. Its platform source defines the existing `TaktOSTickInit` and
-`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
-the latter selects ISR detection and software-interrupt polarity. The
-portable `TaktOSCfg_t` is unchanged.
+archive. The generic RV32 architecture library defines `TaktOSTickInit`
+using IOsonata's Timer API. IOsonata configures the software interrupt and
+converts the tick interrupt priority. The application platform source
+contains only the benchmark identification and interrupt probe. The
+portable `TaktOSCfg_t` is unchanged. Clean-build both archives; previous
+board validation does not cover this refactoring.
 
 ## Dependencies
 

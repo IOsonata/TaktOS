@@ -17,5 +17,6 @@ done
 "$CC" $F -c "$R/RISCV/rv32/src/ctx_switch.S" -o "$BUILD/ctx.o"
 "$AR" rcs "$BUILD/libTaktOS.a" "$BUILD"/*.o
 "$CXX" $F -fno-exceptions -fno-rtti -std=gnu++23 -c main.cpp -o "$BUILD/main.o"
+"$CXX" $F -fno-exceptions -fno-rtti -std=gnu++23 -c clint_tick.cpp -o "$BUILD/clint_tick.o"
 for s in startup.S irq.c runtime.c; do "$CC" $F -fno-builtin -c "$s" -o "$BUILD/$s.o"; done
-"$CC" $F -nostdlib -T link.ld -Wl,--gc-sections "$BUILD/main.o" "$BUILD/startup.S.o" "$BUILD/irq.c.o" "$BUILD/runtime.c.o" "$BUILD/libTaktOS.a" -lgcc -o "$OUT"
+"$CC" $F -nostdlib -T link.ld -Wl,--gc-sections "$BUILD/main.o" "$BUILD/clint_tick.o" "$BUILD/startup.S.o" "$BUILD/irq.c.o" "$BUILD/runtime.c.o" "$BUILD/libTaktOS.a" -lgcc -o "$OUT"

@@ -30,12 +30,13 @@ def main():
 	groups = {
 		"kernel": ["TaktHalTrapDispatch", "TaktOSSemGiveSlowPath",
 			"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath"],
+		"TaktKernelTick": ["TaktOSTickInit"],
 		"kvb_port_taktos": ["kvb_sem_post"],
 		"kvb_test_time": ["kvb_rt_sem_waiter_thread", "kvb_rt_queue_receiver_thread",
 			"kvb_rt_mutex_waiter_thread"],
 		"kvb_platform_riscv": ["kvb_platform_cycle_count"],
 		"kvb_platform_esp32c6": ["kvb_platform_irq_probe_trigger",
-			"_ZL21kvb_esp32c6_probe_isrv", "kvb_platform_irq_probe_init", "TaktOSTickInit"],
+			"_ZL21kvb_esp32c6_probe_isrv", "kvb_platform_irq_probe_init"],
 		"compiler": ["__clzsi2"],
 	}
 	with tempfile.TemporaryDirectory(prefix="kvb-c6-iram-") as temp:
@@ -93,7 +94,8 @@ ret
 			r = run("as", "-march=rv32imac_zicsr", "-mabi=ilp32", source,
 				"-o", source.with_suffix(".o"))
 			assert r.returncode == 0, r.stderr
-		for library, obj in [("libTaktOS_RV32.a", "kernel.o"), ("libgcc.a", "compiler.o")]:
+		for library, obj in [("libTaktOS_RV32.a", "kernel.o"),
+			("libTaktOS_RV32.a", "TaktKernelTick.o"), ("libgcc.a", "compiler.o")]:
 			r = run("ar", "rcs", work / library, work / obj)
 			assert r.returncode == 0, r.stderr
 		for library in ["libc.a", "libstdc++.a"]:

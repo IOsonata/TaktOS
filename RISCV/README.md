@@ -1,8 +1,8 @@
 # TaktOS RV32 architecture library
 
 `RISCV/rv32/ioc` builds the reusable RV32 archive: context save/restore,
-first-thread launch, and weak standard CLINT tick handling. The library has
-no HAL dependency and supplies no startup or vector table.
+first-thread launch, and a shared scheduler tick using the IOsonata Timer
+API. The library supplies no startup or vector table.
 
 The HAL/application owns reset, clocks, mtvec, mtvt, interrupt routing and
 ordinary interrupt handlers. IOsonata supplies these for the KVB targets.
@@ -21,22 +21,25 @@ The existing port functions provide the integration points:
   vectors untouched and returns false (no MPU guard). An application may
   define it to set the existing software-interrupt trigger/clear values
   and ISR detection mode. `HandlerBaseAddr` does not relocate RV32 vectors.
-- `TaktOSTickInit`: the weak default uses the standard hart-0 CLINT layout,
-  with `KernClockHz` equal to the MTIME frequency. Other timer layouts use
-  a HAL/application definition that initializes one scheduler tick source.
+- `TaktOSTickInit`: defined once in the RV32 library (TaktKernelTick.cpp).
+  It configures a high-frequency timer through IOsonata's existing Timer
+  API, requests approximately 1000 counter counts per tick and accepts
+  rounding within one counter count. The default timer clock is selected
+  by the driver. The reference-clock option is not supported.
+- `TaktRiscvIrqInit`: supplied by the MCU HAL. It initializes only the
+  software-interrupt routing, trigger/clear values, ISR detection and
+  translates the requested scheduler tick priority into the HAL timer's
+  interrupt priority. It returns a negative value on invalid configuration.
+  The generic RV32 library requires this symbol, so an old MCU archive
+  cannot silently select a different tick implementation.
 - `TaktHalTrapDispatch`: the weak default acknowledges software interrupt
-  ID 3 and returns 1 to request the context swap. If the default CLINT tick
-  was initialized, ID 7 advances its compare and calls the kernel tick.
-  A custom definition must acknowledge the source and increment
-  `g_TaktSwitchSequence` before returning 1 for a software switch.
+  ID 3 and returns 1 to request the context swap. A custom definition must
+  acknowledge the source and increment `g_TaktSwitchSequence` before
+  returning 1 for a software switch.
 
-The C6 and R9A02 KVB applications define the first two functions in their
-platform source. Their `TaktOSTickInit` uses IOsonata's existing `TimerInit`
-and continuous trigger callback to call `TaktKernelTickHandler`. Timer
-selection, clock acquisition and peripheral interrupt dispatch stay with
-IOsonata. The applications request about 1000 timer counts per kernel tick
-and accept rounding within one counter tick. Initialization stops if the
-timer cannot provide the requested period.
+C3, C6 and R9A02 use the same tick code. IOsonata selects the software
+interrupt address when the application leaves SoftIntAddr at its default;
+their KVB platform files contain only benchmark-specific code.
 
 ## Interrupt entries
 
@@ -46,9 +49,8 @@ registers intact. IOsonata provides a weak vector entry that the archive
 replaces. All ordinary device interrupts keep their HAL entries.
 
 TaktOS does not export `MTIP_IRQHandler`: IOsonata's MTIMER driver retains
-that vector. A standard CLINT application using the weak tick implementation
-can point its timer vector directly at `TaktArchTrapEntry`, as the QEMU test
-does. It must not route unrelated exceptions to this entry without supplying
+that vector. The QEMU virt regression uses a standalone CLINT adapter in its test
+source, and points its timer vector at `TaktArchTrapEntry`. It must not route unrelated exceptions to this entry without supplying
 a suitable `TaktHalTrapDispatch`.
 
 The context entry uses the existing `.iram.text.*` linker section so the
@@ -100,9 +102,18 @@ operation still require their own hardware validation. FP variants are
 not covered by the integer RV32 regression or the C6 board run.
 
 ESP32-C3 uses the same RV32 sources with the `Debug_imc` / `Release_imc`
-configurations. Its IOsonata MCU library implements the existing tick hook
-and routes FROM_CPU0 to the generic software-interrupt entry. See
+configurations. Its IOsonata MCU library routes FROM_CPU0 to the generic software-interrupt
+entry; the shared RV32 library initializes the timer. See
 [C3 integration](README_esp32c3.md). The duplicated C3 kernel port has been
 removed; the legacy RAM Thread-Metric application scaffolding remains
 unsupported. Wake tracing uses mcycle; leave it disabled on ESP32-C3/C6,
 which use a vendor cycle counter.
+
+The shared Timer refactoring passes Release command-line compile/link
+checks for C3 (IMC), C6 and R9A02 (IMAC) with xPack RISC-V GCC 15.2.0,
+using the managed project source lists and production core HAL objects.
+The ELF files contain strong TaktOSTickInit, TaktRiscvIrqInit and
+MSIP_IRQHandler symbols. The standalone QEMU IMC build and the C6 wake
+IRAM linker regression also pass; QEMU execution was not run. These
+checks are not IOcomposer managed builds or hardware results. Fresh
+archives and hardware runs remain required.
