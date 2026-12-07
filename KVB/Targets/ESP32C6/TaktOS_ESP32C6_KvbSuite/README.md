@@ -80,7 +80,21 @@ drain interval with interrupts enabled. At 115200 8N1, the C6's 256-byte
 software TX buffer and 128-byte hardware FIFO take about 33.4 ms to empty.
 The default 40 ms interval covers this pending output. The wake tests also
 report the first latency and the one-based sample number of the maximum.
-Rebuild and rerun on the board to compare the maxima and these new fields.
+
+The [run after log draining](results/after-log-drain.txt) also completed
+12 PASS, 0 FAIL, with zero ISR errors. The semaphore, queue and mutex
+maximum latencies were 8.643 us, 85.918 us and 96.431 us respectively. Each
+maximum was sample 1, equal to `first_latency`. Draining console output did
+not remove the queue and mutex spikes. This identifies first-use overhead
+in that run, but does not identify its mechanism.
+
+The three wake tests now run two consecutive 64-sample passes using the
+same threads and synchronization objects, without logging between passes.
+The existing fields retain pass 1; the five `pass2_*` metrics describe pass
+2. Rebuild the KVB application and rerun on C6. Compare `first_latency`
+with `pass2_first_latency`, and the maximum and sample number for each
+pass. Neither pass discards its first sample. This two-pass version still
+requires a board run.
 
 The generic RV32 QEMU regression covers archive linking, vector ownership,
 ordinary ISR wakeups and timed waits. The board result establishes the

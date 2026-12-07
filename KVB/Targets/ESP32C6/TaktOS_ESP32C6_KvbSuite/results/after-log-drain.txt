@@ -1,0 +1,150 @@
+ESP-ROM:esp32c6-20220919
+Build:Sep 19 2022
+rst:0x15 (USB_UART_HPSYS),boot:0x4 (DOWNLOAD(USB/UART0/SDIO_FEI_FEO))
+Saved PC:0x42003590
+waiting for download
+usÂ
+
+[KVB] BEGIN RUN
+[KVB] VERSION 0.1.0-private
+[KVB] KERNEL name=TaktOS version=private-dev
+[KVB] FEATURES dyn_threads=1 sem=1 mutex=1 mutex_pi=0 mutex_pp=1 queue=1 timer=0 stack_guard=1 null_check=1 invalid_obj=1
+[KVB] PLATFORM board=ESP32-C6-DevKitC-1 cpu=RV32IMAC @ 160 MHz (ESP32-C6) clock_hz=160000000 cycle_hz=160000000 tick_hz=1000 compiler=gcc version="15.2.0"
+[KVB] CONFIG measurement_ms=10000 warmup_ms=100 throughput_batch=256 workers=3 queue_depth=8 queue_msg_size=16
+[KVB] CONFIG_LOG drain_ms=40
+[KVB] CONFIG_STACK default=1024 test=1024 sched=1024 rt=1024 sync=1024 runner=2048 rt_tests=1
+[KVB] BUILD opt=size fpu=off float_abi=soft timing=port-default safety="port-defined" heap=port-defined
+[KVB] BEGIN id=SCHED_COOP_001 group=SCHED name="cooperative yield throughput"
+[KVB] RESULT id=SCHED_COOP_001 group=SCHED state=PASS message="cooperative yield benchmark valid"
+[KVB] METRIC id=SCHED_COOP_001 name=workers value=3 unit=threads
+[KVB] METRIC id=SCHED_COOP_001 name=total_yields value=6818596 unit=yields
+[KVB] METRIC id=SCHED_COOP_001 name=min_thread_count value=2272865 unit=iterations
+[KVB] METRIC id=SCHED_COOP_001 name=max_thread_count value=2272866 unit=iterations
+[KVB] METRIC id=SCHED_COOP_001 name=measurement_ms value=10000 unit=ms
+[KVB] END id=SCHED_COOP_001 state=PASS
+[KVB] BEGIN id=SYNC_SEM_FAST_001 group=SYNC name="uncontended semaphore wait/post"
+[KVB] RESULT id=SYNC_SEM_FAST_001 group=SYNC state=PASS message="semaphore wait/post fast path valid"
+[KVB] METRIC id=SYNC_SEM_FAST_001 name=operations value=13922816 unit=pairs
+[KVB] METRIC id=SYNC_SEM_FAST_001 name=elapsed_us value=10000172 unit=us
+[KVB] METRIC id=SYNC_SEM_FAST_001 name=throughput value=1392257 unit=pairs_per_sec
+[KVB] END id=SYNC_SEM_FAST_001 state=PASS
+[KVB] BEGIN id=SYNC_MUTEX_FAST_001 group=SYNC name="uncontended mutex lock/unlock"
+[KVB] RESULT id=SYNC_MUTEX_FAST_001 group=SYNC state=PASS message="mutex lock/unlock fast path valid"
+[KVB] METRIC id=SYNC_MUTEX_FAST_001 name=operations value=12603136 unit=pairs
+[KVB] METRIC id=SYNC_MUTEX_FAST_001 name=elapsed_us value=10000185 unit=us
+[KVB] METRIC id=SYNC_MUTEX_FAST_001 name=throughput value=1260290 unit=pairs_per_sec
+[KVB] END id=SYNC_MUTEX_FAST_001 state=PASS
+[KVB] BEGIN id=SYNC_MUTEX_PCP_FAST_001 group=SYNC name="uncontended PI/PCP mutex lock/unlock"
+[KVB] RESULT id=SYNC_MUTEX_PCP_FAST_001 group=SYNC state=PASS message="PI/PCP mutex lock/unlock fast path valid"
+[KVB] METRIC id=SYNC_MUTEX_PCP_FAST_001 name=operations value=6194432 unit=pairs
+[KVB] METRIC id=SYNC_MUTEX_PCP_FAST_001 name=elapsed_us value=10000002 unit=us
+[KVB] METRIC id=SYNC_MUTEX_PCP_FAST_001 name=throughput value=619443 unit=pairs_per_sec
+[KVB] METRIC id=SYNC_MUTEX_PCP_FAST_001 name=pcp_variant value=1 unit=
+[KVB] END id=SYNC_MUTEX_PCP_FAST_001 state=PASS
+[KVB] BEGIN id=SYNC_MUTEX_OWNERSHIP_001 group=SYNC name="mutex unlock by non-owner"
+[KVB] RESULT id=SYNC_MUTEX_OWNERSHIP_001 group=SYNC state=PASS message="non-owner mutex unlock rejected"
+[KVB] METRIC id=SYNC_MUTEX_OWNERSHIP_001 name=non_owner_status value=3 unit=status
+[KVB] END id=SYNC_MUTEX_OWNERSHIP_001 state=PASS
+[KVB] BEGIN id=IPC_QUEUE_FAST_001 group=IPC name="queue send/receive same thread"
+[KVB] RESULT id=IPC_QUEUE_FAST_001 group=IPC state=PASS message="queue fast path preserves payload"
+[KVB] METRIC id=IPC_QUEUE_FAST_001 name=operations value=2387456 unit=send_recv_pairs
+[KVB] METRIC id=IPC_QUEUE_FAST_001 name=elapsed_us value=10000031 unit=us
+[KVB] METRIC id=IPC_QUEUE_FAST_001 name=throughput value=238744 unit=pairs_per_sec
+[KVB] END id=IPC_QUEUE_FAST_001 state=PASS
+[KVB] BEGIN id=TIME_SLEEP_001 group=TIME name="thread sleep accuracy across durations"
+[KVB] RESULT id=TIME_SLEEP_001 group=TIME state=PASS message="sleep accuracy measured across multiple durations"
+[KVB] METRIC id=TIME_SLEEP_001 name=sleep_cases value=10 unit=cases
+[KVB] METRIC id=TIME_SLEEP_001 name=odd_sleep_cases value=7 unit=cases
+[KVB] METRIC id=TIME_SLEEP_001 name=even_sleep_cases value=3 unit=cases
+[KVB] METRIC id=TIME_SLEEP_001 name=repeat_count value=8 unit=samples_per_case
+[KVB] METRIC id=TIME_SLEEP_001 name=total_samples value=80 unit=samples
+[KVB] METRIC id=TIME_SLEEP_001 name=tick_us value=1000 unit=us
+[KVB] METRIC id=TIME_SLEEP_001 name=avg_requested_us value=19500 unit=us
+[KVB] METRIC id=TIME_SLEEP_001 name=avg_elapsed_us value=19500 unit=us
+[KVB] METRIC id=TIME_SLEEP_001 name=avg_abs_error_us value=0 unit=us
+[KVB] METRIC id=TIME_SLEEP_001 name=max_abs_error_us value=0 unit=us
+[KVB] METRIC id=TIME_SLEEP_001 name=worst_requested_ticks value=0 unit=ticks
+[KVB] METRIC id=TIME_SLEEP_001 name=early_count value=0 unit=samples
+[KVB] METRIC id=TIME_SLEEP_001 name=late_count value=0 unit=samples
+[KVB] METRIC id=TIME_SLEEP_001 name=max_early_ticks value=0 unit=ticks
+[KVB] METRIC id=TIME_SLEEP_001 name=max_late_ticks value=0 unit=ticks
+[KVB] END id=TIME_SLEEP_001 state=PASS
+[KVB] BEGIN id=RT_SEM_WAKE_001 group=RT name="semaphore wake-to-run latency"
+[KVB] RESULT id=RT_SEM_WAKE_001 group=RT state=PASS message="blocked semaphore waiter wake latency measured"
+[KVB] METRIC id=RT_SEM_WAKE_001 name=iterations value=64 unit=samples
+[KVB] METRIC id=RT_SEM_WAKE_001 name=timebase_hz value=160000000 unit=Hz
+[KVB] METRIC id=RT_SEM_WAKE_001 name=cycle_counter value=1 unit=bool
+[KVB] METRIC id=RT_SEM_WAKE_001 name=min_latency value=319 unit=cycles
+[KVB] METRIC id=RT_SEM_WAKE_001 name=avg_latency value=335 unit=cycles
+[KVB] METRIC id=RT_SEM_WAKE_001 name=max_latency value=1383 unit=cycles
+[KVB] METRIC id=RT_SEM_WAKE_001 name=min_ns value=1993 unit=ns
+[KVB] METRIC id=RT_SEM_WAKE_001 name=avg_ns value=2093 unit=ns
+[KVB] METRIC id=RT_SEM_WAKE_001 name=max_ns value=8643 unit=ns
+[KVB] METRIC id=RT_SEM_WAKE_001 name=first_latency value=1383 unit=cycles
+[KVB] METRIC id=RT_SEM_WAKE_001 name=max_sample value=1 unit=sample
+[KVB] END id=RT_SEM_WAKE_001 state=PASS
+[KVB] BEGIN id=RT_QUEUE_WAKE_001 group=RT name="queue receiver wake-to-run latency"
+[KVB] RESULT id=RT_QUEUE_WAKE_001 group=RT state=PASS message="blocked queue receiver wake latency measured"
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=iterations value=64 unit=samples
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=timebase_hz value=160000000 unit=Hz
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=cycle_counter value=1 unit=bool
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=min_latency value=486 unit=cycles
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=avg_latency value=721 unit=cycles
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=max_latency value=13747 unit=cycles
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=min_ns value=3037 unit=ns
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=avg_ns value=4506 unit=ns
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=max_ns value=85918 unit=ns
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=first_latency value=13747 unit=cycles
+[KVB] METRIC id=RT_QUEUE_WAKE_001 name=max_sample value=1 unit=sample
+[KVB] END id=RT_QUEUE_WAKE_001 state=PASS
+[KVB] BEGIN id=RT_MUTEX_WAKE_001 group=RT name="mutex waiter wake-to-run latency"
+[KVB] RESULT id=RT_MUTEX_WAKE_001 group=RT state=PASS message="blocked mutex waiter wake latency measured"
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=iterations value=64 unit=samples
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=timebase_hz value=160000000 unit=Hz
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=cycle_counter value=1 unit=bool
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=min_latency value=362 unit=cycles
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=avg_latency value=597 unit=cycles
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=max_latency value=15429 unit=cycles
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=min_ns value=2262 unit=ns
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=avg_ns value=3731 unit=ns
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=max_ns value=96431 unit=ns
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=first_latency value=15429 unit=cycles
+[KVB] METRIC id=RT_MUTEX_WAKE_001 name=max_sample value=1 unit=sample
+[KVB] END id=RT_MUTEX_WAKE_001 state=PASS
+[KVB] BEGIN id=RT_TICK_JITTER_001 group=RT name="sleep wake target jitter"
+[KVB] RESULT id=RT_TICK_JITTER_001 group=RT state=PASS message="multi-duration sleep jitter measured against target wake time"
+[KVB] METRIC id=RT_TICK_JITTER_001 name=sleep_cases value=7 unit=cases
+[KVB] METRIC id=RT_TICK_JITTER_001 name=samples_per_case value=4 unit=samples
+[KVB] METRIC id=RT_TICK_JITTER_001 name=total_samples value=28 unit=samples
+[KVB] METRIC id=RT_TICK_JITTER_001 name=tick_cycles value=160000 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=avg_target_cycles value=3062857 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=avg_observed_cycles value=3061280 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=avg_error_cycles value=-1577 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=min_error_cycles value=-26240 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=max_error_cycles value=-480 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=max_abs_jitter_cycles value=26240 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=max_abs_jitter_ns value=164000 unit=ns
+[KVB] METRIC id=RT_TICK_JITTER_001 name=worst_requested_sleep_ticks value=1 unit=ticks
+[KVB] METRIC id=RT_TICK_JITTER_001 name=early_samples value=28 unit=samples
+[KVB] METRIC id=RT_TICK_JITTER_001 name=late_samples value=0 unit=samples
+[KVB] METRIC id=RT_TICK_JITTER_001 name=max_early_cycles value=26240 unit=cycles
+[KVB] METRIC id=RT_TICK_JITTER_001 name=max_late_cycles value=0 unit=cycles
+[KVB] END id=RT_TICK_JITTER_001 state=PASS
+[KVB] BEGIN id=RT_IRQ_MASK_001 group=RT name="IRQ response and ISR-to-thread latency"
+[KVB] RESULT id=RT_IRQ_MASK_001 group=RT state=PASS message="IRQ trigger-to-thread responsiveness measured"
+[KVB] METRIC id=RT_IRQ_MASK_001 name=irq_probe_supported value=1 unit=bool
+[KVB] METRIC id=RT_IRQ_MASK_001 name=iterations value=64 unit=samples
+[KVB] METRIC id=RT_IRQ_MASK_001 name=errors value=0 unit=count
+[KVB] METRIC id=RT_IRQ_MASK_001 name=isr_errors value=0 unit=count
+[KVB] METRIC id=RT_IRQ_MASK_001 name=avg_trigger_to_irq_cycles value=214 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_trigger_to_irq_cycles value=4581 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_trigger_to_irq_ns value=28631 unit=ns
+[KVB] METRIC id=RT_IRQ_MASK_001 name=avg_irq_to_thread_cycles value=405 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_irq_to_thread_cycles value=1969 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_irq_to_thread_ns value=12306 unit=ns
+[KVB] METRIC id=RT_IRQ_MASK_001 name=avg_trigger_to_thread_cycles value=620 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_trigger_to_thread_cycles value=6550 unit=cycles
+[KVB] METRIC id=RT_IRQ_MASK_001 name=max_trigger_to_thread_ns value=40937 unit=ns
+[KVB] END id=RT_IRQ_MASK_001 state=PASS
+[KVB] SUMMARY pass=12 fail=0 unsupported=0 skipped=0 invalid=0 total=12
+[KVB] END RUN

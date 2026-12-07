@@ -123,8 +123,15 @@
 #define KVB_ENABLE_RT_TESTS 1u
 #endif
 
+/* Samples per pass. Semaphore, queue and mutex wake tests run two passes
+   on the same objects and threads. The IRQ probe runs one pass. */
 #ifndef KVB_RT_LATENCY_ITERATIONS
 #define KVB_RT_LATENCY_ITERATIONS 256u
+#endif
+
+#if KVB_ENABLE_RT_TESTS && \
+	(KVB_RT_LATENCY_ITERATIONS == 0u || KVB_RT_LATENCY_ITERATIONS > (UINT32_MAX / 2u))
+#error "KVB_RT_LATENCY_ITERATIONS must allow two nonempty uint32_t passes"
 #endif
 
 #ifndef KVB_RT_JITTER_ITERATIONS

@@ -1159,6 +1159,21 @@ minimum, average and maximum, including the first sample. These fields
 help distinguish first-use costs from a later interruption without silently
 discarding either.
 
+Each of these three tests runs two consecutive passes using the same
+helper threads and synchronization objects. There is no logging, delay or
+object recreation between passes. Both passes must complete
+`KVB_RT_LATENCY_ITERATIONS` samples for the test to pass; `iterations`
+continues to report that per-pass count.
+
+The existing latency metrics describe pass 1. Pass 2 adds
+`pass2_min_latency`, `pass2_avg_latency`, `pass2_max_latency`,
+`pass2_first_latency` and `pass2_max_sample`. Latencies use the same units
+as `min_latency`; sample numbers start at one within each pass. The 16
+metrics fit the default result buffer. The first sample of each pass is
+included in its minimum, average and maximum. Comparing the two passes
+tests whether first-use overhead repeats; it does not identify its cause
+or establish a worst-case bound. The IRQ probe still runs one pass.
+
 ---
 
 ## 11. Configuration Model
