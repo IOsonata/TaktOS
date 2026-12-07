@@ -11,9 +11,7 @@ SECTIONS
 		. = ALIGN(4);
 		KEEP(*(.iram.text))
 		*(.iram.text.*)
-		/* Keep the one-time tick setup and its callback in flash, as before. */
-		EXCLUDE_FILE (*libTaktOS_RV32.a:*TaktKernelTick.o)
-		*libTaktOS_RV32.a:*(.text .text.* .rodata .rodata.* .srodata .srodata.*)
+		*libTaktOS_RV32_INTMTX.a:*(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_port_taktos.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_test_time.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_platform_riscv.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)

@@ -353,15 +353,6 @@ static void MainThread(void *)
     qemu_exit(g_fail ? 1 : 0);
 }
 
-/* Application selects the existing ISR test; the kernel does not own mtvec. */
-extern "C" bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
-{
-	(void)HandlerBaseAddr;
-	g_TaktRiscvIsrTest = TAKT_RISCV_ISR_TEST_MPP;
-	__asm__ volatile ("csrc mstatus, %0" :: "r"(0x1800u) : "memory");
-	return false;
-}
-
 int main(void)
 {
 	TaktOSCfg_t cfg = {};
@@ -373,8 +364,9 @@ int main(void)
 	*(volatile uint32_t *)0x0c002000u = 1u << 10;
 	*(volatile uint32_t *)0x0c200000u = 0u;
 	__asm__ volatile ("csrs mie, %0" :: "r"(1u << 11));
+	cfg.SoftIntAddr = 0x02001000u;
 	CHECK(TaktOSInit(&cfg) == TAKTOS_ERR_INVALID);
-	cfg.KernClockHz = 10000000u;
+	cfg.SoftIntAddr = 0u;
 	cfg.TickHz = 1000u;
 	__asm__ volatile ("csrr %0, mtvec" : "=r"(before));
 	CHECK(TaktOSInit(&cfg) == TAKTOS_OK);

@@ -1,119 +1,89 @@
-# TaktOS RV32 architecture library
+# TaktOS RV32 architecture libraries
 
-`RISCV/rv32/ioc` builds the reusable RV32 archive: context save/restore,
-first-thread launch, and a shared scheduler tick using the IOsonata Timer
-API. The library supplies no startup or vector table.
+Like Cortex-M, the RV32 ports own scheduler initialization, context
+save/restore, ISR detection, interrupt priorities and the tick timer.
+They include no HAL headers, link no HAL library and call no HAL functions.
+The target supplies the mandatory data symbols in
+[`port_rv32_target.h`](rv32/include/port_rv32_target.h). There is no weak
+hardware fallback. Missing required target data is a link error.
 
-The HAL/application owns reset, clocks, mtvec, mtvt, interrupt routing and
-ordinary interrupt handlers. IOsonata supplies these for the KVB targets.
-The same IOsonata MCU library remains usable with bare-metal applications
-and other schedulers.
+## Managed projects
 
-## Application integration
+| Library | IOcomposer project | Timer | Current target |
+| --- | --- | --- | --- |
+| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt |
+| TaktOS_RV32_CLIC | `rv32/clic/ioc` | MTIME / MTIMECMP | R9A02G021 |
+| TaktOS_RV32_INTMTX | `rv32/intmtx/ioc` | SYSTIMER UNIT0 / COMP0 | ESP32-C3, ESP32-C6 |
 
-Use the existing `TaktOSCfg_t` fields. `SoftIntAddr` identifies the register
-that requests a deferred context switch. No architecture configuration
-pointer or extra timer API is required.
+Each project builds the same RV32 kernel and context switch sources,
+selecting its own TaktKernelTick.cpp. Debug and Release select
+`rv32imac_zicsr` / `ilp32`; Debug_imc and Release_imc select
+`rv32imc_zicsr` / `ilp32` (C3 has no A extension). Build once per
+architecture, ISA/ABI and build configuration, not per MCU.
 
-The existing port functions provide the integration points:
+## Target interface
 
-- `TaktKernelHandlerAssign`: the RV32 weak default leaves the installed
-  vectors untouched and returns false (no MPU guard). An application may
-  define it to set the existing software-interrupt trigger/clear values
-  and ISR detection mode. `HandlerBaseAddr` does not relocate RV32 vectors.
-- `TaktOSTickInit`: defined once in the RV32 library (TaktKernelTick.cpp).
-  It configures a high-frequency timer through IOsonata's existing Timer
-  API, requests approximately 1000 counter counts per tick and accepts
-  rounding within one counter count. The default timer clock is selected
-  by the driver. The reference-clock option is not supported.
-- `TaktRiscvIrqInit`: supplied by the MCU HAL. It initializes only the
-  software-interrupt routing, trigger/clear values, ISR detection and
-  translates the requested scheduler tick priority into the HAL timer's
-  interrupt priority. It returns a negative value on invalid configuration.
-  The generic RV32 library requires this symbol, so an old MCU archive
-  cannot silently select a different tick implementation.
-- `TaktHalTrapDispatch`: the weak default acknowledges software interrupt
-  ID 3 and returns 1 to request the context swap. A custom definition must
-  acknowledge the source and increment `g_TaktSwitchSequence` before
-  returning 1 for a software switch.
+The HAL owns startup, clocks, peripheral pin/interrupt allocations and the
+vector table. Its MCU source provides data with ordinary C linkage and
+fixed-width scalar types; it need not include a TaktOS header or reference
+a kernel symbol. Architectures provide the actual register accesses.
+The application links both archives.
 
-C3, C6 and R9A02 use the same tick code. IOsonata selects the software
-interrupt address when the application leaves SoftIntAddr at its default;
-their KVB platform files contain only benchmark-specific code.
+Shared target data:
+- Software interrupt register address and set/clear values.
+- Actual timer input frequency in Hz (initialized by the target).
 
-## Interrupt entries
+CLINT and CLIC additionally require MTIME and MTIMECMP addresses, plus
+an optional control register address/value to enable the target clock.
+Supply zero for both control fields if MTIMER is already running.
+CLIC requires the CLIC base; the port reads the configured number of
+level bits and sets the interrupt attributes and levels itself.
+INTMTX requires the matrix/control/SYSTIMER bases, target source IDs,
+disabled input value and optional delegation mask. Register layouts are
+implemented in TaktOS, not the HAL.
 
-The application's software-interrupt vector enters `MSIP_IRQHandler`, a
-complete context-saving entry in the TaktOS archive, with the interrupted
-registers intact. IOsonata provides a weak vector entry that the archive
-replaces. All ordinary device interrupts keep their HAL entries.
+RV32 requires no application-supplied clock value; a zero-initialized
+TaktOSCfg_t is sufficient. SoftIntAddr is
+optional and, if specified, must match the target data. The RV32 clock
+source defaults to the target-provided timer clock. Explicit reference
+clock selection is not supported by these ports.
 
-TaktOS does not export `MTIP_IRQHandler`: IOsonata's MTIMER driver retains
-that vector. The QEMU virt regression uses a standalone CLINT adapter in its test
-source, and points its timer vector at `TaktArchTrapEntry`. It must not route unrelated exceptions to this entry without supplying
-a suitable `TaktHalTrapDispatch`.
+## Interrupt ownership
 
-The context entry uses the existing `.iram.text.*` linker section so the
-ESP32-C6 vector's JAL can reach it. No new linker section is needed. TaktOS
-never writes mtvec, mtvt or mscratch.
+Machine software IRQ 3 enters the common TaktOS context entry directly.
+CLINT and CLIC reserve MTIP 7 for the scheduler timer. INTMTX reserves
+CPU input 9 for SYSTIMER_TARGET0; C3 also routes FROM_CPU0 to input 3;
+C6 uses its native MSIP source. The HAL vector table supplies the normal
+bare-metal default handlers; the selected architecture archive provides
+strong handlers, just as a Cortex-M SysTick/PendSV port does.
 
-The software interrupt must run only after ordinary handlers return. On
-C6, those handlers keep MIE clear. On R9A02, software interrupt level 1 is
-reserved for switching; every kernel-aware ISR must run above level 1.
-The saved frame includes mcause, mepc and mstatus for CLIC exception return.
-Blocking APIs wait for software-interrupt acknowledgement, independently of
-MMIO read-back and trigger polarity.
+Ordinary peripheral interrupts remain HAL-owned. INTMTX and CLINT
+implementations use MPP-based ISR detection: U-mode-capable cores, all
+tasks in M-mode, and non-nesting ordinary handlers. An M-only core or
+nested basic interrupts require a different ISR detection implementation.
+CLIC uses the current interrupt level (MIL) and keeps the deferred
+software context switch at level 1. Kernel-aware peripheral ISRs must
+run above that level. The architecture timer priority maps to levels 2
+through the maximum level. Standard CLINT priority is fixed.
 
-## ISR detection and stack space
+TaktOS saves context on the interrupted thread's stack. Include the
+worst-case interrupt call depth and nesting in thread stack sizing.
+The integer RV32 frame is 144 bytes; FP frames are 288/416 bytes.
+The default RV32 idle stack reserves 512 usable bytes.
 
-The existing `g_TaktRiscvIsrTest` selects the hardware test:
+INTMTX SYSTIMER does not consume TIMG channels. R9A02 MTIMER uses ICLK,
+leaving TAU channels free. Do not change the R9A02 CPU clock while the
+scheduler is running without reconfiguring the tick, as with CPU-clock
+SysTick. An ordinary HAL Timer handle cannot take an active ICLK MTIMER.
 
-- `TAKT_RISCV_ISR_TEST_MPP`: a core implementing user mode, all tasks running
-  in machine mode, and non-nesting handlers. C6 uses this. A nested `mret`
-  clears MPP before the outer handler returns, so this test does not support
-  nested handlers or returning nested exceptions.
-- `TAKT_RISCV_ISR_TEST_MIL`: CLIC's current interrupt level, including nested
-  handlers. R9A02 uses this.
-- `TAKT_RISCV_ISR_TEST_NONE`: the default provides no ISR detection. A port
-  must select an applicable test before using kernel APIs from interrupts.
+## Validation
 
-Handlers and tick processing use the interrupted thread's stack. Every
-thread allocation must include its application's worst-case ISR call depth
-and nesting. The RV32 idle stack reserves 512 usable bytes by default;
-`TAKTOS_IDLE_THREAD_STACKSIZE` may be increased when building the archive.
-The integer context frame is 144 bytes; FP frames are 288/416 bytes.
-`TAKTOS_THREAD_MEM_SIZE` includes the fixed frame and alignment overhead.
-
-## Projects and validation
-
-Build `TaktOS_RV32` once per ISA/ABI and build profile. The KVB managed
-projects link this archive and their IOsonata MCU archive; only application
-integration and tests are compiled in the application project.
-
-`test/qemu_rv32` exercises a board-owned vector table, ordinary C machine
-interrupts, preserved mscratch, signals, queue operations and timed waits.
-It tests standard CLINT behavior and non-nesting MPP detection. The revised
-ESP32-C6 integration passes all 12 configured KVB tests using IOsonata's
-startup, vectors and Timer. Both normal Release and the application RAM
-diagnostic have board results; see the
-[C6 validation record](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md).
-The C6 uses non-nesting handlers. R9A02 timer routing and nested CLIC
-operation still require their own hardware validation. FP variants are
-not covered by the integer RV32 regression or the C6 board run.
-
-ESP32-C3 uses the same RV32 sources with the `Debug_imc` / `Release_imc`
-configurations. Its IOsonata MCU library routes FROM_CPU0 to the generic software-interrupt
-entry; the shared RV32 library initializes the timer. See
-[C3 integration](README_esp32c3.md). The duplicated C3 kernel port has been
-removed; the legacy RAM Thread-Metric application scaffolding remains
-unsupported. Wake tracing uses mcycle; leave it disabled on ESP32-C3/C6,
-which use a vendor cycle counter.
-
-The shared Timer refactoring passes Release command-line compile/link
-checks for C3 (IMC), C6 and R9A02 (IMAC) with xPack RISC-V GCC 15.2.0,
-using the managed project source lists and production core HAL objects.
-The ELF files contain strong TaktOSTickInit, TaktRiscvIrqInit and
-MSIP_IRQHandler symbols. The standalone QEMU IMC build and the C6 wake
-IRAM linker regression also pass; QEMU execution was not run. These
-checks are not IOcomposer managed builds or hardware results. Fresh
-archives and hardware runs remain required.
+The prior C6 KVB hardware results were obtained using the previous
+implementation; they do not validate this architecture refactoring.
+C3, C6 and R9A02 Debug and Release command-line compile/link checks use their
+managed project source lists, production core MCU objects and xPack
+RISC-V GCC 15.2.0. Standalone HAL links without TaktOS pass for all three MCUs. The CLINT
+QEMU regression passes 6,077 checks with zero failures in both normal
+and inline RV32IMC builds; omitting the target-data provider fails at link
+time as intended. C6 wake-IRAM link regression passes. Hardware results
+remain pending.

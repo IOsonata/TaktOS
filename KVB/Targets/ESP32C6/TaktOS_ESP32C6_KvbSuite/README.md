@@ -17,20 +17,19 @@ validates the tick, thread switching and ISR API behavior on the board.
 
 ## Application sources
 
-The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
-archive. The generic RV32 architecture library defines `TaktOSTickInit`
-using IOsonata's Timer API. IOsonata configures the software interrupt and
-converts the tick interrupt priority. The application platform source
-contains only the benchmark identification and interrupt probe. The
-portable `TaktOSCfg_t` is unchanged. Clean-build both archives; previous
-board validation does not cover this refactoring.
+The project links the reusable TaktOS_RV32_INTMTX archive and the IOsonata MCU
+archive. TaktOS implements SYSTIMER with INTMTX directly; the HAL supplies
+only target data and startup clocks/vectors. The application platform
+source contains benchmark identification and the interrupt probe.
+Clean-build both archives. The architecture refactoring requires
+fresh hardware validation.
 
 ## Dependencies
 
 Build these in the same configuration (Debug or Release) first:
 
 - `IOsonata_ESP32C6`: `IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc`
-- `TaktOS_RV32`: `RISCV/rv32/ioc` (rv32imac, the Debug and Release configurations)
+- `TaktOS_RV32_INTMTX`: `RISCV/rv32/intmtx/ioc` (rv32imac, the Debug and Release configurations)
 
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.
@@ -46,26 +45,29 @@ as rv32imac. The chip has the A extension, the objects link together.
 ## How the interrupts are wired
 
 IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
-the complete context-switch handler from the TaktOS archive. Other vectors,
-including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+the complete context-switch handler from the TaktOS archive; slot 9
+resolves to its system timer entry. Other vectors, including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
 untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
 | software interrupt | MSIP 0x20001800, 1 raises, 0 clears, CPU interrupt 3 |
-| scheduler tick | IOsonata Timer DevNo 0, TIMG0, trigger 0 |
-| timer IRQ | matrix source 51, CPU interrupt 10 |
-| tick priority | TaktOS 1..31 maps to hardware 1..15; default 1 |
+| scheduler tick | SYSTIMER COMP0, 16 MHz |
+| timer IRQ | matrix source 57, CPU interrupt 9 |
+| tick priority | TaktOS 1..31 maps to hardware 1..15; default 2 |
 | UART0 | matrix source 43, CPU interrupt 2, priority 1 |
 | interrupt probe | FROM_CPU_INTR1, source 23, CPU interrupt 8, priority 4 |
 
 The ordinary IOsonata handler keeps MIE clear, so a requested switch waits
 for the handler to return. ISR detection uses MPP on this user-mode-capable
 core with every task running in machine mode. This detection mode requires
-non-nesting handlers. TimerInit owns timer clocks and routing; no CLINT
-MTIME initialization is added.
+non-nesting handlers. IOsonata supplies the clock and target data; TaktOS
+owns system timer and routing. Both TIMG channels remain free.
 
 ## Validation
+
+Recorded hardware measurements below are from the preceding implementation
+using TIMG0. They require repetition for the INTMTX/SYSTIMER port.
 
 The board run supplied on 2026-12-06 completed all 12 configured tests:
 12 PASS, 0 FAIL, 0 unsupported, 0 skipped and 0 invalid. The interrupt probe
@@ -132,7 +134,7 @@ This is a hypothesis for the observed first sample, not a measured cause.
 
 `Release_WakeIRAM` is a separate application build for that comparison:
 
-1. Keep the normal `Release` libraries for `TaktOS_RV32` and
+1. Keep the normal `Release` libraries for `TaktOS_RV32_INTMTX` and
    `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
 2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
    then clean and build the application. Python 3 must be on the build
@@ -268,7 +270,7 @@ It fails if a compiler or naming change leaves either probe function out.
 
 The RISC-V link regression passes with both probe functions selected and
 rejects each selector removed separately. It also checks that platform
-probe initialization and tick setup remain in flash. IRQ metrics, sample
+probe initialization remains in flash; the architecture tick is in RAM. IRQ metrics, sample
 counts and timestamp locations are unchanged. No HAL or kernel-library
 rebuild is required.
 

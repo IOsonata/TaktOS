@@ -6,14 +6,12 @@
 This shared header provides the common RISC-V machine-mode interrupt masking
 primitives used by TaktOS.  The deferred context-switch trigger
 (TaktOSCtxSwitch) is inlined here and writes the configured trigger value to
-g_TaktSoftIntReg. TaktOSInit obtains the register address from SoftIntAddr
-and the trigger value from g_TaktSoftIntTrigVal. The architecture archive
-contains no chip initialization.
+g_TaktSoftIntReg. TaktOSInit obtains the address and polarity from
+the required target data. The selected architecture implements the
+interrupt controller and timer; there are no HAL function calls.
 
-No vendor HAL is referenced here. The arch library compiles standalone.
-The application supplies SoftIntAddr when calling TaktOSInit(), or the HAL
-resolves the default in its existing TaktOSTickInit override before the
-first thread runs.
+No vendor HAL headers are referenced. The arch library compiles standalone
+and the final link requires a target-data provider.
 
 @author Nguyen Hoan Hoang
 @date   Apr. 2026
@@ -112,8 +110,7 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitchBlock(void)
 	__asm__ volatile ("" ::: "memory");
 }
 
-/* Existing runtime ISR tests. The application selects one before starting
- * the scheduler. MPP requires a core with user mode, all tasks in M-mode,
+/* ISR detection is selected by the architecture during initialization. MPP requires a core with user mode, all tasks in M-mode,
  * and non-nesting handlers: a nested mret clears the outer handler's MPP.
  * MIL requires a CLIC. NONE cannot distinguish a nested, MIE-enabled ISR.
  * HAL interrupt entries preserve their own trap state; mscratch is untouched. */

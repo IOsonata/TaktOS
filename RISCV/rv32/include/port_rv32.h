@@ -133,7 +133,7 @@ SOFTWARE.
 /* ── FP-register block (only present in ilp32f / ilp32d builds) ──────────── */
 /* Eager save: all 32 FP regs + fcsr saved on every context switch.          */
 /* FRAME_SIZE is rounded up to the next multiple of 16 to keep stack ABI     */
-/* alignment across the C call to TaktHalTrapDispatch.                       */
+/* alignment across the C call to TaktArchTrapDispatch.                       */
 
 #if defined(__riscv_flen) && (__riscv_flen == 64)
   /* ilp32d: 32 × 8 = 256 B for F regs, +4 B for fcsr = 260 B; pad to 272.   */

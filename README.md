@@ -44,7 +44,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 ^2 RV32 has no hardware exception frame push, so save/restore of x1-x31 + mepc + mstatus is a structural cost shared by all RTOSes on RV32. See `RISCV/README.md`.
 
-**RISC-V RV32 status (December 2026):** The `RISCV/rv32/` architecture library (`libTaktOS_RV32.a`) builds for RV32IMAC and RV32IMC. It owns the shared scheduler tick through IOsonata's Timer API, context save/restore and deferred software-interrupt dispatch. IOsonata supplies MCU-specific software-interrupt routing and priority conversion, not scheduler timer setup. The KVB suite previously passed 12 of 12 on the ESP32-C6; the shared Timer refactoring requires fresh hardware validation. The C3 board run and R9A02 CLIC validation are pending. Treat ARM as the production target and RV32 as bring-up.
+**RISC-V RV32 status (December 2026):** The CLINT, CLIC and INTMTX architecture libraries in `RISCV/rv32/` share the RV32 kernel and context switching, and implement their respective tick and interrupt controllers directly. They have no HAL dependency; the target supplies required register addresses, clock frequency and routing data. The previous ESP32-C6 KVB result was 12/12; this refactoring requires fresh C3, C6 and R9A02 board validation. See [RV32 architecture libraries](RISCV/README.md).
 
 ---
 
@@ -196,10 +196,12 @@ TaktOS/
 |   +-- cm55/PendSV_M55.S     # SAFETY BOUNDARY - M55
 +-- RISCV/
 |   +-- include/              # shared RV32 headers (CriticalSection, KernelCore, KernelTick)
-|   +-- rv32/                 # RV32IMAC arch lib - libTaktOS_RV32.a
+|   +-- rv32/                 # shared RV32 source and architecture libraries
 |   |   +-- src/ctx_switch.S          # SAFETY BOUNDARY - trap save/restore (rv32imac_zicsr)
 |   |   +-- src/TaktKernelRiscv.cpp   # stack init + software interrupt dispatch
-|   |   +-- src/TaktKernelTick.cpp    # shared RV32 tick via IOsonata Timer
+|   |   +-- clint/             # CLINT machine timer and software interrupt
+|   |   +-- clic/              # CLIC machine timer and software interrupt
+|   |   +-- intmtx/            # INTMTX/SYSTIMER
 |   |   +-- include/port_rv32.h       # 144 B integer frame, including mcause and padding
 |   |   +-- ioc/                     # Debug + Release configurations
 |   +-- esp32c3/              # migration pointer to the shared RV32 port
@@ -241,15 +243,12 @@ void *TaktOSStackInit (void *stackTop, void (*entry)(void*), void *arg);
 
 On Cortex-M, `TaktArchTickPrioField()` converts the TaktOS priority to the raw 8-bit SHPR/IPR priority field used by direct register writes. `TaktArchTickPrioNvic()` converts the same TaktOS priority to the unshifted logical priority value expected by CMSIS `NVIC_SetPriority()`. Do not pass the raw field returned by `TaktArchTickPrioField()` directly to `NVIC_SetPriority()`.
 
-On RV32, the shared `TaktOSTickInit` configures the timer using IOsonata's
-generic Timer API. The MCU HAL implements `TaktRiscvIrqInit` to configure
-software-interrupt routing and translate the tick priority. The generic
-context entry uses the existing weak software-interrupt trap dispatcher.
-
-On Cortex-M, PendSV stays pinned at `0xFF` so a context switch always
-tail-chains after the tick and after every user ISR. Its SysTick
-implementation is unchanged. The QEMU virt test supplies its own standalone
-CLINT adapter; it does not require IOsonata.
+On RV32, the selected CLINT, CLIC or INTMTX architecture implements
+`TaktOSTickInit`, priority conversion, interrupt routing and tick handling.
+Required target data (register addresses and clock rate) is supplied by
+the target. No HAL headers, HAL calls or weak hardware defaults are used.
+On Cortex-M, SysTick and PendSV retain their existing implementation.
+The QEMU virt test links the production CLINT architecture with its target data.
 
 ### Layer model
 
@@ -306,7 +305,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://iocomposer.i
 
 After installing, open IOcomposer and load a TaktOS project:
 **File -> Open Projects from File System...** -> browse to
-`TaktOS/ARM/cm4/ioc/` (or another arch folder, e.g. `TaktOS/RISCV/rv32/ioc/`).
+`TaktOS/ARM/cm4/ioc/` (or another arch folder, e.g. `TaktOS/RISCV/rv32/clint/ioc/`).
 
 ### Manual toolchain install
 
@@ -324,7 +323,7 @@ If you prefer to manage toolchains yourself:
 
 The TaktOS kernel **builds to a static library**, one `.a` per architecture variant. Your firmware is a **separate application project** that links against that library. Nothing from the kernel is merged into your source tree - no `taktos_config.h` to edit, no kernel generator, no devicetree.
 
-Kernel library builds live under `ARM/<arch>/ioc/<config>/` for ARM and `RISCV/rv32/ioc/<config>/` for RV32. Example: `ARM/cm4/ioc/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/ioc/Release/` builds `libTaktOS_RV32.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `ioc/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
+Kernel library builds live under `ARM/<arch>/ioc/<config>/` for ARM and `RISCV/rv32/<architecture>/ioc/<config>/` for RV32. Example: `ARM/cm4/ioc/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/clint/ioc/Release/` builds `libTaktOS_RV32_CLINT.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `ioc/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
 
 In your firmware's `.cproject` (or Makefile), link as:
 
@@ -333,7 +332,7 @@ In your firmware's `.cproject` (or Makefile), link as:
     -I .../include          # public API: TaktOS.h, TaktOSThread.h, ...
     -I .../ARM/include      # arch types: TAKTOS_THREAD_STACK_LAYOUT_OVERHEAD
 
-For RV32 substitute `RISCV/rv32/ioc/Release` and `-lTaktOS_RV32` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
+For RV32 substitute `RISCV/rv32/clint/ioc/Release` and `-lTaktOS_RV32_CLINT` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
 
 The Thread-Metric and KVB projects under `Benchmark/ThreadMetric/` and `KVB/Targets/` are worked examples of this model on multiple MCUs.
 
@@ -367,7 +366,7 @@ TaktOSInit(&cfg);
 ```
 
 Cortex-M can override its tick priority or provide a RAM vector table for
-MPU-aware handlers. RV32 uses the shared IOsonata Timer interface; see [RV32 initialization](RISCV/README.md).
+MPU-aware handlers. RV32 selects its own architecture implementation; see [RV32 initialization](RISCV/README.md).
 Startup and vector installation belong to the HAL. Cortex-M retains its
 architectural SysTick implementation.
 
@@ -394,7 +393,7 @@ Per-chip examples for `SoftIntAddr`:
 
 - CLINT-based chips (FE310, BL616): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
-- ESP32-C6: `0x20001800u` MSIP. The RV32 library supplies `TaktOSTickInit` using IOsonata Timer. See `RISCV/README.md`.
+- ESP32-C6: `0x20001800u` MSIP. The INTMTX library supplies `TaktOSTickInit` using SYSTIMER. See `RISCV/README.md`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
 Stack overflow detection (paint+check guard word) is always active. MPU/PMP guard regions are library build options, not application defines.
@@ -426,7 +425,7 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] C11/C17 `<threads.h>` draft (`include/threads.h`, `src/std/threads.cpp`)
 - [x] KVB suite TaktOS / FreeRTOS / ThreadX / Zephyr on nRF52832 and nRF54L15; 3-way on STM32F0308
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
-- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - HAL-independent context switching, standard CLINT weak defaults and a QEMU integration regression
+- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32_CLINT.a`) - HAL-independent CLINT architecture and a QEMU integration regression
 - [x] ESP32-C6 integration using IOsonata startup, vectors and Timer - KVB 12 of 12 PASS in normal Release and the application RAM diagnostic; [board results](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)
 - [ ] RISC-V RV32 Thread-Metric on RV32 silicon; KVB on a standard CLINT chip and on the CLIC variant (R9A02G021)
 - [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it

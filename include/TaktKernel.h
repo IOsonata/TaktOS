@@ -393,7 +393,7 @@ void TaktSleepListRemove(hTaktOSThread_t hThread);
 //--- Arch port must implement ----------------------------------------
 //
 //  TaktOSTickInit    architecture tick source init: SysTick on Cortex-M,
-//                     generic IOsonata Timer on RV32.
+//                     the selected RV32 architecture.
 //                     Signature is identical regardless of peripheral used.
 //  TaktOSCtxSwitch   pend PendSV (ARM) / set CLINT MSIP (RISC-V).
 //                     Declared in the arch-specific TaktKernelCore.h /
@@ -410,8 +410,8 @@ void TaktSleepListRemove(hTaktOSThread_t hThread);
 /**
  * @brief	Initialize the arch-specific tick source.
  *
- * Cortex-M configures SysTick; RV32 uses the generic IOsonata Timer API.
- * A standalone test may supply its own tick implementation.
+ * Cortex-M configures SysTick. RV32 configures its architecture timer
+ * using required target data.
  *
  * @param	KernClockHz  : Input clock of the tick peripheral in Hz (not
  *                        necessarily the CPU frequency).

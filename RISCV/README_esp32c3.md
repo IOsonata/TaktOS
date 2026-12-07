@@ -1,47 +1,23 @@
-# ESP32-C3 with the generic RV32 library
+# ESP32-C3 with the RV32 INTMTX library
 
-ESP32-C3 uses `RISCV/rv32/ioc`, configurations `Debug_imc` and
-`Release_imc`: `rv32imc_zicsr`, `ilp32`. Its context save/restore and
-first-thread launch are the same sources used by the other RV32 targets.
-There is no C3 kernel fork, startup, vector table or peripheral driver.
+Use `RISCV/rv32/intmtx/ioc`, configurations `Debug_imc` and
+`Release_imc` (`rv32imc_zicsr`, `ilp32`). C3 cannot use an archive
+built with the A extension. The INTMTX implementation is shared with C6.
+Only the hardware address and source-ID data differs.
 
-Build IOsonata's ESP32C3 MCU library and its `UartPrbsTxTestTaktOS` example
-with matching Debug or Release configurations. Place TaktOS and IOsonata
-beside each other. The example links the corresponding `_imc` TaktOS
-archive and compiles `exemples/uart/uart_prbs_tx_taktos.cpp` unchanged.
+Build IOsonata_ESP32C3 and TaktOS_RV32_INTMTX before the
+[shared KVB example](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md)
+or IOsonata UartPrbsTxTestTaktOS. TaktOS owns the SYSTIMER tick and
+INTMTX interrupt setup. IOsonata supplies target data and starts the
+SYSTIMER peripheral clock; neither library links against the other.
+The SYSTIMER comparator 0 uses CPU input 9, source 37, at 16 MHz.
+FROM_CPU0 (source 50) uses CPU input 3 as the software context switch.
+TIMG0 and TIMG1 remain available to ordinary drivers.
+The UART0 console is 1,000,000 baud (GPIO21 TX, GPIO20 RX).
 
-The [C3 KVB project](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md)
-uses the same archives and the shared KVB test sources. Its separate
-benchmark interrupt probe uses FROM_CPU1; scheduler initialization stays
-in the generic RV32 TaktOS library. The console is UART0 at 1,000,000 baud.
-
-IOsonata owns reset, clocks, vectors, interrupt routing and timer devices.
-The generic RV32 `TaktOSTickInit` selects TIMG0 through `TimerInit`
-and a continuous trigger. The callback calls `TaktKernelTickHandler`.
-IOsonata reserves software-interrupt source 50 (FROM_CPU0 at `0x600C0028`) and
-CPU input 3. That vector enters the generic `MSIP_IRQHandler` directly,
-before any compiler-generated C interrupt prologue. The generic trap
-handler acknowledges the source and performs the deferred context switch.
-Ordinary interrupts continue through IOsonata's non-nesting C handler.
-
-The HAL interrupt initialization resolves the generic CLINT address at scheduler startup;
-the unchanged example needs no chip register in its configuration. An
-explicit C3 software-interrupt address is also accepted. Other explicit
-addresses and unsupported reference-clock selection stop initialization.
-The scheduler owns TIMG0 until reset; TIMG1 remains available to drivers.
-IOsonata selects the existing MPP ISR test for C3's machine-mode tasks.
-
-The old `RISCV/esp32c3` implementation has been removed. The legacy RAM
-Thread-Metric projects retain their unfinished application-side startup
-and adapters and are not runnable examples of this integration.
-
-## Validation
-
-Before the shared Timer refactoring, command-line Debug/Release compile and link checks for UART and KVB use the
-existing IOsonata startup and drivers in a separate archive. The maintainer
-reports the preceding C3 integration built successfully. KVB's IOcomposer
-build and hardware validation remain pending. The generic RV32 QEMU
-regression tests scheduling and interrupt
-context on the IMC ISA; it does not emulate C3 timers or interrupt routing.
-
-Clean-build both libraries and KVB again for the shared Timer implementation.
+The vector table at 0x40380000 contains direct jumps at slots 3 and 9.
+Direct Boot magic remains at flash offset 0; execution starts at
+0x42000008. The startup copy writes through SRAM1 data alias 0x3FC80000.
+The C3 Release link and vector checks pass; board execution is pending.
+Legacy RAM Thread-Metric projects are not runnable examples of this
+integration.

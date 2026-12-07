@@ -160,7 +160,7 @@ typedef enum {
 //     TaktOSInit(&cfg);
 // Set only the fields that deviate from the default for your chip.
 typedef struct __TaktOSCfg {
-    uint32_t              KernClockHz;     // Tick peripheral input clock (Hz).  REQUIRED - 0 -> error.
+    uint32_t              KernClockHz;     // Tick peripheral input clock (Hz). Required on ARM; RV32 uses target data.
     uint32_t              TickHz;          // Kernel tick rate (Hz).  0 -> TAKTOS_DEFAULT_TICK_HZ (1000).
     TaktOSTickClockSrc_t  TickClockSrc;    // Tick clock domain.  0 -> PROCESSOR.
     uint32_t              TickPriority;    // Tick interrupt priority on the TaktOS standard scale
@@ -168,7 +168,7 @@ typedef struct __TaktOSCfg {
                                            //   higher = more urgent).  The port maps it to the
                                            //   hardware encoding.  0 -> port default.
     uintptr_t             HandlerBaseAddr; // Arch exception/trap base address.  0 -> port's statically linked handlers.
-    uintptr_t             SoftIntAddr;     // Software-interrupt trigger MMIO.  0 -> port's TAKT_DEFAULT_SOFT_INT_ADDR.
+    uintptr_t             SoftIntAddr;     // Software-interrupt trigger MMIO.  0 -> architecture target address.
 } TaktOSCfg_t;
 
 //--- Priority Ceiling Protocol -----------------------------------
@@ -201,22 +201,12 @@ extern "C" {
  * deferred-context-switch trigger.  All configuration is passed in a single
  * TaktOSCfg_t struct; see its field documentation above for per-field
  * meaning.  Any zero / DEFAULT field is replaced with the port's documented
- * default - only KernClockHz is required.
+ * default. Cortex-M requires KernClockHz; RV32 gets its timer frequency
+ * and software interrupt address from target data.
  *
- * Minimum-effort init for a standard CLINT-based RV32 chip:
+ * Minimum-effort init on RV32 (target data supplies clock and addresses):
  * @code
- *     TaktOSCfg_t cfg = { .KernClockHz = 16000000u };
- *     TaktOSInit(&cfg);
- *     TaktOSStart();
- * @endcode
- *
- * Init that overrides one default (ESP32-C3 - no CLINT, so SoftIntAddr
- * must be set explicitly to the SYSTEM_CPU_INTR_FROM_CPU_0 register):
- * @code
- *     TaktOSCfg_t cfg = {
- *         .KernClockHz = 160000000u,
- *         .SoftIntAddr = 0x600C0028u,
- *     };
+ *     TaktOSCfg_t cfg = {0};
  *     TaktOSInit(&cfg);
  *     TaktOSStart();
  * @endcode
@@ -237,7 +227,7 @@ extern "C" {
  *               for the duration of the call; TaktOS copies what it needs.
  *
  * @return	TAKTOS_OK on success, TAKTOS_ERR_INVALID if Cfg is null or
- *          KernClockHz is 0.
+ *          required clock or target data is invalid.
  */
 TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg);
 

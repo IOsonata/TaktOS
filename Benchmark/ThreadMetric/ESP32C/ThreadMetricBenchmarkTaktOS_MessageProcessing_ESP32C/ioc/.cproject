@@ -76,13 +76,13 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.2100525507" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Debug_imc&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Debug_imc&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.937352424" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C3"/>
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 								</option>
 							</tool>
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.746786307" name="GNU RISC-V Cross C++ Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker">
@@ -93,13 +93,13 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.300489712" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Debug_imc&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Debug_imc&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1146602272" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C3"/>
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 								</option>
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input.1200611017" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input">
 									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)"/>
@@ -202,13 +202,13 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.1139445094" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Debug_imc&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Debug_imc&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Debug&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.221527351" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C3"/>
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 								</option>
 							</tool>
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.1688631857" name="GNU RISC-V Cross C++ Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker">
@@ -219,13 +219,13 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.271825384" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Release&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Release_imc&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Release_imc&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C3/lib/ioc/Release&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.452591669" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C3"/>
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 								</option>
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input.1427247636" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input">
 									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)"/>

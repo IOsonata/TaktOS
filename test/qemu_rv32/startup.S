@@ -30,7 +30,7 @@ TestVectors:
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry
- j TaktArchTrapEntry
+ j MTIP_IRQHandler
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry

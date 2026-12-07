@@ -10,7 +10,9 @@
 #include "port_rv32.h"
 
 extern "C" void TaktOSThreadExit(void);
-extern "C" int TaktHalTrapDispatch(void);
+extern "C" const uint32_t g_TaktArchTickIrq;
+extern "C" const uint32_t g_TaktArchIsrMode;
+extern "C" void TaktArchTickHandler(void);
 extern "C" {
 uint32_t g_TaktSoftIntTrigVal = 1u;
 uint32_t g_TaktSoftIntClrVal = 0u;
@@ -46,7 +48,20 @@ extern "C" void *TaktKernelStackInit(void *pStackTop, void (*pThreadFct)(void *)
 	return (void *)sp;
 }
 
-extern "C" __attribute__((weak)) int TaktHalTrapDispatch(void)
+bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
+{
+	(void)HandlerBaseAddr;
+	g_TaktSoftIntTrigVal = g_Rv32SoftIntSetValue;
+	g_TaktSoftIntClrVal = g_Rv32SoftIntClearValue;
+	g_TaktRiscvIsrTest = g_TaktArchIsrMode;
+	if (g_TaktRiscvIsrTest == TAKT_RISCV_ISR_TEST_MPP)
+	{
+		__asm__ volatile ("csrc mstatus, %0" :: "r"(0x1800u) : "memory");
+	}
+	return false;
+}
+
+extern "C" int TaktArchTrapDispatch(void)
 {
 	uint32_t cause;
 	uint32_t id;
@@ -55,6 +70,11 @@ extern "C" __attribute__((weak)) int TaktHalTrapDispatch(void)
 	id = cause & 0xFFFu;
 	if ((cause & 0x80000000u) == 0u)
 	{
+		return 0;
+	}
+	if (id == g_TaktArchTickIrq)
+	{
+		TaktArchTickHandler();
 		return 0;
 	}
 	if (id == 3u)
