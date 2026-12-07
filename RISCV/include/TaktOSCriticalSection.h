@@ -6,13 +6,12 @@
 This shared header provides the common RISC-V machine-mode interrupt masking
 primitives used by TaktOS.  The deferred context-switch trigger
 (TaktOSCtxSwitch) is inlined here and writes the configured trigger value to
-g_TaktSoftIntReg. TaktOSInit obtains the register address from SoftIntAddr
-and the trigger value from g_TaktSoftIntTrigVal. The architecture archive
-contains no chip initialization.
+g_TaktSoftIntReg. TaktOSInit obtains the address and polarity from
+the required target data. The selected architecture implements the
+interrupt controller and timer; there are no HAL function calls.
 
-No vendor HAL is referenced here.  The arch library compiles standalone
-and the user's application supplies the address from its board / chip
-configuration when calling TaktOSInit().
+No vendor HAL headers are referenced. The arch library compiles standalone
+and the final link requires a target-data provider.
 
 @author Nguyen Hoan Hoang
 @date   Apr. 2026
@@ -111,8 +110,7 @@ TAKT_ALWAYS_INLINE void TaktOSCtxSwitchBlock(void)
 	__asm__ volatile ("" ::: "memory");
 }
 
-/* Existing runtime ISR tests. The application selects one before starting
- * the scheduler. MPP requires a core with user mode, all tasks in M-mode,
+/* ISR detection is selected by the architecture during initialization. MPP requires a core with user mode, all tasks in M-mode,
  * and non-nesting handlers: a nested mret clears the outer handler's MPP.
  * MIL requires a CLIC. NONE cannot distinguish a nested, MIE-enabled ISR.
  * HAL interrupt entries preserve their own trap state; mscratch is untouched. */
@@ -153,12 +151,18 @@ TAKT_ALWAYS_INLINE bool TaktOSYieldMustDefer(void)
 }
 
 /* Free-running CPU cycle counter for the wake-trace diagnostics
- * (TAKTOS_WAKE_TRACE_ENABLE only).  Reads the low word of the mcycle CSR. */
+ * (TAKTOS_WAKE_TRACE_ENABLE only). The INTMTX architecture uses MPCCR;
+ * CLINT and CLIC retain the standard mcycle CSR. */
 TAKT_ALWAYS_INLINE uint32_t TaktOSCycleCount(void)
 {
-    uint32_t c;
-    __asm__ volatile ("csrr %0, mcycle" : "=r"(c));
-    return c;
+	uint32_t c;
+
+#if defined(TAKT_RV32_INTMTX)
+	__asm__ volatile ("csrr %0, 0x7E2" : "=r"(c));
+#else
+	__asm__ volatile ("csrr %0, mcycle" : "=r"(c));
+#endif
+	return c;
 }
 
 /* First-task launcher, defined in ctx_switch.S.  Loads the initial frame

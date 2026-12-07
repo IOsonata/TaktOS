@@ -392,10 +392,8 @@ void TaktSleepListRemove(hTaktOSThread_t hThread);
 
 //--- Arch port must implement ----------------------------------------
 //
-//  TaktOSTickInit    tick source init (weak default = SysTick).
-//                     Override in the HAL for any target where the tick
-//                     peripheral is not SysTick, or where its input clock
-//                     cannot be expressed as a simple ratio of KernClockHz.
+//  TaktOSTickInit    architecture tick source init: SysTick on Cortex-M,
+//                     the selected RV32 architecture.
 //                     Signature is identical regardless of peripheral used.
 //  TaktOSCtxSwitch   pend PendSV (ARM) / set CLINT MSIP (RISC-V).
 //                     Declared in the arch-specific TaktKernelCore.h /
@@ -412,8 +410,8 @@ void TaktSleepListRemove(hTaktOSThread_t hThread);
 /**
  * @brief	Initialize the arch-specific tick source.
  *
- * Weak symbol  the default implementation configures SysTick.  Override in
- * the HAL for targets without SysTick or with a non-standard clock path.
+ * Cortex-M configures SysTick. RV32 configures its architecture timer
+ * using required target data.
  *
  * @param	KernClockHz  : Input clock of the tick peripheral in Hz (not
  *                        necessarily the CPU frequency).

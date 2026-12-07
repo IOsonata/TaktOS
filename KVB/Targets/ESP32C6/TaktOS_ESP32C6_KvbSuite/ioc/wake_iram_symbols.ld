@@ -14,7 +14,7 @@ ASSERT(RISCV_VectorTable == __iram_start__,
 	"Wake IRAM: vector table must remain first")
 ASSERT(SIZEOF(.iram.text) == 0,
 	"Wake IRAM: executable-RAM input escaped the startup copy")
-ASSERT(TaktHalTrapDispatch >= __iram_start__ && TaktHalTrapDispatch < __iram_end__,
+ASSERT(TaktArchTrapDispatch >= __iram_start__ && TaktArchTrapDispatch < __iram_end__,
 	"Wake IRAM: trap dispatch was not placed in RAM")
 ASSERT(TaktOSSemGiveSlowPath >= __iram_start__ && TaktOSSemGiveSlowPath < __iram_end__,
 	"Wake IRAM: semaphore wake was not placed in RAM")

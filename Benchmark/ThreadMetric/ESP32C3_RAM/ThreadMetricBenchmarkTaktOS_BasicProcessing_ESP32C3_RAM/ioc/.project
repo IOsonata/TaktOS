@@ -116,14 +116,14 @@
 			<locationURI>PARENT-5-PROJECT_LOC/src/taktos_thread.cpp</locationURI>
 		</link>
 		<link>
-			<name>src/TaktKernelRV32_esp32c3.cpp</name>
+			<name>src/TaktKernelRiscv.cpp</name>
 			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/src/TaktKernelRV32_esp32c3.cpp</locationURI>
+			<locationURI>PARENT-5-PROJECT_LOC/RISCV/rv32/src/TaktKernelRiscv.cpp</locationURI>
 		</link>
 		<link>
-			<name>src/ctx_switch_rv32.S</name>
+			<name>src/ctx_switch.S</name>
 			<type>1</type>
-			<locationURI>PARENT-5-PROJECT_LOC/RISCV/esp32c3/src/ctx_switch_rv32.S</locationURI>
+			<locationURI>PARENT-5-PROJECT_LOC/RISCV/rv32/src/ctx_switch.S</locationURI>
 		</link>
 		<link>
 			<name>README.md</name>

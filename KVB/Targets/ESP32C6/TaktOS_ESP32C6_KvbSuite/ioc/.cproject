@@ -117,12 +117,12 @@
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript/gcc_esp32c6.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.396738537" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.1548726001" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Debug&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Debug&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Debug_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Debug&quot;"/>
@@ -137,12 +137,12 @@
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript/gcc_esp32c6.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.718669253" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.1960216996" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Debug&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Debug&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Debug_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Debug&quot;"/>
@@ -292,12 +292,12 @@
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript/gcc_esp32c6.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Release&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Release_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
@@ -312,12 +312,12 @@
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript/gcc_esp32c6.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Release&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Release_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
@@ -469,12 +469,12 @@
 									<listOptionValue builtIn="false" value="&quot;../wake_iram_symbols.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580.wakeiram" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532.wakeiram" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Release&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Release_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
@@ -491,12 +491,12 @@
 									<listOptionValue builtIn="false" value="&quot;../wake_iram_symbols.ld&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345.wakeiram" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
-									<listOptionValue builtIn="false" value="TaktOS_RV32"/>
+									<listOptionValue builtIn="false" value="TaktOS_RV32_INTMTX"/>
 									<listOptionValue builtIn="false" value="IOsonata_ESP32C6"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903.wakeiram" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>
-									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/ioc/Release&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/intmtx/ioc/Release_imac&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ldscript&quot;"/>
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc/Release&quot;"/>

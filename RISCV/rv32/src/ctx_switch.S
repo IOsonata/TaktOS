@@ -171,7 +171,7 @@
 #endif
 
 	.extern g_TaktosCtx
-	.extern TaktHalTrapDispatch
+	.extern TaktArchTrapDispatch
 
 	.section .iram.text.TaktArchTrapEntry, "ax"
 	.global TaktArchTrapEntry
@@ -180,6 +180,15 @@
 
 	.global MSIP_IRQHandler
 	.type MSIP_IRQHandler, %function
+#if defined(TAKT_RV32_INTMTX)
+	.global SYSTIMER_IRQHandler
+	.type SYSTIMER_IRQHandler, %function
+SYSTIMER_IRQHandler:
+#else
+	.global MTIP_IRQHandler
+	.type MTIP_IRQHandler, %function
+MTIP_IRQHandler:
+#endif
 MSIP_IRQHandler:
 TaktArchTrapEntry:
 
@@ -226,7 +235,7 @@ TaktArchTrapEntry:
 
 	TAKT_FSAVE
 
-	call    TaktHalTrapDispatch
+	call    TaktArchTrapDispatch
 	beqz    a0, TaktArchRestoreAndReturn
 
 	la      t0, g_TaktosCtx

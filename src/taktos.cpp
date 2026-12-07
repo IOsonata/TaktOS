@@ -194,12 +194,14 @@ static void IdleThread(void *pArg)
     }
 }
 
+#if !defined(__riscv)
 extern "C" TAKT_WEAK bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
 {
     (void)HandlerBaseAddr;
 
     return false;
 }
+#endif
 
 
 //--- Scheduler primitives  inline in TaktKernel.h --------------
@@ -412,10 +414,22 @@ void TaktOSThreadYield(void)
  */
 TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
 {
-    if (Cfg == nullptr || Cfg->KernClockHz == 0u) {
+    if (Cfg == nullptr) {
         return TAKTOS_ERR_INVALID;
     }
 
+#if defined(__riscv)
+    // RV32 target data supplies both the timer clock and software interrupt.
+    if (g_Rv32TimerHz == 0u || g_Rv32SoftIntAddr == 0u ||
+        (Cfg->SoftIntAddr != 0u && Cfg->SoftIntAddr != TAKT_DEFAULT_SOFT_INT_ADDR))
+    {
+        return TAKTOS_ERR_INVALID;
+    }
+#else
+    if (Cfg->KernClockHz == 0u) {
+        return TAKTOS_ERR_INVALID;
+    }
+#endif
     /* Apply defaults for any zero field, so the minimum-effort init
      *    TaktOSCfg_t cfg = { .KernClockHz = X };  just works on the
      * standard configuration for the active port.  TickClockSrc needs
@@ -440,8 +454,7 @@ TaktOSErr_t TaktOSInit(const TaktOSCfg_t *Cfg)
      * default are done by the port in TaktOSTickInit(). */
     s_TickPriority    = Cfg->TickPriority;
     s_KernelMpuActive = TaktKernelHandlerAssign(Cfg->HandlerBaseAddr);
-    /* Resolved after TaktKernelHandlerAssign(): a port may set its default
-     * there from the chip configuration. */
+    /* The selected architecture resolves the target-provided address. */
     uintptr_t softInt = (Cfg->SoftIntAddr != 0u) ? Cfg->SoftIntAddr : TAKT_DEFAULT_SOFT_INT_ADDR;
     g_TaktSoftIntReg  = (volatile uint32_t *)softInt;
 

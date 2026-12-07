@@ -93,7 +93,7 @@ def check_elf(path):
 		raise ValueError("startup copy routine must execute from flash")
 	if by_name.get(".iram.text", (0, 0, 0, 0, 0, 0))[5]:
 		raise ValueError("IRAM input exists outside the startup copy")
-	for name in ("TaktArchTrapEntry", "TaktHalTrapDispatch", "TaktOSSemGiveSlowPath",
+	for name in ("TaktArchTrapEntry", "TaktArchTrapDispatch", "TaktOSSemGiveSlowPath",
 		"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath", "kvb_sem_post",
 		"kvb_platform_cycle_count", "RISCV_TrapHandler", "kvb_platform_irq_probe_trigger"):
 		if not start <= symbols[name] < end:

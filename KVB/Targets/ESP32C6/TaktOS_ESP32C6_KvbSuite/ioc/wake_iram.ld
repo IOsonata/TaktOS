@@ -11,7 +11,7 @@ SECTIONS
 		. = ALIGN(4);
 		KEEP(*(.iram.text))
 		*(.iram.text.*)
-		*libTaktOS_RV32.a:*(.text .text.* .rodata .rodata.* .srodata .srodata.*)
+		*libTaktOS_RV32_INTMTX.a:*(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_port_taktos.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_test_time.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_platform_riscv.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)

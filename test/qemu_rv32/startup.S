@@ -4,6 +4,11 @@
 _start:
  csrci mstatus, 8
  csrw mie, zero
+#if defined(__riscv_flen)
+ // The target enables the FPU before executing hard-float ABI C code.
+ li t0, (1 << 13)
+ csrs mstatus, t0
+#endif
  li t0, 0x12345678
  csrw mscratch, t0
 .option push
@@ -30,7 +35,7 @@ TestVectors:
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry
- j TaktArchTrapEntry
+ j MTIP_IRQHandler
  j TestIrqEntry
  j TestIrqEntry
  j TestIrqEntry

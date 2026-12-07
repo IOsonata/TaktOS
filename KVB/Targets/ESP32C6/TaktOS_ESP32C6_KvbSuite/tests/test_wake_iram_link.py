@@ -28,14 +28,15 @@ def main():
 			text=True, capture_output=True)
 
 	groups = {
-		"kernel": ["TaktHalTrapDispatch", "TaktOSSemGiveSlowPath",
+		"kernel": ["TaktArchTrapDispatch", "TaktOSSemGiveSlowPath",
 			"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath"],
+		"TaktKernelTick": ["TaktOSTickInit"],
 		"kvb_port_taktos": ["kvb_sem_post"],
 		"kvb_test_time": ["kvb_rt_sem_waiter_thread", "kvb_rt_queue_receiver_thread",
 			"kvb_rt_mutex_waiter_thread"],
 		"kvb_platform_riscv": ["kvb_platform_cycle_count"],
 		"kvb_platform_esp32c6": ["kvb_platform_irq_probe_trigger",
-			"_ZL21kvb_esp32c6_probe_isrv", "kvb_platform_irq_probe_init", "TaktOSTickInit"],
+			"_ZL21kvb_esp32c6_probe_isrv", "kvb_platform_irq_probe_init"],
 		"compiler": ["__clzsi2"],
 	}
 	with tempfile.TemporaryDirectory(prefix="kvb-c6-iram-") as temp:
@@ -93,7 +94,8 @@ ret
 			r = run("as", "-march=rv32imac_zicsr", "-mabi=ilp32", source,
 				"-o", source.with_suffix(".o"))
 			assert r.returncode == 0, r.stderr
-		for library, obj in [("libTaktOS_RV32.a", "kernel.o"), ("libgcc.a", "compiler.o")]:
+		for library, obj in [("libTaktOS_RV32_INTMTX.a", "kernel.o"),
+			("libTaktOS_RV32_INTMTX.a", "TaktKernelTick.o"), ("libgcc.a", "compiler.o")]:
 			r = run("ar", "rcs", work / library, work / obj)
 			assert r.returncode == 0, r.stderr
 		for library in ["libc.a", "libstdc++.a"]:
@@ -108,7 +110,7 @@ ret
 			options += ["-o", output]
 			options += [work / (name + ".o") for name in
 				["kvb_port_taktos", "kvb_test_time", "kvb_platform_riscv", "kvb_platform_esp32c6"]]
-			options += ["--start-group", work / "libTaktOS_RV32.a",
+			options += ["--start-group", work / "libTaktOS_RV32_INTMTX.a",
 				work / "libgcc.a", "--end-group"]
 			return run("ld", *options)
 
@@ -136,8 +138,9 @@ ret
 		assert r.returncode == 0, r.stderr
 		addresses = {fields[2]: int(fields[0], 16) for line in r.stdout.splitlines()
 			if len(fields := line.split()) == 3}
-		for name in ("kvb_platform_irq_probe_init", "TaktOSTickInit"):
+		for name in ("kvb_platform_irq_probe_init",):
 			assert 0x42000000 <= addresses[name] < 0x42400000, name
+		assert 0x40808000 <= addresses["TaktOSTickInit"] < 0x40810000
 
 		# Each probe selector must be effective; a successful link alone is insufficient.
 		for name in ("kvb_platform_irq_probe_trigger", "_ZL21kvb_esp32c6_probe_isrv"):
@@ -151,7 +154,7 @@ ret
 			r = subprocess.run([sys.executable, str(checker), str(missed_elf)],
 				capture_output=True, text=True)
 			assert r.returncode != 0 and "outside the copied RAM code" in r.stderr, r.stderr
-		print("PASS: both probe functions checked in RAM; platform init and tick setup remain in flash")
+		print("PASS: both probe functions checked in RAM; platform init remains in flash, architecture tick in RAM")
 
 		# A stale flash image must not survive a failed ELF check.
 		if bad.exists():

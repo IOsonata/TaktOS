@@ -1,106 +1,183 @@
-# TaktOS RV32 architecture library
+# TaktOS RV32 architecture libraries
 
-`RISCV/rv32/ioc` builds the reusable RV32 archive: context save/restore,
-first-thread launch, and weak standard CLINT tick handling. The library has
-no HAL dependency and supplies no startup or vector table.
+Like Cortex-M, the RV32 ports own scheduler initialization, context
+save/restore, ISR detection, interrupt priorities and the tick timer.
+They include no HAL headers, link no HAL library and call no HAL functions.
+The target supplies the mandatory data symbols in
+[`port_rv32_target.h`](rv32/include/port_rv32_target.h). There is no weak
+hardware fallback. Missing required target data is a link error.
 
-The HAL/application owns reset, clocks, mtvec, mtvt, interrupt routing and
-ordinary interrupt handlers. IOsonata supplies these for the KVB targets.
-The same IOsonata MCU library remains usable with bare-metal applications
-and other schedulers.
+## Managed projects
 
-## Application integration
+| Library | IOcomposer project | Timer | Current target |
+| --- | --- | --- | --- |
+| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt |
+| TaktOS_RV32_CLIC | `rv32/clic/ioc` | MTIME / MTIMECMP | R9A02G021 |
+| TaktOS_RV32_INTMTX | `rv32/intmtx/ioc` | SYSTIMER UNIT0 / COMP0 | ESP32-C3, ESP32-C6 |
 
-Use the existing `TaktOSCfg_t` fields. `SoftIntAddr` identifies the register
-that requests a deferred context switch. No architecture configuration
-pointer or extra timer API is required.
+Each project builds the same RV32 kernel and context switch sources,
+selecting its architecture's TaktKernelTick.cpp. Use the explicit ISA
+suffix in every build configuration:
 
-The existing port functions provide the integration points:
+| Debug | Release | ISA | ABI |
+| --- | --- | --- | --- |
+| Debug_imc | Release_imc | rv32imc_zicsr | ilp32 |
+| Debug_imac | Release_imac | rv32imac_zicsr | ilp32 |
+| Debug_imafc | Release_imafc | rv32imafc_zicsr | ilp32f |
+| Debug_imafdc | Release_imafdc | rv32imafdc_zicsr | ilp32d |
 
-- `TaktKernelHandlerAssign`: the RV32 weak default leaves the installed
-  vectors untouched and returns false (no MPU guard). An application may
-  define it to set the existing software-interrupt trigger/clear values
-  and ISR detection mode. `HandlerBaseAddr` does not relocate RV32 vectors.
-- `TaktOSTickInit`: the weak default uses the standard hart-0 CLINT layout,
-  with `KernClockHz` equal to the MTIME frequency. Other timer layouts use
-  an application definition that initializes one scheduler tick source.
-- `TaktHalTrapDispatch`: the weak default acknowledges software interrupt
-  ID 3 and returns 1 to request the context swap. If the default CLINT tick
-  was initialized, ID 7 advances its compare and calls the kernel tick.
-  A custom definition must acknowledge the source and increment
-  `g_TaktSwitchSequence` before returning 1 for a software switch.
+The application and kernel archive must agree on floating-point ABI and
+context frame size. C3 uses IMC; C6 and R9A02 use IMAC. None requires F
+or D. Select hardware-FP builds only for a target with that extension,
+and enable the FPU during target startup before executing FP code.
+Build once per architecture, ISA/ABI and build configuration, not per MCU.
 
-The C6 and R9A02 KVB applications define the first two functions in their
-platform source. Their `TaktOSTickInit` uses IOsonata's existing `TimerInit`
-and continuous trigger callback to call `TaktKernelTickHandler`. Timer
-selection, clock acquisition and peripheral interrupt dispatch stay with
-IOsonata. The applications request about 1000 timer counts per kernel tick
-and accept rounding within one counter tick. Initialization stops if the
-timer cannot provide the requested period.
+## Build and link an application
 
-## Interrupt entries
+Keep the TaktOS and IOsonata repositories beside one another. Import the
+MCU library, matching TaktOS architecture library, and example's ioc folder
+in IOcomposer. Use matching build profiles, with the explicit ISA suffix
+on TaktOS only:
 
-The application's software-interrupt vector enters `MSIP_IRQHandler`, a
-complete context-saving entry in the TaktOS archive, with the interrupted
-registers intact. IOsonata provides a weak vector entry that the archive
-replaces. All ordinary device interrupts keep their HAL entries.
+| MCU | IOsonata Release | TaktOS Release | KVB / UART example |
+| --- | --- | --- | --- |
+| ESP32-C3 | IOsonata_ESP32C3: Release | TaktOS_RV32_INTMTX: Release_imc | Release |
+| ESP32-C6 | IOsonata_ESP32C6: Release | TaktOS_RV32_INTMTX: Release_imac | Release |
+| R9A02G021 | IOsonata_R9A02G021: Release | TaktOS_RV32_CLIC: Release_imac | Release |
 
-TaktOS does not export `MTIP_IRQHandler`: IOsonata's MTIMER driver retains
-that vector. A standard CLINT application using the weak tick implementation
-can point its timer vector directly at `TaktArchTrapEntry`, as the QEMU test
-does. It must not route unrelated exceptions to this entry without supplying
-a suitable `TaktHalTrapDispatch`.
+For Debug use the corresponding Debug, Debug_imc or Debug_imac
+configurations. Build the MCU library and TaktOS library before the
+application; do not link a Debug archive into a Release application.
+The C6 Release_WakeIRAM diagnostic links the regular Release_imac
+TaktOS archive. Remove the obsolete TaktOS_RV32 project from the IDE
+workspace without deleting repository files. Import the new architecture
+project instead.
 
-The context entry uses the existing `.iram.text.*` linker section so the
-ESP32-C6 vector's JAL can reach it. No new linker section is needed. TaktOS
-never writes mtvec, mtvt or mscratch.
+IOsonata installer library builders v2.4.3 discover
+`RISCV/rv32/<architecture>/ioc` on macOS, Linux and Windows. They build
+all eight named configurations and verify the expected archives. Manual
+IOcomposer builds remain available as described above.
 
-The software interrupt must run only after ordinary handlers return. On
-C6, those handlers keep MIE clear. On R9A02, software interrupt level 1 is
-reserved for switching; every kernel-aware ISR must run above level 1.
-The saved frame includes mcause, mepc and mstatus for CLIC exception return.
-Blocking APIs wait for software-interrupt acknowledgement, independently of
-MMIO read-back and trigger polarity.
+Check the managed project configuration and consumer references from the
+TaktOS repository:
 
-## ISR detection and stack space
+```sh
+python3 test/check_rv32_configs.py --iosonata-root ../IOsonata
+```
 
-The existing `g_TaktRiscvIsrTest` selects the hardware test:
+## Diagnostic cycle counter
 
-- `TAKT_RISCV_ISR_TEST_MPP`: a core implementing user mode, all tasks running
-  in machine mode, and non-nesting handlers. C6 uses this. A nested `mret`
-  clears MPP before the outer handler returns, so this test does not support
-  nested handlers or returning nested exceptions.
-- `TAKT_RISCV_ISR_TEST_MIL`: CLIC's current interrupt level, including nested
-  handlers. R9A02 uses this.
-- `TAKT_RISCV_ISR_TEST_NONE`: the default provides no ISR detection. A port
-  must select an applicable test before using kernel APIs from interrupts.
+The INTMTX library defines `TAKT_RV32_INTMTX` for its own C, C++ and
+assembly builds. The optional kernel wake-trace timestamps read MPCCR
+(CSR 0x7E2), not the unsupported ESP32-C3/C6 `mcycle` CSR. CLINT and CLIC
+retain `mcycle`. No HAL call or runtime counter selection is needed.
+The target startup must enable MPCCR, as IOsonata does. Normal builds
+without `TAKTOS_WAKE_TRACE_ENABLE` execute no diagnostic reads.
+GCC 15.2.0 compile/disassembly checks confirm MPCCR on INTMTX IMC and
+IMAC, mcycle on CLINT and CLIC, and neither CSR in non-trace builds.
+RV32 wake-trace hardware operation has not been validated.
 
-Handlers and tick processing use the interrupted thread's stack. Every
-thread allocation must include its application's worst-case ISR call depth
-and nesting. The RV32 idle stack reserves 512 usable bytes by default;
-`TAKTOS_IDLE_THREAD_STACKSIZE` may be increased when building the archive.
-The integer context frame is 144 bytes; FP frames are 288/416 bytes.
-`TAKTOS_THREAD_MEM_SIZE` includes the fixed frame and alignment overhead.
+On C6, the observed boot-ROM `mideleg` value 0x111 delegates inputs 0,
+4 and 8, not the scheduler inputs 3 and 9. INTMTX initialization still
+clears the target-supplied mask for inputs 3 and 9 to guarantee machine-mode
+ownership independently of the initial state. C3 supplies zero, so it
+does not access that CSR.
 
-## Projects and validation
+## Floating-point context
 
-Build `TaktOS_RV32` once per ISA/ABI and build profile. The KVB managed
-projects link this archive and their IOsonata MCU archive; only application
-integration and tests are compiled in the application project.
+| ISA | ABI | Saved context frame |
+| --- | --- | ---: |
+| IMC / IMAC | ilp32 | 144 bytes |
+| IMAFC | ilp32f | 288 bytes |
+| IMAFDC | ilp32d | 416 bytes |
 
-`test/qemu_rv32` exercises a board-owned vector table, ordinary C machine
-interrupts, preserved mscratch, signals, queue operations and timed waits.
-It tests standard CLINT behavior and non-nesting MPP detection. The revised
-ESP32-C6 integration passes all 12 configured KVB tests using IOsonata's
-startup, vectors and Timer. Both normal Release and the application RAM
-diagnostic have board results; see the
-[C6 validation record](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md).
-The C6 uses non-nesting handlers. R9A02 timer routing and nested CLIC
-operation still require their own hardware validation. FP variants are
-not covered by the integer RV32 regression or the C6 board run.
+F and D use hardware floating-point registers; the context entry eagerly
+saves and restores all 32 registers and fcsr. IMC/IMAC use software
+floating-point and do not execute FP instructions. The target must
+enable the FPU before executing hardware-FP code. No FP-specific
+changes are required in the portable scheduler. Use the matching
+FP ABI across all linked libraries and allocate thread stacks with
+TAKTOS_THREAD_MEM_SIZE, allowing for interrupt call depth.
 
-The old `esp32c3` directory is an experimental sketch used by the legacy
-ESP32C3_RAM Thread-Metric projects. It is outside the supported RV32 library
-and has not been migrated to HAL-owned startup and interrupt routing. It
-does not establish ESP32-C3 or ESP32-C6 support. Wake tracing uses mcycle;
-leave it disabled on ESP32-C6, which uses a vendor cycle counter.
+## Target interface
+
+The HAL owns startup, clocks, peripheral pin/interrupt allocations and the
+vector table. Its MCU source provides data with ordinary C linkage and
+fixed-width scalar types; it need not include a TaktOS header or reference
+a kernel symbol. Architectures provide the actual register accesses.
+The application links both archives.
+
+Shared target data:
+- Software interrupt register address and set/clear values.
+- Actual timer input frequency in Hz (initialized by the target).
+
+CLINT and CLIC additionally require MTIME and MTIMECMP addresses, plus
+an optional control register address/value to enable the target clock.
+Supply zero for both control fields if MTIMER is already running.
+CLIC requires the CLIC base; the port reads the configured number of
+level bits and sets the interrupt attributes and levels itself.
+INTMTX requires the matrix/control/SYSTIMER bases, target source IDs,
+disabled input value and optional delegation mask. Register layouts are
+implemented in TaktOS, not the HAL.
+
+RV32 requires no application-supplied clock value; a zero-initialized
+TaktOSCfg_t is sufficient. SoftIntAddr is
+optional and, if specified, must match the target data. The RV32 clock
+source defaults to the target-provided timer clock. Explicit reference
+clock selection is not supported by these ports.
+
+## Interrupt ownership
+
+Machine software IRQ 3 enters the common TaktOS context entry directly.
+CLINT and CLIC reserve MTIP 7 for the scheduler timer. INTMTX reserves
+CPU input 9 for SYSTIMER_TARGET0; C3 also routes FROM_CPU0 to input 3;
+C6 uses its native MSIP source. The HAL vector table supplies the normal
+bare-metal default handlers; the selected architecture archive provides
+strong handlers, just as a Cortex-M SysTick/PendSV port does.
+
+Ordinary peripheral interrupts remain HAL-owned. INTMTX and CLINT
+implementations use MPP-based ISR detection: U-mode-capable cores, all
+tasks in M-mode, and non-nesting ordinary handlers. An M-only core or
+nested basic interrupts require a different ISR detection implementation.
+CLIC uses the current interrupt level (MIL) and keeps the deferred
+software context switch at level 1. Kernel-aware peripheral ISRs must
+run above that level. The architecture timer priority maps to levels 2
+through the maximum level. Standard CLINT priority is fixed.
+
+TaktOS saves context on the interrupted thread's stack. Include the
+worst-case interrupt call depth and nesting in thread stack sizing.
+The integer RV32 frame is 144 bytes; FP frames are 288/416 bytes.
+The default RV32 idle stack reserves 512 usable bytes.
+
+INTMTX SYSTIMER does not consume TIMG channels. R9A02 MTIMER uses ICLK,
+leaving TAU channels free. Do not change the R9A02 CPU clock while the
+scheduler is running without reconfiguring the tick, as with CPU-clock
+SysTick. An ordinary HAL Timer handle cannot take an active ICLK MTIMER.
+
+## Validation
+
+The prior C6 KVB hardware results were obtained using the previous
+implementation; they do not validate this architecture refactoring.
+C3, C6 and R9A02 Debug and Release command-line compile/link checks use their
+managed project source lists, production core MCU objects and xPack
+RISC-V GCC 15.2.0. Standalone HAL links without TaktOS pass for all three MCUs. The CLINT
+QEMU regression passes 6,077 checks with zero failures in both normal
+and inline RV32IMC builds and in the RV32IMAC build; omitting the target-data provider fails at link
+time as intended. C6 wake-IRAM link regression passes. The 2026-12-07 ESP32-C3 Release hardware run passed 12/12 KVB tests
+with no failures, unsupported, skipped or invalid tests. The 2026-12-07 ESP32-C6 Release hardware run also passed 12/12 KVB tests
+with no failures, unsupported, skipped or invalid tests. The maintainer
+also confirmed the unchanged IOsonata UART PRBS TX with TaktOS example
+works on both C3 and C6 (receiver statistics not supplied). R9A02 board
+validation is deferred because the board is defective; CLINT silicon
+validation remains pending.
+
+All 24 managed architecture configurations compile in a command-line
+cross-build using their ISA/ABI options (three architectures, four ISA
+variants, two build profiles). Hardware-FP variants pass the CLINT QEMU
+regression (6,146 checks each for F and D), including all FP registers and
+fcsr across preemption. There is no F/D MCU hardware validation yet.
+
+See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
+[C6 KVB](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md),
+[R9A02 KVB](../KVB/Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md)
+and the [QEMU regression](../test/qemu_rv32/README.md).

@@ -1,7 +1,7 @@
 # TaktOS_ESP32C6_KvbSuite
 
-KVB benchmark and validation suite running on TaktOS (RV32 port, IOsonata
-Timer for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
+KVB benchmark and validation suite running on TaktOS (RV32 INTMTX port,
+SYSTIMER for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
 validates the tick, thread switching and ISR API behavior on the board.
 
 ## Board
@@ -17,18 +17,20 @@ validates the tick, thread switching and ISR API behavior on the board.
 
 ## Application sources
 
-The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
-archive. Its platform source defines the existing `TaktOSTickInit` and
-`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
-the latter selects ISR detection and software-interrupt polarity. The
-portable `TaktOSCfg_t` is unchanged.
+The project links the reusable TaktOS_RV32_INTMTX archive and the IOsonata MCU
+archive. TaktOS implements SYSTIMER with INTMTX directly; the HAL supplies
+only target data and startup clocks/vectors. The application platform
+source contains benchmark identification and the interrupt probe.
+Clean-build both archives. The new architecture passed Release hardware
+validation on 2026-12-07.
 
 ## Dependencies
 
-Build these in the same configuration (Debug or Release) first:
+Build these first, selecting Debug/Release for IOsonata and
+Debug_imac/Release_imac for TaktOS:
 
 - `IOsonata_ESP32C6`: `IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc`
-- `TaktOS_RV32`: `RISCV/rv32/ioc` (rv32imac, the Debug and Release configurations)
+- `TaktOS_RV32_INTMTX`: `RISCV/rv32/intmtx/ioc` (rv32imac, Debug_imac and Release_imac)
 
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.
@@ -44,26 +46,75 @@ as rv32imac. The chip has the A extension, the objects link together.
 ## How the interrupts are wired
 
 IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
-the complete context-switch handler from the TaktOS archive. Other vectors,
-including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+the complete context-switch handler from the TaktOS archive; slot 9
+resolves to its system timer entry. Other vectors, including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
 untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
 | software interrupt | MSIP 0x20001800, 1 raises, 0 clears, CPU interrupt 3 |
-| scheduler tick | IOsonata Timer DevNo 0, TIMG0, trigger 0 |
-| timer IRQ | matrix source 51, CPU interrupt 10 |
-| tick priority | TaktOS 1..31 maps to hardware 1..15; default 1 |
+| scheduler tick | SYSTIMER COMP0, 16 MHz |
+| timer IRQ | matrix source 57, CPU interrupt 9 |
+| tick priority | TaktOS 1..31 maps to hardware 1..15; default 2 |
 | UART0 | matrix source 43, CPU interrupt 2, priority 1 |
 | interrupt probe | FROM_CPU_INTR1, source 23, CPU interrupt 8, priority 4 |
 
 The ordinary IOsonata handler keeps MIE clear, so a requested switch waits
 for the handler to return. ISR detection uses MPP on this user-mode-capable
 core with every task running in machine mode. This detection mode requires
-non-nesting handlers. TimerInit owns timer clocks and routing; no CLINT
-MTIME initialization is added.
+non-nesting handlers. IOsonata supplies the clock and target data; TaktOS
+owns system timer and routing. Both TIMG channels remain free.
 
 ## Validation
+
+### INTMTX/SYSTIMER Release hardware result — 2026-12-07
+
+[Complete board log](results/2026-12-07-release-intmtx.txt).
+Maintainer-reported Release run after the architecture refactoring
+(exact commit not recorded in the console log). ESP32-C6-DevKitC-1,
+RV32IMAC at 160 MHz, 1 kHz tick, GCC 15.2.0, size optimization,
+soft-float. **12 PASS, 0 FAIL, 0 unsupported, 0 skipped, 0 invalid.**
+The maintainer also confirmed successful operation of IOsonata
+UartPrbsTxTestTaktOS with the refactored architecture.
+
+| Throughput (10-second measurements) | Operations/s |
+| --- | ---: |
+| Cooperative yield | 679,829 |
+| Semaphore give/take pairs | 1,393,982 |
+| Mutex lock/unlock pairs | 1,261,853 |
+| Priority-protect mutex pairs | 620,221 |
+| Queue send/receive pairs | 239,048 |
+
+All three scheduling workers executed 2,266,095 yields each.
+Non-owner mutex unlock was rejected; all 80 sleep-accuracy samples
+reported zero tick error.
+
+| Wake latency | Pass 1 min / avg / max (cycles) | Pass 2 min / avg / max (cycles) |
+| --- | ---: | ---: |
+| Semaphore | 321 / 328 / 798 | 321 / 321 / 321 |
+| Queue | 488 / 693 / 13,664 | 488 / 488 / 488 |
+| Mutex | 365 / 571 / 13,169 | 365 / 365 / 365 |
+
+All first-pass maxima occurred at sample 1. All 64 samples in each
+second pass reported identical values (2.01, 3.05 and 2.28 us).
+The interrupt probe had zero errors and zero ISR errors over 64 samples.
+
+| IRQ interval | Average (cycles) | Maximum (cycles) |
+| --- | ---: | ---: |
+| Trigger to KVB callback | 176 | 1,834 |
+| KVB callback to thread | 391 | 994 |
+| Trigger to thread | 567 | 2,828 |
+
+The total mean was 3.54 us, maximum 17.68 us, at sample 1.
+Cycle-based sleep jitter reported 28 early and zero late samples,
+with an absolute maximum of 242 us. The first-use peaks and fractional
+tick jitter are performance observations, not functional failures.
+
+### Historical TIMG0 results
+
+The following measurements were made with the preceding implementation
+using TIMG0. They are retained as historical evidence, distinct from the
+new INTMTX/SYSTIMER run.
 
 The board run supplied on 2026-12-06 completed all 12 configured tests:
 12 PASS, 0 FAIL, 0 unsupported, 0 skipped and 0 invalid. The interrupt probe
@@ -130,7 +181,7 @@ This is a hypothesis for the observed first sample, not a measured cause.
 
 `Release_WakeIRAM` is a separate application build for that comparison:
 
-1. Keep the normal `Release` libraries for `TaktOS_RV32` and
+1. Keep `Release_imac` for `TaktOS_RV32_INTMTX` and `Release` for
    `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
 2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
    then clean and build the application. Python 3 must be on the build
@@ -266,7 +317,7 @@ It fails if a compiler or naming change leaves either probe function out.
 
 The RISC-V link regression passes with both probe functions selected and
 rejects each selector removed separately. It also checks that platform
-probe initialization and tick setup remain in flash. IRQ metrics, sample
+probe initialization remains in flash; the architecture tick is in RAM. IRQ metrics, sample
 counts and timestamp locations are unchanged. No HAL or kernel-library
 rebuild is required.
 

@@ -23,9 +23,9 @@ interrupt primitives and declares the architecture first-thread launcher.
  * arch lib would add its own conditional include here. */
 #include "port_rv32.h"
 
-/* Standard hart-0 CLINT software interrupt. Override through TaktOSInit. */
-#define TAKT_RISCV_CLINT_MSIP_ADDR 0x02000000u
-#define TAKT_DEFAULT_SOFT_INT_ADDR TAKT_RISCV_CLINT_MSIP_ADDR
+/* The target must supply a software-interrupt address. No default MMIO. */
+#include "port_rv32_target.h"
+#define TAKT_DEFAULT_SOFT_INT_ADDR g_Rv32SoftIntAddr
 #define TAKTOS_SOFT_STACK_CHECK
 
 /* Interrupt handlers execute on the interrupted thread stack. Applications
