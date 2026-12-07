@@ -36,21 +36,6 @@
 			<locationURI>PARENT-2-PROJECT_LOC/include/board.h</locationURI>
 		</link>
 		<link>
-			<name>src/takt_esp32c6.h</name>
-			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/include/takt_esp32c6.h</locationURI>
-		</link>
-		<link>
-			<name>src/takt_esp32c6.cpp</name>
-			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/src/takt_esp32c6.cpp</locationURI>
-		</link>
-		<link>
-			<name>src/takt_esp32c6_vectors.S</name>
-			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/src/takt_esp32c6_vectors.S</locationURI>
-		</link>
-		<link>
 			<name>src/kvb_platform_esp32c6.cpp</name>
 			<type>1</type>
 			<locationURI>PARENT-2-PROJECT_LOC/src/kvb_platform_esp32c6.cpp</locationURI>

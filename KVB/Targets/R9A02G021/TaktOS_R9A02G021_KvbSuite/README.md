@@ -16,28 +16,13 @@ switch and the interrupt legality tests.
 | Console | SAU UART0 TxD0_B P302 / RxD0_B P303, J-Link OB VCOM, 115200 8N1 |
 | LEDs | not used |
 
-## Layout
+## Application sources
 
-```
-KVB/
-|-- ports/platforms/riscv/kvb_platform_riscv.c   mcycle time, CLIC interrupt probe
-|-- ports/kernels/taktos/kvb_port_taktos.c       kvb_taktos_platform_cfg() hook
-`-- Targets/
-    |-- src/                                      shared main.cpp, UART log
-    `-- R9A02G021/
-        |-- include/
-        |   |-- board.h                           UART pins, console settings
-        |   |-- kvb_config_r9a02g021.h            stacks, windows, probe level
-        |   `-- takt_r9a02g021.h                  CLIC glue interface
-        |-- src/
-        |   |-- takt_r9a02g021.cpp                MSIP/MTIP vector entries, CLIC setup
-        |   `-- kvb_platform_r9a02g021.cpp        names, probe on CLIC ID 50
-        `-- TaktOS_R9A02G021_KvbSuite/ioc/        .project, .cproject
-```
-
-Linked-resource variables resolve from the `ioc` folder:
-`PARENT-2` is `KVB/Targets/R9A02G021`, `PARENT-3` is `KVB/Targets`,
-`PARENT-4` is `KVB`.
+The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
+archive. Its platform source defines the existing `TaktOSTickInit` and
+`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
+the latter selects ISR detection and software-interrupt polarity. The
+portable `TaktOSCfg_t` is unchanged.
 
 ## Dependencies
 
@@ -51,40 +36,29 @@ Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 
 ## How the interrupts are wired
 
-The IOsonata start-up owns `mtvec` (CLIC mode) and the hardware vectored table
-at `mtvt`. `takt_r9a02g021.cpp` replaces the weak table entries of CLIC ID 3
-(machine software interrupt) and ID 7 (machine timer) with a jump to
-`TaktArchTrapEntry`, and fills `TaktRiscvClicCfg_t` with `Vectored = 1`:
+IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
+the complete context-switch handler from the TaktOS archive. Other vectors,
+including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
-| CLIC | 0xE2000000, interrupt control at +0x1000 |
-| mtime, mtimecmp | 0xE6000000, 0xE6000008 |
 | software interrupt | MSIP 0xE6000FFC, 0 raises, 1 clears |
-| timer clock | MACTCR (0x4001A000) = 3, CPU clock |
-| tick | ID 7, level 8 |
-| thread switch | ID 3, level 1, lowest in use |
+| thread switch | CLIC ID 3, level 1 |
+| scheduler tick | IOsonata Timer DevNo 1, TAU0 channel 0, trigger 0 |
+| tick priority | TaktOS 1..31 maps to CLIC levels 2..15; default 2 |
 | UART | level 6 |
-| interrupt probe | ID 50 (IELSR31), level 4, made pending through clicintip |
+| interrupt probe | CLIC ID 50 (IELSR31), level 4 |
 
-## What a pass shows
+ISR detection uses CLIC's current interrupt level, including nested handlers.
+All kernel-aware interrupts must run above the software-interrupt level 1.
+The existing Timer driver owns TAU clock acquisition and ICU event routing.
+The MTIMER driver and its low-frequency clock are unchanged and available
+for other application uses. Thread stack sizes must cover nested ISR depth.
 
-- tick: the SCHED and TIME groups run with correct timing, which needs the
-  machine timer interrupt at the right rate (mtime clock source, mtimecmp
-  re-arm).
-- thread switch: every SCHED, SYNC and IPC test needs the software interrupt.
-- interrupt legality: the IRQ group calls kernel ISR APIs from the probe
-  handler and expects blocking calls to be refused there. That uses
-  `TaktOSInIsr()` through `mintstatus.mil`.
-- coexistence: the log goes out through the IOsonata UART interrupt while the
-  kernel runs.
+## Validation
 
-## Not verified yet
-
-- The values in the table come from the R9A02G021 manual and the CLIC
-  specification. None has run on silicon.
-- Whether `clicintip` can be written from software on this CLIC. The probe
-  depends on it. If the IRQ group reports the probe as unsupported, that is
-  the reason.
-- Memory: the linked image uses about 8.2 KB of the 12 KB data RAM for
-  `.data` and `.bss`; the rest is the start-up stack and heap.
+The generic RV32 QEMU regression covers archive linking, vector ownership,
+ordinary ISR wakeups and timed waits. The revised MCU integration needs a
+KVB run on the board, including stack high-water and latency measurements.
+Emulation does not establish MCU timer routing or hardware timing.

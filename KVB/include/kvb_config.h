@@ -123,8 +123,15 @@
 #define KVB_ENABLE_RT_TESTS 1u
 #endif
 
+/* Samples per pass. Semaphore, queue and mutex wake tests run two passes
+   on the same objects and threads. The IRQ probe runs one pass. */
 #ifndef KVB_RT_LATENCY_ITERATIONS
 #define KVB_RT_LATENCY_ITERATIONS 256u
+#endif
+
+#if KVB_ENABLE_RT_TESTS && \
+	(KVB_RT_LATENCY_ITERATIONS == 0u || KVB_RT_LATENCY_ITERATIONS > (UINT32_MAX / 2u))
+#error "KVB_RT_LATENCY_ITERATIONS must allow two nonempty uint32_t passes"
 #endif
 
 #ifndef KVB_RT_JITTER_ITERATIONS
@@ -157,8 +164,11 @@
 #define KVB_STARTUP_QUIET_MS 250u
 #endif
 
-/* Conservative drain window for UART platform ports that can enqueue bytes
-   into a TX FIFO but cannot query a hardware/driver TX-empty flag. */
+/* After flushing each BEGIN record, the runner sleeps for at least this
+   interval before starting the test. Include the maximum queued output's
+   transmission time at the configured baud rate. Platform flush functions
+   may also use this window before the scheduler starts. Zero disables the
+   runner's additional wait for synchronous logging backends. */
 #ifndef KVB_LOG_DRAIN_MS
 #define KVB_LOG_DRAIN_MS 40u
 #endif

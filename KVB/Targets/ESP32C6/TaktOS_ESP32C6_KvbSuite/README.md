@@ -1,9 +1,8 @@
 # TaktOS_ESP32C6_KvbSuite
 
-KVB benchmark and validation suite running on TaktOS (RV32 port, core-local
-timer at chip-given addresses) for the Espressif ESP32-C6-DevKitC-1. This is
-the port validation on the ESP32-C6: the first run on silicon of the tick, the
-software-interrupt thread switch and the interrupt legality tests.
+KVB benchmark and validation suite running on TaktOS (RV32 port, IOsonata
+Timer for the scheduler tick) for the Espressif ESP32-C6-DevKitC-1. The suite
+validates the tick, thread switching and ISR API behavior on the board.
 
 ## Board
 
@@ -16,29 +15,13 @@ software-interrupt thread switch and the interrupt legality tests.
 | Console | UART0 TX GPIO16 / RX GPIO17, on-board USB-to-UART bridge, 115200 8N1 |
 | LEDs | not used |
 
-## Layout
+## Application sources
 
-```
-KVB/
-|-- ports/platforms/riscv/kvb_platform_riscv.c   cycle count and time (MPCCR, CSR 0x7E2)
-|-- ports/kernels/taktos/kvb_port_taktos.c       kvb_taktos_platform_cfg() hook
-`-- Targets/
-    |-- src/                                      shared main.cpp, UART log
-    `-- ESP32C6/
-        |-- include/
-        |   |-- board.h                           UART pins, console settings
-        |   |-- kvb_config_esp32c6.h              stacks, windows, probe, MTIME rate
-        |   `-- takt_esp32c6.h                    glue interface, register offsets
-        |-- src/
-        |   |-- takt_esp32c6_vectors.S            vector table, far entry to the kernel
-        |   |-- takt_esp32c6.cpp                  chip data, mtvec
-        |   `-- kvb_platform_esp32c6.cpp          names, probe on FROM_CPU_INTR1
-        `-- TaktOS_ESP32C6_KvbSuite/ioc/          .project, .cproject
-```
-
-Linked-resource variables resolve from the `ioc` folder:
-`PARENT-2` is `KVB/Targets/ESP32C6`, `PARENT-3` is `KVB/Targets`,
-`PARENT-4` is `KVB`.
+The project links the reusable TaktOS_RV32 archive and the IOsonata MCU
+archive. Its platform source defines the existing `TaktOSTickInit` and
+`TaktKernelHandlerAssign` functions. The former uses IOsonata's Timer API;
+the latter selects ISR detection and software-interrupt polarity. The
+portable `TaktOSCfg_t` is unchanged.
 
 ## Dependencies
 
@@ -50,102 +33,276 @@ Build these in the same configuration (Debug or Release) first:
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.
 
+Header and library searches use the sibling `IOsonata` checkout first when
+available, followed by the IOcomposer installation paths. Both Debug and
+Release retain this search order. Keep the selected headers and archive at
+the same revision, and clean and rebuild after changing revisions.
+
 The IOsonata library is built as rv32imc, the TaktOS library and this project
 as rv32imac. The chip has the A extension, the objects link together.
 
 ## How the interrupts are wired
 
-`mtvec` of the ESP32-C6 is vectored only. CPU interrupt n enters at
-table + 4 * n, exceptions at the table base, and `mcause` holds n. The
-IOsonata start-up installs a table whose 32 entries all go to
-`RISCV_TrapHandler`. That handler saves the caller saved registers, which is
-right for a driver interrupt and not enough to switch threads.
-
-The glue is also used outside KVB: an application links
-`takt_esp32c6.cpp` and `takt_esp32c6_vectors.S` and makes no chip-specific
-call, `TaktOSInit()` runs the glue through `TaktHalChipInit()`. The IOsonata
-example `RISCV/Espressif/ESP32C/ESP32C6/exemples/UartPrbsTxTestTaktOS` does
-that.
-
-`TaktEsp32c6Init()` installs a second table, `TaktEsp32c6VectorTable`, the
-same except for entries 3 and 7, and fills `TaktRiscvClintCfg_t` with
-`ChipMtvec = 1`. Every other interrupt and every exception still reaches the
-IOsonata handler.
-
-The table is in executable RAM at 0x408084xx, the kernel in flash at
-0x42000000, out of range of a `jal`. Entries 3 and 7 go to a four instruction
-stub next to the table that allocates the frame, stores `t0` and jumps through
-`t0` to `TaktArchTrapEntryT0Saved`.
+IOsonata owns startup and vectors. Its weak `MSIP_IRQHandler` resolves to
+the complete context-switch handler from the TaktOS archive. Other vectors,
+including MTIP, remain IOsonata's. TaktOS leaves mtvec, mtvt and mscratch
+untouched. Interrupt handlers execute on the interrupted thread stack.
 
 | Item | Value |
 | --- | --- |
 | software interrupt | MSIP 0x20001800, 1 raises, 0 clears, CPU interrupt 3 |
-| timer control | MTIMECTL 0x20001804 = 3 (counter enable, interrupt enable) |
-| mtime, mtimecmp | 0x20001808, 0x20001810 |
-| tick | CPU interrupt 7 |
-| thread switch | CPU interrupt 3 |
-| mtime rate | CPU clock (assumed, see below) |
-| UART0 | interrupt matrix source 43, CPU interrupt 2, priority 1 (IOsonata) |
-| interrupt probe | FROM_CPU_INTR1, source 23, register 0x600C5094, CPU interrupt 8, priority 4 |
+| scheduler tick | IOsonata Timer DevNo 0, TIMG0, trigger 0 |
+| timer IRQ | matrix source 51, CPU interrupt 10 |
+| tick priority | TaktOS 1..31 maps to hardware 1..15; default 1 |
+| UART0 | matrix source 43, CPU interrupt 2, priority 1 |
+| interrupt probe | FROM_CPU_INTR1, source 23, CPU interrupt 8, priority 4 |
 
-The two core-local interrupts have a fixed priority below every interrupt
-routed through the matrix, and the IOsonata handler does not re-enable
-interrupts. A thread switch requested from a driver handler is therefore taken
-after that handler has returned.
+The ordinary IOsonata handler keeps MIE clear, so a requested switch waits
+for the handler to return. ISR detection uses MPP on this user-mode-capable
+core with every task running in machine mode. This detection mode requires
+non-nesting handlers. TimerInit owns timer clocks and routing; no CLINT
+MTIME initialization is added.
 
-`TaktOSInIsr()` uses `mstatus.MPP`: the core has user mode, so MPP reads 0 in
-a thread (set by the last `mret`) and 3 in a handler.
+## Validation
 
-## What a pass shows
+The board run supplied on 2026-12-06 completed all 12 configured tests:
+12 PASS, 0 FAIL, 0 unsupported, 0 skipped and 0 invalid. The interrupt probe
+reported zero sequence errors and zero ISR errors. See the
+[raw console output](results/2026-12-06-before-log-drain.txt).
 
-- tick: the SCHED and TIME groups run with correct timing, which needs the
-  machine timer interrupt at the right rate (MTIME clock, MTIMECMP re-arm).
-- thread switch: every SCHED, SYNC and IPC test needs the software interrupt
-  and the far entry into the kernel.
-- interrupt legality: the IRQ group calls kernel ISR APIs from the probe
-  handler and expects blocking calls to be refused there. That uses
-  `TaktOSInIsr()` through `mstatus.MPP`.
-- coexistence: the log goes out through the IOsonata UART interrupt while the
-  kernel runs, through the other entries of the same vector table.
+That run measured queue and mutex maximum wake latencies of 83.268 us and
+82.300 us. It was collected before the runner drained its BEGIN output
+before each test, so queued UART interrupts could overlap measurement.
+The aggregate log does not identify the cause of those maximum samples.
 
-## Result on silicon
+The runner now flushes each BEGIN record and waits for the configured log
+drain interval with interrupts enabled. At 115200 8N1, the C6's 256-byte
+software TX buffer and 128-byte hardware FIFO take about 33.4 ms to empty.
+The default 40 ms interval covers this pending output. The wake tests also
+report the first latency and the one-based sample number of the maximum.
 
-ESP32-C6-DevKitC-1, 160 MHz, Debug configuration, December 2026: 12 of 12
-tests pass (SCHED, SYNC, IPC, TIME and RT groups, the interrupt probe
-included).
+The [run after log draining](results/after-log-drain.txt) also completed
+12 PASS, 0 FAIL, with zero ISR errors. The semaphore, queue and mutex
+maximum latencies were 8.643 us, 85.918 us and 96.431 us respectively. Each
+maximum was sample 1, equal to `first_latency`. Draining console output did
+not remove the queue and mutex spikes. This identifies first-use overhead
+in that run, but does not identify its mechanism.
 
-What the run established:
+The [two-pass board run](results/two-pass-flash.txt) completed 12 PASS,
+0 FAIL, with zero ISR errors. Each wake test used the same threads and
+objects for two consecutive 64-sample passes, with no logging between them.
+Neither pass discarded its first sample.
 
-- MTIME counts at the CPU clock. `TIME_SLEEP_001` shows no error against the
-  cycle counter over 80 samples. `KVB_ESP32C6_MTIME_HZ` stays 0.
-- MTIMECMP is a full 64-bit register. The run lasts well past 2^32 counts
-  (27 s at 160 MHz).
-- `mstatus.MPP` reads 0 in a thread and 3 in a handler, so `TaktOSInIsr()`
-  is right on this core.
-- The vector table and the far entry into the kernel work, for the tick, for
-  a switch requested by a thread and for a switch requested from a driver
-  interrupt.
-- `mideleg` reads 0x111 after the boot ROM: CPU interrupts 0, 4 and 8 are
-  delegated to user mode. A delegated interrupt is never pending in machine
-  mode. The probe (CPU interrupt 8) clears its bit, and `TaktEsp32c6Init()`
-  clears bits 3 and 7. A driver on a delegated CPU interrupt needs the same.
+| Wake test | Pass 1 first and maximum, cycles | Pass 2 min / avg / max, cycles |
+| --- | ---: | ---: |
+| Semaphore | 1999 | 319 / 319 / 319 |
+| Queue | 12518 | 486 / 486 / 486 |
+| Mutex | 14803 | 363 / 363 / 363 |
 
-Figures of that run, in CPU cycles: semaphore wake 303 min, 319 avg; queue
-wake 473 min, 721 avg; mutex wake 342 min, 662 avg; trigger to interrupt 242
-avg; interrupt to thread 384 avg.
+All pass-1 maxima occurred on sample 1. Pass 2 was constant in this run.
+Its `pass2_max_sample=1` is the first of 64 equal values, not another spike.
+The result supports a first-use effect but does not identify its cause.
 
-## Open points
+## Wake-code RAM diagnostic
 
-- Worst-case latencies have outliers that the Cortex-M targets do not show:
-  queue wake 15828 and mutex wake 20862 cycles maximum, and one 1-tick sleep
-  that woke 55200 cycles before its target. The cause is not established.
-  The kernel runs from flash through the cache, a cache miss on first
-  execution is the first thing to check (Release build, or the kernel in
-  executable RAM).
-- MSIP read-back. The blocking calls wait until MSIP reads 0 again. The run
-  passes, which does not tell whether the wait is taken. If MSIP does not
-  read back the value written, the wait ends at once and nothing breaks.
-- Flash cache. Code that suspends the flash cache must keep interrupts masked
-  for that time, as the tick and the switch enter flash code.
-- `TAKTOS_WAKE_TRACE_ENABLE` reads the `mcycle` CSR, which this core does not
-  have. Leave it off on this target.
+The measured interval begins immediately before the release operation and
+ends after the waiter returns from its blocking call. Object and thread
+creation are outside it. The queue direct-handoff path and plain mutex
+ownership-transfer path do not have a first-use initialization branch.
+The semaphore case likewise performs the same release and resume work on
+each iteration. The waiter has already run and blocked before sample 1;
+this is not the first launch of a new thread.
+
+The earlier supplied ELF/map places the context entry at `0x40808400`
+(RAM), but `TaktHalTrapDispatch` at `0x42003514`,
+`TaktOSSemGiveSlowPath` at `0x42004510`,
+`TaktQueueHandoffToReceiver` at `0x42004146`, and
+`TaktOSMutexUnlockSlowPath` at `0x42003a64` (flash). Benchmark workers and
+the KVB kernel adapter are also in flash. These addresses describe that
+earlier build, not the two-pass executable. The current linker rules still
+place ordinary `.text*`, including `.text.cold`, in flash.
+
+Instruction-fetch stalls are therefore a candidate. Espressif documents
+flash-cache timing variation in small benchmarks and using executable RAM
+to remove that fetch cost:
+[ESP32-C6 speed optimization](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-guides/performance/speed.html).
+This is a hypothesis for the observed first sample, not a measured cause.
+
+`Release_WakeIRAM` is a separate application build for that comparison:
+
+1. Keep the normal `Release` libraries for `TaktOS_RV32` and
+   `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
+2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
+   then clean and build the application. Python 3 must be on the build
+   PATH. The post-build step must report `Wake IRAM check: PASS` before
+   flashing, including `IRQ probe in RAM` for the current diagnostic;
+   it creates the `.bin` only after validating the final ELF.
+3. Flash its `ioc/Release_WakeIRAM/TaktOS_ESP32C6_KvbSuite.bin`.
+   The CPU description must include `wake IRAM diagnostic`.
+4. Capture the complete run and compare both passes against
+   `results/two-pass-flash.txt`. Return to `Release` for the normal build.
+
+The application uses three linker scripts in this order:
+
+1. `ioc/wake_iram.ld`
+2. The existing IOsonata `gcc_esp32c6.ld`
+3. `ioc/wake_iram_symbols.ld`
+
+The placement fragment puts the linked TaktOS code, KVB kernel
+adapter, time-test code, RV32 cycle reader and linked compiler helpers in
+the existing IRAM region. Their read-only constants move with them. It also
+selects the C6 probe trigger and handler function sections, leaving the
+rest of that platform object under the ordinary HAL linker rules. The
+existing HAL IRAM code and vector table share the same contiguous image,
+with the vector table first. IOsonata still defines the memory regions,
+supplies startup and performs the copy through its existing `__iram_*`
+symbols. The final fragment defines those copy symbols after the HAL's
+defaults. Neither fragment adds an initialization routine or public API.
+
+The first diagnostic ELF exposed a zero-byte startup copy: its RAM image
+occupied `0x40808000..0x4080dd24`, but both `__iram_start__` and
+`__iram_end__` resolved to `0x4080de00`. The original single fragment
+defined the symbols before the HAL script. A reference-bearing object
+before the scripts reproduced this failure with the RV32 linker: the HAL
+defaults won, despite a successful link. Defining the copy symbols last
+corrects that case.
+
+GNU ld warns that IRAM/FLASH are declared later because the fragment must
+precede the device script. The device script then supplies their actual
+addresses and sizes. Region overflow and incorrect placement are link
+errors; assertions check the vector position, selected wake functions and
+that no existing IRAM input falls outside the startup copy. The post-build
+`ioc/check_wake_iram.py` independently checks the finished ELF's copy
+symbols against the section and load segment, plus the reset entry,
+direct-boot header, vector and wake-code placement. It then runs objcopy
+and verifies the resulting binary contains the RAM payload. A failed check
+removes the diagnostic `.bin`, including an old image from a prior build.
+The checker uses only Python's standard library.
+
+Both passes, their handshakes and their sample counts are unchanged. This
+is a code-placement experiment, not a change to the kernel algorithm.
+Other interrupt code still runs from its ordinary locations. The diagnostic
+does not make the whole application cache-independent.
+
+The regression uses the real IOsonata linker scripts and RV32 assembly
+fixtures, including a startup object before the script arguments:
+
+```sh
+python3 tests/test_wake_iram_link.py --iosonata-root /path/to/IOsonata
+```
+
+It requires RISC-V binutils on PATH; use `--toolchain-prefix` to select
+another installation. With GNU RISC-V ld 2.44, the original order links
+successfully but fails the ELF check; the corrected order passes copy
+symbol, binary payload and managed-project checks. The supplied failing
+diagnostic ELF is also rejected by the checker. These are link checks,
+not a firmware execution test.
+
+### Board result after the startup-copy correction
+
+The [RAM diagnostic run](results/two-pass-wake-iram.txt) boots with the
+`wake IRAM diagnostic` banner and completes 12 PASS, 0 FAIL, with zero
+interrupt sequence errors and zero ISR API errors. This verifies the
+corrected diagnostic on the C6 board. The console capture contains no
+build output, so it does not record the post-build check message.
+
+| Wake test | Flash pass 1 first/max, cycles | Flash pass 2, cycles | RAM both passes min/avg/max, cycles |
+| --- | ---: | ---: | ---: |
+| Semaphore | 1999 | 319 | 321 / 321 / 321 |
+| Queue | 12518 | 486 | 488 / 488 / 488 |
+| Mutex | 14803 | 363 | 362 / 362 / 362 |
+
+All 128 samples of each RAM wake test have the same measured latency,
+including the first sample of each pass. At 160 MHz these are 2.00625 us,
+3.05 us and 2.2625 us. Warm flash performance differs by only one or two
+cycles. Removing flash accesses from the selected code and constants
+removes the first-use spikes in this run. This supports flash/cache access
+as their source; it does not identify a particular cache event or establish
+a worst-case bound.
+
+### Remaining interrupt-probe variation
+
+The same run reports a maximum trigger-to-callback time of 1973 cycles
+(12.331 us), callback-to-thread time of 604 cycles (3.775 us), and total
+trigger-to-thread time of 2577 cycles (16.106 us). Their averages are 181,
+385 and 566 cycles respectively. The existing log does not identify which
+sample produced each maximum.
+
+The timestamps bracket the platform trigger call, the KVB callback and
+the waiter's return. The `irq` timestamp follows IOsonata dispatch and the
+C6 probe handler; it is not the hardware vector-entry timestamp.
+IOsonata's `RISCV_TrapHandler` already resides in executable RAM. The
+application's `kvb_platform_irq_probe_trigger` and
+`kvb_esp32c6_probe_isr` remained in flash in this run because their sections
+in `kvb_platform_esp32c6.o` were not selected by the diagnostic fragment.
+
+The [run with IRQ sample numbers](results/wake-iram-irq-samples.txt) also
+completes 12 PASS, 0 FAIL, with zero sequence and ISR errors. Both passes
+of the semaphore, queue and mutex wake tests remain constant at 322, 489
+and 364 cycles respectively. Probe code placement is unchanged in this
+run; the added fields locate each IRQ maximum within its 64-sample pass:
+
+| Interval | Average, cycles | Maximum, cycles | Maximum sample |
+| --- | ---: | ---: | ---: |
+| Trigger to KVB callback | 164 | 850 | 1 |
+| KVB callback to waiter | 383 | 437 | 1 |
+| Trigger to waiter | 548 | 1287 | 1 |
+
+The reported maxima are all on sample 1. They exceed the averages, so
+this is a first-interrupt peak, unlike the constant thread wake tests.
+The indices retain the first occurrence of a tie; the aggregate log does
+not exclude other samples with equal or smaller peaks. It supports a
+first-use explanation without proving which instruction or access caused it.
+
+### Probe code in RAM
+
+The current `Release_WakeIRAM` diagnostic additionally places only
+`kvb_platform_irq_probe_trigger` and `kvb_esp32c6_probe_isr` in the existing
+RAM copy. Their exact input sections were verified in the supplied map.
+The static C++ handler is selected by its mangled section name; the final
+ELF check requires its local function symbol to exist uniquely in RAM.
+The check also verifies the trigger and IOsonata trap-handler addresses.
+It fails if a compiler or naming change leaves either probe function out.
+
+The RISC-V link regression passes with both probe functions selected and
+rejects each selector removed separately. It also checks that platform
+probe initialization and tick setup remain in flash. IRQ metrics, sample
+counts and timestamp locations are unchanged. No HAL or kernel-library
+rebuild is required.
+
+The [board run after placing the probe in RAM](results/wake-iram-irq-ram.txt)
+completes 12 PASS, 0 FAIL, with zero sequence and ISR errors. The large
+first-interrupt peak is absent in this run:
+
+| Interval | Probe in flash: maximum, cycles | Probe in RAM: average, cycles | Probe in RAM: maximum, cycles |
+| --- | ---: | ---: | ---: |
+| Trigger to KVB callback | 850 | 149 | 151 |
+| KVB callback to waiter | 437 | 382 | 382 |
+| Trigger to waiter | 1287 | 531 | 533 |
+
+The RAM maxima correspond to 0.94375 us, 2.3875 us and 3.33125 us at
+160 MHz. Callback-to-waiter time is constant across all 64 samples. The
+other maxima are only two cycles above their reported averages. All
+`max_*_sample` values remain 1; for the constant callback interval this
+records the first of equal values, not an initial spike. The comparison
+supports flash fetches in the two probe functions as the source of the
+large first-interrupt peak. The capture contains console output only;
+it does not include the build-time placement-check message or ELF.
+
+Semaphore and queue wake times remain constant across both passes at
+321 cycles (2.00625 us) and 473 cycles (2.95625 us). Mutex pass 1 is
+constant at 362 cycles (2.2625 us). Mutex pass 2 reports min/avg/max of
+362/368/798 cycles, with its maximum at sample 18 and its first sample at
+362 cycles. This later maximum of 4.9875 us is separate from the first-use
+peaks. The aggregate log does not identify its cause or the number of
+elevated samples; attributing it to the scheduler tick would require an
+interrupt trace. No further kernel or HAL change is justified by that
+sample alone.
+
+## Remaining validation
+
+The generic RV32 QEMU regression covers archive linking, vector ownership,
+ordinary ISR wakeups and timed waits. The board result establishes the
+configured C6 integration's functional run; it does not establish a maximum
+latency guarantee or interrupt stack headroom. Stack high-water measurements
+remain to be collected.

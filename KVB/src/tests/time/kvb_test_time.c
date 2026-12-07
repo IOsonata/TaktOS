@@ -193,6 +193,8 @@ const KvbTestCase kvb_test_time_sleep_001 = {
 
 typedef struct {
     uint32_t samples;
+	uint32_t max_sample;
+	uint64_t first_cycles;
     uint64_t min_cycles;
     uint64_t max_cycles;
     uint64_t total_cycles;
@@ -201,6 +203,8 @@ typedef struct {
 static void kvb_rt_stats_init(KvbRtStats *stats)
 {
     stats->samples = 0u;
+	stats->max_sample = 0u;
+	stats->first_cycles = 0u;
     stats->min_cycles = 0xFFFFFFFFFFFFFFFFull;
     stats->max_cycles = 0u;
     stats->total_cycles = 0u;
@@ -208,12 +212,18 @@ static void kvb_rt_stats_init(KvbRtStats *stats)
 
 static void kvb_rt_stats_add(KvbRtStats *stats, uint64_t cycles)
 {
+	if (stats->samples == 0u)
+	{
+		stats->first_cycles = cycles;
+	}
+
     if (cycles < stats->min_cycles) {
         stats->min_cycles = cycles;
     }
 
-    if (cycles > stats->max_cycles) {
+    if (stats->samples == 0u || cycles > stats->max_cycles) {
         stats->max_cycles = cycles;
+		stats->max_sample = stats->samples + 1u;
     }
 
     stats->total_cycles += cycles;
@@ -360,6 +370,23 @@ static void kvb_rt_add_latency_metrics(KvbTestResult *result,
     kvb_result_add_metric(result, "min_ns", (int64_t)kvb_rt_cycles_to_ns(stats->min_cycles, hz), "ns");
     kvb_result_add_metric(result, "avg_ns", (int64_t)kvb_rt_cycles_to_ns(avg, hz), "ns");
     kvb_result_add_metric(result, "max_ns", (int64_t)kvb_rt_cycles_to_ns(stats->max_cycles, hz), "ns");
+	kvb_result_add_metric(result, "first_latency", (int64_t)stats->first_cycles, unit);
+	kvb_result_add_metric(result, "max_sample", (int64_t)stats->max_sample, "sample");
+}
+
+/* The wake tests run two consecutive passes on the same objects and threads.
+ * Keep the existing eleven metrics for pass 1. Five pass-2 metrics fit the
+ * default result capacity without enlarging KvbTestResult.
+ * Each pass contains KVB_RT_LATENCY_ITERATIONS samples; neither is discarded. */
+static void kvb_rt_add_second_pass_metrics(KvbTestResult *result, const KvbRtStats *stats)
+{
+	const char *unit = kvb_rt_timebase_unit();
+
+	kvb_result_add_metric(result, "pass2_min_latency", (int64_t)stats->min_cycles, unit);
+	kvb_result_add_metric(result, "pass2_avg_latency", (int64_t)kvb_rt_stats_avg(stats), unit);
+	kvb_result_add_metric(result, "pass2_max_latency", (int64_t)stats->max_cycles, unit);
+	kvb_result_add_metric(result, "pass2_first_latency", (int64_t)stats->first_cycles, unit);
+	kvb_result_add_metric(result, "pass2_max_sample", (int64_t)stats->max_sample, "sample");
 }
 
 typedef struct {
@@ -368,7 +395,7 @@ typedef struct {
     KvbSemaphore ack_sem;
     KvbSemaphore done_sem;
     volatile uint64_t t0_cycles;
-    KvbRtStats stats;
+    KvbRtStats stats[2];
     uint32_t iterations;
     volatile uint32_t error_count;
 } KvbRtSemWakeCtx;
@@ -377,6 +404,7 @@ static void kvb_rt_sem_waiter_thread(void *arg)
 {
     KvbRtSemWakeCtx *ctx = (KvbRtSemWakeCtx *)arg;
     uint32_t i;
+	uint64_t elapsed;
 
     (void)kvb_sem_post(&ctx->ready_sem);
 
@@ -386,7 +414,8 @@ static void kvb_rt_sem_waiter_thread(void *arg)
             break;
         }
 
-        kvb_rt_stats_add(&ctx->stats, kvb_rt_now() - ctx->t0_cycles);
+		elapsed = kvb_rt_now() - ctx->t0_cycles;
+		kvb_rt_stats_add(&ctx->stats[i >= ctx->iterations / 2u], elapsed);
 
         if (kvb_sem_post(&ctx->ack_sem) != KVB_OK) {
             ctx->error_count++;
@@ -451,9 +480,10 @@ static void kvb_run_rt_sem_wake(KvbTestResult *result)
     }
 
     ctx.t0_cycles = 0u;
-    ctx.iterations = KVB_RT_LATENCY_ITERATIONS;
+    ctx.iterations = 2u * KVB_RT_LATENCY_ITERATIONS;
     ctx.error_count = 0u;
-    kvb_rt_stats_init(&ctx.stats);
+    kvb_rt_stats_init(&ctx.stats[0]);
+	kvb_rt_stats_init(&ctx.stats[1]);
 
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.ready_sem, 0u, 1u), "ready semaphore create failed");
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.wake_sem, 0u, 1u), "wake semaphore create failed");
@@ -488,15 +518,19 @@ static void kvb_run_rt_sem_wake(KvbTestResult *result)
     (void)kvb_sem_delete(&ctx.wake_sem);
     (void)kvb_sem_delete(&ctx.ready_sem);
 
-    if (ctx.error_count != 0u || ctx.stats.samples != ctx.iterations) {
+	if (ctx.error_count != 0u ||
+		ctx.stats[0].samples != KVB_RT_LATENCY_ITERATIONS ||
+		ctx.stats[1].samples != KVB_RT_LATENCY_ITERATIONS)
+	{
         result->state = KVB_RESULT_FAIL;
         result->message = "semaphore wake latency sequence failed";
         kvb_result_add_metric(result, "errors", (int64_t)ctx.error_count, "count");
-        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats.samples, "samples");
+        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats[0].samples + ctx.stats[1].samples, "samples");
         return;
     }
 
-    kvb_rt_add_latency_metrics(result, &ctx.stats, hz);
+	kvb_rt_add_latency_metrics(result, &ctx.stats[0], hz);
+	kvb_rt_add_second_pass_metrics(result, &ctx.stats[1]);
     result->state = KVB_RESULT_PASS;
     result->message = "blocked semaphore waiter wake latency measured";
 }
@@ -511,7 +545,7 @@ typedef struct {
     KvbSemaphore ack_sem;
     KvbSemaphore done_sem;
     KvbQueue queue;
-    KvbRtStats stats;
+    KvbRtStats stats[2];
     uint32_t iterations;
     volatile uint32_t error_count;
 } KvbRtQueueWakeCtx;
@@ -520,6 +554,7 @@ static void kvb_rt_queue_receiver_thread(void *arg)
 {
     KvbRtQueueWakeCtx *ctx = (KvbRtQueueWakeCtx *)arg;
     uint32_t i;
+	uint64_t elapsed;
 
     (void)kvb_sem_post(&ctx->ready_sem);
 
@@ -536,7 +571,8 @@ static void kvb_rt_queue_receiver_thread(void *arg)
             break;
         }
 
-        kvb_rt_stats_add(&ctx->stats, kvb_rt_now() - msg.t0_cycles);
+		elapsed = kvb_rt_now() - msg.t0_cycles;
+		kvb_rt_stats_add(&ctx->stats[i >= ctx->iterations / 2u], elapsed);
 
         if (kvb_sem_post(&ctx->ack_sem) != KVB_OK) {
             ctx->error_count++;
@@ -604,9 +640,10 @@ static void kvb_run_rt_queue_wake(KvbTestResult *result)
         return;
     }
 
-    ctx.iterations = KVB_RT_LATENCY_ITERATIONS;
+    ctx.iterations = 2u * KVB_RT_LATENCY_ITERATIONS;
     ctx.error_count = 0u;
-    kvb_rt_stats_init(&ctx.stats);
+    kvb_rt_stats_init(&ctx.stats[0]);
+	kvb_rt_stats_init(&ctx.stats[1]);
 
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.ready_sem, 0u, 1u), "ready semaphore create failed");
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.ack_sem, 0u, 1u), "ack semaphore create failed");
@@ -645,15 +682,19 @@ static void kvb_run_rt_queue_wake(KvbTestResult *result)
     (void)kvb_sem_delete(&ctx.ack_sem);
     (void)kvb_sem_delete(&ctx.ready_sem);
 
-    if (ctx.error_count != 0u || ctx.stats.samples != ctx.iterations) {
+	if (ctx.error_count != 0u ||
+		ctx.stats[0].samples != KVB_RT_LATENCY_ITERATIONS ||
+		ctx.stats[1].samples != KVB_RT_LATENCY_ITERATIONS)
+	{
         result->state = KVB_RESULT_FAIL;
         result->message = "queue wake latency sequence failed";
         kvb_result_add_metric(result, "errors", (int64_t)ctx.error_count, "count");
-        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats.samples, "samples");
+        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats[0].samples + ctx.stats[1].samples, "samples");
         return;
     }
 
-    kvb_rt_add_latency_metrics(result, &ctx.stats, hz);
+	kvb_rt_add_latency_metrics(result, &ctx.stats[0], hz);
+	kvb_rt_add_second_pass_metrics(result, &ctx.stats[1]);
     result->state = KVB_RESULT_PASS;
     result->message = "blocked queue receiver wake latency measured";
 }
@@ -665,7 +706,7 @@ typedef struct {
     KvbSemaphore done_sem;
     KvbMutex mutex;
     volatile uint64_t t0_cycles;
-    KvbRtStats stats;
+    KvbRtStats stats[2];
     uint32_t iterations;
     volatile uint32_t error_count;
 } KvbRtMutexWakeCtx;
@@ -674,6 +715,7 @@ static void kvb_rt_mutex_waiter_thread(void *arg)
 {
     KvbRtMutexWakeCtx *ctx = (KvbRtMutexWakeCtx *)arg;
     uint32_t i;
+	uint64_t elapsed;
 
     for (i = 0u; i < ctx->iterations; ++i) {
         KvbStatus st;
@@ -700,7 +742,8 @@ static void kvb_rt_mutex_waiter_thread(void *arg)
             break;
         }
 
-        kvb_rt_stats_add(&ctx->stats, kvb_rt_now() - ctx->t0_cycles);
+		elapsed = kvb_rt_now() - ctx->t0_cycles;
+		kvb_rt_stats_add(&ctx->stats[i >= ctx->iterations / 2u], elapsed);
 
         if (kvb_mutex_unlock(&ctx->mutex) != KVB_OK) {
             ctx->error_count++;
@@ -778,9 +821,10 @@ static void kvb_run_rt_mutex_wake(KvbTestResult *result)
     }
 
     ctx.t0_cycles = 0u;
-    ctx.iterations = KVB_RT_LATENCY_ITERATIONS;
+    ctx.iterations = 2u * KVB_RT_LATENCY_ITERATIONS;
     ctx.error_count = 0u;
-    kvb_rt_stats_init(&ctx.stats);
+    kvb_rt_stats_init(&ctx.stats[0]);
+	kvb_rt_stats_init(&ctx.stats[1]);
 
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.start_sem, 0u, 1u), "start semaphore create failed");
     KVB_ASSERT_STATUS_OK(kvb_sem_create(&ctx.blocked_sem, 0u, 1u), "blocked semaphore create failed");
@@ -817,15 +861,19 @@ static void kvb_run_rt_mutex_wake(KvbTestResult *result)
     (void)kvb_sem_delete(&ctx.blocked_sem);
     (void)kvb_sem_delete(&ctx.start_sem);
 
-    if (ctx.error_count != 0u || ctx.stats.samples != ctx.iterations) {
+	if (ctx.error_count != 0u ||
+		ctx.stats[0].samples != KVB_RT_LATENCY_ITERATIONS ||
+		ctx.stats[1].samples != KVB_RT_LATENCY_ITERATIONS)
+	{
         result->state = KVB_RESULT_FAIL;
         result->message = "mutex waiter wake latency sequence failed";
         kvb_result_add_metric(result, "errors", (int64_t)ctx.error_count, "count");
-        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats.samples, "samples");
+        kvb_result_add_metric(result, "samples", (int64_t)ctx.stats[0].samples + ctx.stats[1].samples, "samples");
         return;
     }
 
-    kvb_rt_add_latency_metrics(result, &ctx.stats, hz);
+	kvb_rt_add_latency_metrics(result, &ctx.stats[0], hz);
+	kvb_rt_add_second_pass_metrics(result, &ctx.stats[1]);
     result->state = KVB_RESULT_PASS;
     result->message = "blocked mutex waiter wake latency measured";
 }
@@ -1287,6 +1335,8 @@ static void kvb_rt_irq_probe_handler(void *arg)
 {
     KvbRtIrqCtx *ctx = (KvbRtIrqCtx *)arg;
 
+	/* This timestamp follows the HAL entry and platform probe handler.
+	 * The irq metric names refer to this callback, not raw vector entry. */
     ctx->irq_entry_cycles = kvb_rt_now32();
     ctx->irq_seen++;
 
@@ -1523,6 +1573,15 @@ static void kvb_run_rt_irq_mask(KvbTestResult *result)
                                      "max_trigger_to_thread_ns",
                                      &ctx.trigger_to_thread_stats,
                                      hz);
+	/* These three fields fill the default 16-metric result buffer.
+	 * Each maximum keeps its own one-based sample number; ties keep the
+	 * first occurrence. A maximum on sample 1 alone does not prove a spike. */
+	kvb_result_add_metric(result, "max_trigger_to_irq_sample",
+		(int64_t)ctx.trigger_to_irq_stats.max_sample, "sample");
+	kvb_result_add_metric(result, "max_irq_to_thread_sample",
+		(int64_t)ctx.irq_to_thread_stats.max_sample, "sample");
+	kvb_result_add_metric(result, "max_trigger_to_thread_sample",
+		(int64_t)ctx.trigger_to_thread_stats.max_sample, "sample");
 
     result->state = KVB_RESULT_PASS;
     result->message = "IRQ trigger-to-thread responsiveness measured";

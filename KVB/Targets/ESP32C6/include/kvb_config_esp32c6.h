@@ -5,10 +5,8 @@
  * Forced into every TU with -include in the Eclipse project settings, so
  * its values land before the #ifndef guarded defaults of include/kvb_config.h.
  *
- * Memory: 377 KB of data RAM, stack sizes are not a constraint.  RV32
- * thread frames are larger than Cortex-M ones: the kernel frame is 128 B
- * and the IOsonata interrupt entry adds its own frame on the stack of the
- * interrupted thread.
+ * Interrupt handlers use the interrupted thread stack. The fixed
+ * RV32 context frame is included in TAKTOS_THREAD_MEM_SIZE.
  *
  * Timing: the ESP32-C6 has no standard cycle counter.  CPU cycles are
  * counted in MPCCR, CSR 0x7E2, which the IOsonata start-up enables.
@@ -22,11 +20,6 @@
 
 /* Cycle counter CSR read by ports/platforms/riscv */
 #define KVB_RISCV_CYCLE_CSR     "0x7E2"
-
-/* Rate of the core-local timer MTIME in Hz, 0 = the CPU clock.  The manual
- * does not state the clock of MTIME.  Measured: it counts at the CPU clock
- * (TIME_SLEEP_001 shows no error against the cycle counter at 160 MHz). */
-#define KVB_ESP32C6_MTIME_HZ    0u
 
 /* Same 10 s window as the other targets */
 #define KVB_MEASUREMENT_MS      10000u

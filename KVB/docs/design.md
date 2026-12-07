@@ -889,6 +889,23 @@ Metrics:
 - IRQ-entry-to-thread-run latency min/avg/max
 - trigger-to-thread-run latency min/avg/max
 
+The current implementation timestamps immediately before the platform
+trigger hook, at the start of the KVB probe callback, and after the waiter
+returns from its blocking call. The callback follows the HAL's interrupt
+entry and platform handler, so the `irq` metrics do not mark raw vector
+entry. Trigger-to-callback includes the trigger hook and HAL dispatch;
+callback-to-thread includes the ISR semaphore post, interrupt return,
+context switch and waiter return.
+
+The IRQ test retains its average/maximum metrics and adds
+`max_trigger_to_irq_sample`, `max_irq_to_thread_sample` and
+`max_trigger_to_thread_sample`. Each is the one-based index of that
+interval's maximum in the single measurement pass. The three maxima can
+occur on different samples. Ties keep the first occurrence; sample 1 alone
+does not establish a first-sample spike. All 16 metrics fit the default
+result buffer. No extra timestamp or logging is added inside the measured
+intervals.
+
 #### IRQ_API_LEGALITY_001 - ISR API Rule Validation
 
 Purpose:
@@ -1123,6 +1140,14 @@ Warmup counters must not be included in final metrics.
 
 Logging must not occur inside hot loops unless the test is explicitly measuring logging.
 
+The runner flushes the BEGIN record and waits for `KVB_LOG_DRAIN_MS` before
+calling the test. Buffered logging can generate UART interrupts after the
+write returns, so moving the write outside the loop alone is insufficient.
+The wait leaves interrupts enabled and includes an extra scheduler tick to
+cover the phase of the first tick. Configure the drain window for the
+maximum queued output at the console baud rate; synchronous backends may
+set it to zero. A failed drain wait makes the test INVALID.
+
 ### 10.4 Counter Width
 
 All operation counters should be at least 64-bit.
@@ -1143,6 +1168,28 @@ p99
 p999
 sample_count
 ```
+
+The semaphore, queue and mutex wake tests also report `first_latency` in
+the same units as `min_latency`, and `max_sample` as a one-based sample
+number. Ties retain the first maximum. All samples remain in the reported
+minimum, average and maximum, including the first sample. These fields
+help distinguish first-use costs from a later interruption without silently
+discarding either.
+
+Each of these three tests runs two consecutive passes using the same
+helper threads and synchronization objects. There is no logging, delay or
+object recreation between passes. Both passes must complete
+`KVB_RT_LATENCY_ITERATIONS` samples for the test to pass; `iterations`
+continues to report that per-pass count.
+
+The existing latency metrics describe pass 1. Pass 2 adds
+`pass2_min_latency`, `pass2_avg_latency`, `pass2_max_latency`,
+`pass2_first_latency` and `pass2_max_sample`. Latencies use the same units
+as `min_latency`; sample numbers start at one within each pass. The 16
+metrics fit the default result buffer. The first sample of each pass is
+included in its minimum, average and maximum. Comparing the two passes
+tests whether first-use overhead repeats; it does not identify its cause
+or establish a worst-case bound. The IRQ probe still runs one pass.
 
 ---
 

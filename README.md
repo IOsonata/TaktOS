@@ -199,9 +199,9 @@ TaktOS/
 |   +-- rv32/                 # RV32IMAC arch lib - libTaktOS_RV32.a
 |   |   +-- src/ctx_switch.S          # SAFETY BOUNDARY - trap save/restore (rv32imac_zicsr)
 |   |   +-- src/TaktKernelRiscv.cpp   # stack init + weak CLINT tick / trap dispatch
-|   |   +-- include/port_rv32.h       # 32-word (128 B) frame layout (30 GP regs + mepc + mstatus)
+|   |   +-- include/port_rv32.h       # 144 B integer frame, including mcause and padding
 |   |   +-- ioc/                     # Debug + Release configurations
-|   +-- esp32c3/              # design sketch for non-CLINT RV32; not built
+|   +-- esp32c3/              # unsupported sketch used by legacy Thread-Metric projects
 +-- src/
 |   +-- taktos.cpp            # scheduler, init
 |   +-- taktos_sem.cpp        # semaphore slow paths
@@ -353,26 +353,19 @@ All targets: `-std=gnu++23 -fno-exceptions -fno-rtti -Os`.
 
 ### Configuration
 
-There is no user config header. All kernel parameters are passed at runtime through a single `TaktOSCfg_t` struct. Any zero field falls back to the documented per-field default, so the standard configuration only needs the chip clock specified:
+There is no user config header. Kernel parameters are passed at runtime through
+`TaktOSCfg_t`. The minimal Cortex-M configuration specifies the tick clock:
 
 ```c
 TaktOSCfg_t cfg = { .KernClockHz = 64000000u };
 TaktOSInit(&cfg);
 ```
 
-Override only the fields that deviate from the default - typical full example for a chip that needs an explicit software-interrupt address:
-
-```c
-TaktOSCfg_t cfg = {
-    .KernClockHz     = 16000000u,            // tick peripheral input clock (Hz)
-    .TickHz          = 1000u,                // default; can be omitted
-    .TickClockSrc    = TAKTOS_TICK_CLOCK_PROCESSOR,  // default; can be omitted
-    .TickPriority    = TAKTOS_PRIORITY_LOWEST,       // TaktOS priority scale; 0 = port default
-    .HandlerBaseAddr = (uintptr_t)gRamVectorTable,   // ARM MPU vector relocation
-    .SoftIntAddr     = 0x600C0014u,          // RISC-V ESP32-C3 SYSTEM_CPU_INTR_FROM_CPU_0
-};
-TaktOSInit(&cfg);
-```
+Cortex-M can override its tick priority or provide a RAM vector table for
+MPU-aware handlers. RV32 uses the existing port functions for application
+timer integration; see [RV32 initialization](RISCV/README.md).
+Startup and vector installation belong to the HAL. TaktOS does not depend on
+IOsonata or any other HAL implementation.
 
 `TickPriority` uses the **TaktOS standard priority scale** - the same `TAKTOS_PRIORITY_*` levels used for thread priority and mutex ceilings, `LOWEST(1)` through `CRITICAL(31)`, higher value = more urgent. The port converts the level to the hardware encoding:
 
@@ -389,11 +382,15 @@ The Cortex-M column is the raw 8-bit priority field written directly to SHPR/IPR
 
 A tick priority above an application ISR lets the tick pre-empt that ISR. Scheduler state stays consistent because kernel critical sections mask all interrupts; the cost is that the ISR worst-case latency then includes the tick handler execution time.
 
+On RV32 CLIC, application integration configures the software interrupt at
+the lowest nonzero level. The R9A02 KVB integration maps `TickPriority` to
+levels 2 through 15 and reserves level 1 for context switching.
+
 Per-chip examples for `SoftIntAddr`:
 
 - CLINT-based chips (FE310, BL616): `0x02000000u` standard CLINT MSIP - or omit (default).
 - GD32VF103 (CLINT at non-standard base): `0xD1000000u`.
-- ESP32-C6 (CLINT registers at a chip-specific layout): `0x20001800u` MSIP, with `TaktRiscvClintConfig()` for the timer registers. See `RISCV/README.md`.
+- ESP32-C6: `0x20001800u` MSIP. The KVB application supplies `TaktOSTickInit` using IOsonata Timer. See `RISCV/README.md`.
 - ESP32-C3 (no CLINT - uses INTMTX-routed SYSTEM register): `0x600C0014u` SYSTEM_CPU_INTR_FROM_CPU_0.
 
 Stack overflow detection (paint+check guard word) is always active. MPU/PMP guard regions are library build options, not application defines.
@@ -425,8 +422,8 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] C11/C17 `<threads.h>` draft (`include/threads.h`, `src/std/threads.cpp`)
 - [x] KVB suite TaktOS / FreeRTOS / ThreadX / Zephyr on nRF52832 and nRF54L15; 3-way on STM32F0308
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
-- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - compile-tested, CLINT-based weak defaults, ESP32-C3 strong-def path
-- [x] RISC-V RV32 on-target validation, KVB on ESP32-C6 (12 of 12)
+- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - HAL-independent context switching, standard CLINT weak defaults and a QEMU integration regression
+- [x] ESP32-C6 integration using IOsonata startup, vectors and Timer - KVB 12 of 12 PASS in normal Release and the application RAM diagnostic; [board results](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)
 - [ ] RISC-V RV32 Thread-Metric on RV32 silicon; KVB on a standard CLINT chip and on the CLIC variant (R9A02G021)
 - [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)

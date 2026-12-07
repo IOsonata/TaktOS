@@ -1,4 +1,17 @@
-# TaktOS — ESP32-C3 / ESP32-C6 RISC-V Port
+# Legacy ESP32-C3 port sketch - unsupported
+
+This directory is an unvalidated experiment referenced by the legacy
+ESP32C3_RAM Thread-Metric projects. It predates the reusable RV32 library
+and still installs vectors and configures peripherals inside the kernel
+port. It does not follow the supported HAL-independent integration.
+
+Use [the RV32 library](../README.md) and
+[the validated ESP32-C6 application](../../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)
+for current C6 support. The historical design notes below are not a
+hardware specification: their C6 FPU, ISA and register-sharing claims are
+incorrect and must not be used to configure a target.
+
+## Historical design notes
 
 Bare-metal TaktOS port for Espressif **ESP32-C3** (RV32IMC) and
 **ESP32-C6** (RV32IMAC + Zbb) running entirely in machine mode (no
