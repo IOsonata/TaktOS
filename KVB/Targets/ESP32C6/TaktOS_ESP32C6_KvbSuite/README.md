@@ -178,10 +178,8 @@ The checker uses only Python's standard library.
 
 Both passes, their handshakes and their sample counts are unchanged. This
 is a code-placement experiment, not a change to the kernel algorithm.
-If the first-pass spike disappears, that supports flash-fetch cost as its
-source. A remaining spike requires further tracing; other interrupt code
-still runs from its ordinary locations. Neither outcome establishes a
-worst-case latency bound or makes the whole application cache-independent.
+Other interrupt code still runs from its ordinary locations. The diagnostic
+does not make the whole application cache-independent.
 
 The regression uses the real IOsonata linker scripts and RV32 assembly
 fixtures, including a startup object before the script arguments:
@@ -195,8 +193,52 @@ another installation. With GNU RISC-V ld 2.44, the original order links
 successfully but fails the ELF check; the corrected order passes copy
 symbol, binary payload and managed-project checks. The supplied failing
 diagnostic ELF is also rejected by the checker. These are link checks,
-not a firmware execution test. A clean diagnostic rebuild and C6 board
-rerun are still required.
+not a firmware execution test.
+
+### Board result after the startup-copy correction
+
+The [RAM diagnostic run](results/two-pass-wake-iram.txt) boots with the
+`wake IRAM diagnostic` banner and completes 12 PASS, 0 FAIL, with zero
+interrupt sequence errors and zero ISR API errors. This verifies the
+corrected diagnostic on the C6 board. The console capture contains no
+build output, so it does not record the post-build check message.
+
+| Wake test | Flash pass 1 first/max, cycles | Flash pass 2, cycles | RAM both passes min/avg/max, cycles |
+| --- | ---: | ---: | ---: |
+| Semaphore | 1999 | 319 | 321 / 321 / 321 |
+| Queue | 12518 | 486 | 488 / 488 / 488 |
+| Mutex | 14803 | 363 | 362 / 362 / 362 |
+
+All 128 samples of each RAM wake test have the same measured latency,
+including the first sample of each pass. At 160 MHz these are 2.00625 us,
+3.05 us and 2.2625 us. Warm flash performance differs by only one or two
+cycles. Removing flash accesses from the selected code and constants
+removes the first-use spikes in this run. This supports flash/cache access
+as their source; it does not identify a particular cache event or establish
+a worst-case bound.
+
+### Remaining interrupt-probe variation
+
+The same run reports a maximum trigger-to-callback time of 1973 cycles
+(12.331 us), callback-to-thread time of 604 cycles (3.775 us), and total
+trigger-to-thread time of 2577 cycles (16.106 us). Their averages are 181,
+385 and 566 cycles respectively. The existing log does not identify which
+sample produced each maximum.
+
+The timestamps bracket the platform trigger call, the KVB callback and
+the waiter's return. The `irq` timestamp follows IOsonata dispatch and the
+C6 probe handler; it is not the hardware vector-entry timestamp.
+IOsonata's `RISCV_TrapHandler` already resides in executable RAM. The
+application's `kvb_platform_irq_probe_trigger` and
+`kvb_esp32c6_probe_isr` remain in flash because `kvb_platform_esp32c6.o`
+is not selected by the diagnostic linker fragment.
+
+The next run adds `max_trigger_to_irq_sample`, `max_irq_to_thread_sample`
+and `max_trigger_to_thread_sample` to the existing IRQ result. These are
+one-based sample numbers, with the first occurrence retained for ties.
+The IRQ test still runs one 64-sample pass. The linker placement rules and
+measured paths are unchanged, allowing first-use peaks to be distinguished
+from later interruptions before changing the probe's placement.
 
 ## Remaining validation
 

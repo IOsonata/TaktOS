@@ -889,6 +889,23 @@ Metrics:
 - IRQ-entry-to-thread-run latency min/avg/max
 - trigger-to-thread-run latency min/avg/max
 
+The current implementation timestamps immediately before the platform
+trigger hook, at the start of the KVB probe callback, and after the waiter
+returns from its blocking call. The callback follows the HAL's interrupt
+entry and platform handler, so the `irq` metrics do not mark raw vector
+entry. Trigger-to-callback includes the trigger hook and HAL dispatch;
+callback-to-thread includes the ISR semaphore post, interrupt return,
+context switch and waiter return.
+
+The IRQ test retains its average/maximum metrics and adds
+`max_trigger_to_irq_sample`, `max_irq_to_thread_sample` and
+`max_trigger_to_thread_sample`. Each is the one-based index of that
+interval's maximum in the single measurement pass. The three maxima can
+occur on different samples. Ties keep the first occurrence; sample 1 alone
+does not establish a first-sample spike. All 16 metrics fit the default
+result buffer. No extra timestamp or logging is added inside the measured
+intervals.
+
 #### IRQ_API_LEGALITY_001 - ISR API Rule Validation
 
 Purpose:

@@ -1335,6 +1335,8 @@ static void kvb_rt_irq_probe_handler(void *arg)
 {
     KvbRtIrqCtx *ctx = (KvbRtIrqCtx *)arg;
 
+	/* This timestamp follows the HAL entry and platform probe handler.
+	 * The irq metric names refer to this callback, not raw vector entry. */
     ctx->irq_entry_cycles = kvb_rt_now32();
     ctx->irq_seen++;
 
@@ -1571,6 +1573,15 @@ static void kvb_run_rt_irq_mask(KvbTestResult *result)
                                      "max_trigger_to_thread_ns",
                                      &ctx.trigger_to_thread_stats,
                                      hz);
+	/* These three fields fill the default 16-metric result buffer.
+	 * Each maximum keeps its own one-based sample number; ties keep the
+	 * first occurrence. A maximum on sample 1 alone does not prove a spike. */
+	kvb_result_add_metric(result, "max_trigger_to_irq_sample",
+		(int64_t)ctx.trigger_to_irq_stats.max_sample, "sample");
+	kvb_result_add_metric(result, "max_irq_to_thread_sample",
+		(int64_t)ctx.irq_to_thread_stats.max_sample, "sample");
+	kvb_result_add_metric(result, "max_trigger_to_thread_sample",
+		(int64_t)ctx.trigger_to_thread_stats.max_sample, "sample");
 
     result->state = KVB_RESULT_PASS;
     result->message = "IRQ trigger-to-thread responsiveness measured";
