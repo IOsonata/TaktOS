@@ -36,6 +36,7 @@ def check_elf(path):
 	names = contents(sections[header[13]])
 	by_name = {name_at(names, s[0]): s for s in sections}
 	symbols = {}
+	local_functions = {}
 	for section in sections:
 		if section[1] != 2:
 			continue
@@ -44,8 +45,13 @@ def check_elf(path):
 		strings = contents(sections[section[6]])
 		for offset in range(0, section[5], 16):
 			symbol = struct.unpack_from("<IIIBBH", contents(section), offset)
-			if symbol[5] and symbol[3] >> 4 in (1, 2):
-				symbols[name_at(strings, symbol[0])] = symbol[1]
+			if not symbol[5]:
+				continue
+			name = name_at(strings, symbol[0])
+			if symbol[3] >> 4 in (1, 2):
+				symbols[name] = symbol[1]
+			elif symbol[3] & 15 == 2:
+				local_functions.setdefault(name, []).append(symbol[1])
 
 	code = by_name[".kvb.wake.iram"]
 	start, size = code[3], code[5]
@@ -89,9 +95,12 @@ def check_elf(path):
 		raise ValueError("IRAM input exists outside the startup copy")
 	for name in ("TaktArchTrapEntry", "TaktHalTrapDispatch", "TaktOSSemGiveSlowPath",
 		"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath", "kvb_sem_post",
-		"kvb_platform_cycle_count"):
+		"kvb_platform_cycle_count", "RISCV_TrapHandler", "kvb_platform_irq_probe_trigger"):
 		if not start <= symbols[name] < end:
 			raise ValueError(f"{name} is outside the copied RAM code")
+	probe = local_functions.get("_ZL21kvb_esp32c6_probe_isrv", [])
+	if len(probe) != 1 or not start <= probe[0] < end:
+		raise ValueError("kvb_esp32c6_probe_isr is missing, ambiguous or outside the copied RAM code")
 	boot = by_name[".dboot_hdr"]
 	magic = struct.pack("<II", 0xAEDB041D, 0xAEDB041D)
 	if boot[3] != 0x42000000 or contents(boot) != magic:
@@ -119,7 +128,7 @@ def main():
 			if image[:8] != magic or image[offset:offset + len(payload)] != payload:
 				raise ValueError("binary does not contain the checked boot header and RAM image")
 		print(f"Wake IRAM check: PASS ({len(payload)} bytes, "
-			f"flash 0x{load:08x} -> RAM 0x{start:08x})")
+			f"flash 0x{load:08x} -> RAM 0x{start:08x}; IRQ probe in RAM)")
 	except (OSError, ValueError, KeyError, IndexError, struct.error,
 		subprocess.CalledProcessError) as error:
 		if args.binary and args.binary.suffix == ".bin" and args.binary.resolve() != args.elf.resolve():

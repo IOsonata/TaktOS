@@ -15,6 +15,12 @@ SECTIONS
 		*kvb_port_taktos.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_test_time.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		*kvb_platform_riscv.o(.text .text.* .rodata .rodata.* .srodata .srodata.*)
+		/* Select only the two C6 probe functions from the platform object.
+		 * The static handler's C++ symbol is checked in the finished ELF. */
+		*kvb_platform_esp32c6.o(
+			.text.kvb_platform_irq_probe_trigger
+			.text._ZL21kvb_esp32c6_probe_isrv
+		)
 		*libgcc.a:*(.text .text.* .rodata .rodata.* .srodata .srodata.*)
 		. = ALIGN(4);
 	} > IRAM AT > FLASH

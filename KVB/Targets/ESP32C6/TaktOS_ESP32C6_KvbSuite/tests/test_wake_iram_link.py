@@ -34,6 +34,8 @@ def main():
 		"kvb_test_time": ["kvb_rt_sem_waiter_thread", "kvb_rt_queue_receiver_thread",
 			"kvb_rt_mutex_waiter_thread"],
 		"kvb_platform_riscv": ["kvb_platform_cycle_count"],
+		"kvb_platform_esp32c6": ["kvb_platform_irq_probe_trigger",
+			"_ZL21kvb_esp32c6_probe_isrv", "kvb_platform_irq_probe_init", "TaktOSTickInit"],
 		"compiler": ["__clzsi2"],
 	}
 	with tempfile.TemporaryDirectory(prefix="kvb-c6-iram-") as temp:
@@ -42,8 +44,12 @@ def main():
 			lines = []
 			for name in names:
 				section = ".text.cold" if "SlowPath" in name else ".text." + name
-				lines += [f'.section {section},"ax"', f".global {name}",
-					f".type {name},@function", f"{name}:", "ret", f".size {name},.-{name}"]
+				binding = ".local" if name == "_ZL21kvb_esp32c6_probe_isrv" else ".global"
+				lines += [f'.section {section},"ax"', f"{binding} {name}",
+					f".type {name},@function", f"{name}:"]
+				if name == "kvb_platform_irq_probe_init":
+					lines += ["call _ZL21kvb_esp32c6_probe_isrv"]
+				lines += ["ret", f".size {name},.-{name}"]
 			(work / (group + ".S")).write_text("\n".join(lines) + "\n")
 		startup = '''.section .reset,"ax"
 .global ResetEntry
@@ -64,7 +70,8 @@ ResetEntryInit:
 		# These are link fixtures, not executable startup or scheduler models.
 		for names in groups.values():
 			for name in names:
-				startup += "call " + name + "\n"
+				if name != "_ZL21kvb_esp32c6_probe_isrv":
+					startup += "call " + name + "\n"
 		startup += '''ret
 .section .iram.text.vectors,"ax"
 .balign 256
@@ -75,6 +82,10 @@ j TaktArchTrapEntry
 .section .iram.text.entry,"ax"
 .global TaktArchTrapEntry
 TaktArchTrapEntry:
+ret
+.section .iram.text,"ax"
+.global RISCV_TrapHandler
+RISCV_TrapHandler:
 ret
 '''
 		(work / "startup.S").write_text(startup)
@@ -96,7 +107,7 @@ ret
 				options += ["-T", script]
 			options += ["-o", output]
 			options += [work / (name + ".o") for name in
-				["kvb_port_taktos", "kvb_test_time", "kvb_platform_riscv"]]
+				["kvb_port_taktos", "kvb_test_time", "kvb_platform_riscv", "kvb_platform_esp32c6"]]
 			options += ["--start-group", work / "libTaktOS_RV32.a",
 				work / "libgcc.a", "--end-group"]
 			return run("ld", *options)
@@ -121,6 +132,26 @@ ret
 			capture_output=True, text=True)
 		assert r.returncode == 0, r.stderr
 		print(r.stdout.strip())
+		r = run("nm", "-n", good)
+		assert r.returncode == 0, r.stderr
+		addresses = {fields[2]: int(fields[0], 16) for line in r.stdout.splitlines()
+			if len(fields := line.split()) == 3}
+		for name in ("kvb_platform_irq_probe_init", "TaktOSTickInit"):
+			assert 0x42000000 <= addresses[name] < 0x42400000, name
+
+		# Each probe selector must be effective; a successful link alone is insufficient.
+		for name in ("kvb_platform_irq_probe_trigger", "_ZL21kvb_esp32c6_probe_isrv"):
+			missed = work / "missed_probe.ld"
+			selector = "\t\t\t.text." + name + "\n"
+			assert selector in placement.read_text()
+			missed.write_text(placement.read_text().replace(selector, ""))
+			missed_elf = work / "missed_probe.elf"
+			r = link([missed, device, symbols], missed_elf)
+			assert r.returncode == 0, r.stderr
+			r = subprocess.run([sys.executable, str(checker), str(missed_elf)],
+				capture_output=True, text=True)
+			assert r.returncode != 0 and "outside the copied RAM code" in r.stderr, r.stderr
+		print("PASS: both probe functions checked in RAM; platform init and tick setup remain in flash")
 
 		# A stale flash image must not survive a failed ELF check.
 		if bad.exists():

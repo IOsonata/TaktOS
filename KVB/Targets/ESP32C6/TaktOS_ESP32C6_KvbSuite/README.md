@@ -135,7 +135,8 @@ This is a hypothesis for the observed first sample, not a measured cause.
 2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
    then clean and build the application. Python 3 must be on the build
    PATH. The post-build step must report `Wake IRAM check: PASS` before
-   flashing; it creates the `.bin` only after validating the final ELF.
+   flashing, including `IRQ probe in RAM` for the current diagnostic;
+   it creates the `.bin` only after validating the final ELF.
 3. Flash its `ioc/Release_WakeIRAM/TaktOS_ESP32C6_KvbSuite.bin`.
    The CPU description must include `wake IRAM diagnostic`.
 4. Capture the complete run and compare both passes against
@@ -149,7 +150,9 @@ The application uses three linker scripts in this order:
 
 The placement fragment puts the linked TaktOS code, KVB kernel
 adapter, time-test code, RV32 cycle reader and linked compiler helpers in
-the existing IRAM region. Their read-only constants move with them. The
+the existing IRAM region. Their read-only constants move with them. It also
+selects the C6 probe trigger and handler function sections, leaving the
+rest of that platform object under the ordinary HAL linker rules. The
 existing HAL IRAM code and vector table share the same contiguous image,
 with the vector table first. IOsonata still defines the memory regions,
 supplies startup and performs the copy through its existing `__iram_*`
@@ -230,15 +233,44 @@ the waiter's return. The `irq` timestamp follows IOsonata dispatch and the
 C6 probe handler; it is not the hardware vector-entry timestamp.
 IOsonata's `RISCV_TrapHandler` already resides in executable RAM. The
 application's `kvb_platform_irq_probe_trigger` and
-`kvb_esp32c6_probe_isr` remain in flash because `kvb_platform_esp32c6.o`
-is not selected by the diagnostic linker fragment.
+`kvb_esp32c6_probe_isr` remained in flash in this run because their sections
+in `kvb_platform_esp32c6.o` were not selected by the diagnostic fragment.
 
-The next run adds `max_trigger_to_irq_sample`, `max_irq_to_thread_sample`
-and `max_trigger_to_thread_sample` to the existing IRQ result. These are
-one-based sample numbers, with the first occurrence retained for ties.
-The IRQ test still runs one 64-sample pass. The linker placement rules and
-measured paths are unchanged, allowing first-use peaks to be distinguished
-from later interruptions before changing the probe's placement.
+The [run with IRQ sample numbers](results/wake-iram-irq-samples.txt) also
+completes 12 PASS, 0 FAIL, with zero sequence and ISR errors. Both passes
+of the semaphore, queue and mutex wake tests remain constant at 322, 489
+and 364 cycles respectively. Probe code placement is unchanged in this
+run; the added fields locate each IRQ maximum within its 64-sample pass:
+
+| Interval | Average, cycles | Maximum, cycles | Maximum sample |
+| --- | ---: | ---: | ---: |
+| Trigger to KVB callback | 164 | 850 | 1 |
+| KVB callback to waiter | 383 | 437 | 1 |
+| Trigger to waiter | 548 | 1287 | 1 |
+
+The reported maxima are all on sample 1. They exceed the averages, so
+this is a first-interrupt peak, unlike the constant thread wake tests.
+The indices retain the first occurrence of a tie; the aggregate log does
+not exclude other samples with equal or smaller peaks. It supports a
+first-use explanation without proving which instruction or access caused it.
+
+### Probe code in RAM
+
+The current `Release_WakeIRAM` diagnostic additionally places only
+`kvb_platform_irq_probe_trigger` and `kvb_esp32c6_probe_isr` in the existing
+RAM copy. Their exact input sections were verified in the supplied map.
+The static C++ handler is selected by its mangled section name; the final
+ELF check requires its local function symbol to exist uniquely in RAM.
+The check also verifies the trigger and IOsonata trap-handler addresses.
+It fails if a compiler or naming change leaves either probe function out.
+
+The RISC-V link regression passes with both probe functions selected and
+rejects each selector removed separately. It also checks that platform
+probe initialization and tick setup remain in flash. IRQ metrics, sample
+counts and timestamp locations are unchanged. No HAL or kernel-library
+rebuild is required. A clean application build and board rerun will test
+whether removing these two flash accesses removes the remaining peak;
+that result is still pending.
 
 ## Remaining validation
 
