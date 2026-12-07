@@ -201,5 +201,9 @@ extern "C" const char *kvb_platform_board_name(void)
 
 extern "C" const char *kvb_platform_cpu_name(void)
 {
+#if defined(KVB_ESP32C6_WAKE_IRAM_DIAGNOSTIC)
+	return "RV32IMAC @ 160 MHz (ESP32-C6; wake IRAM diagnostic)";
+#else
     return "RV32IMAC @ 160 MHz (ESP32-C6)";
+#endif
 }

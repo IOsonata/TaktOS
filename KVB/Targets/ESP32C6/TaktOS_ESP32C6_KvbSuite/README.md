@@ -88,13 +88,83 @@ maximum was sample 1, equal to `first_latency`. Draining console output did
 not remove the queue and mutex spikes. This identifies first-use overhead
 in that run, but does not identify its mechanism.
 
-The three wake tests now run two consecutive 64-sample passes using the
-same threads and synchronization objects, without logging between passes.
-The existing fields retain pass 1; the five `pass2_*` metrics describe pass
-2. Rebuild the KVB application and rerun on C6. Compare `first_latency`
-with `pass2_first_latency`, and the maximum and sample number for each
-pass. Neither pass discards its first sample. This two-pass version still
-requires a board run.
+The [two-pass board run](results/two-pass-flash.txt) completed 12 PASS,
+0 FAIL, with zero ISR errors. Each wake test used the same threads and
+objects for two consecutive 64-sample passes, with no logging between them.
+Neither pass discarded its first sample.
+
+| Wake test | Pass 1 first and maximum, cycles | Pass 2 min / avg / max, cycles |
+| --- | ---: | ---: |
+| Semaphore | 1999 | 319 / 319 / 319 |
+| Queue | 12518 | 486 / 486 / 486 |
+| Mutex | 14803 | 363 / 363 / 363 |
+
+All pass-1 maxima occurred on sample 1. Pass 2 was constant in this run.
+Its `pass2_max_sample=1` is the first of 64 equal values, not another spike.
+The result supports a first-use effect but does not identify its cause.
+
+## Wake-code RAM diagnostic
+
+The measured interval begins immediately before the release operation and
+ends after the waiter returns from its blocking call. Object and thread
+creation are outside it. The queue direct-handoff path and plain mutex
+ownership-transfer path do not have a first-use initialization branch.
+The semaphore case likewise performs the same release and resume work on
+each iteration. The waiter has already run and blocked before sample 1;
+this is not the first launch of a new thread.
+
+The earlier supplied ELF/map places the context entry at `0x40808400`
+(RAM), but `TaktHalTrapDispatch` at `0x42003514`,
+`TaktOSSemGiveSlowPath` at `0x42004510`,
+`TaktQueueHandoffToReceiver` at `0x42004146`, and
+`TaktOSMutexUnlockSlowPath` at `0x42003a64` (flash). Benchmark workers and
+the KVB kernel adapter are also in flash. These addresses describe that
+earlier build, not the two-pass executable. The current linker rules still
+place ordinary `.text*`, including `.text.cold`, in flash.
+
+Instruction-fetch stalls are therefore a candidate. Espressif documents
+flash-cache timing variation in small benchmarks and using executable RAM
+to remove that fetch cost:
+[ESP32-C6 speed optimization](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-guides/performance/speed.html).
+This is a hypothesis for the observed first sample, not a measured cause.
+
+`Release_WakeIRAM` is a separate application build for that comparison:
+
+1. Keep the normal `Release` libraries for `TaktOS_RV32` and
+   `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
+2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
+   then clean and build the application.
+3. Flash its `ioc/Release_WakeIRAM/TaktOS_ESP32C6_KvbSuite.bin`.
+   The CPU description must include `wake IRAM diagnostic`.
+4. Capture the complete run and compare both passes against
+   `results/two-pass-flash.txt`. Return to `Release` for the normal build.
+
+The application linker fragment `ioc/wake_iram.ld` precedes the existing
+IOsonata device script. It places the linked TaktOS code, KVB kernel
+adapter, time-test code, RV32 cycle reader and linked compiler helpers in
+the existing IRAM region. Their read-only constants move with them. The
+existing HAL IRAM code and vector table share the same contiguous image,
+with the vector table first. IOsonata still defines the memory regions,
+supplies startup and performs the copy through its existing `__iram_*`
+symbols. The fragment adds no initialization routine or public API.
+
+GNU ld warns that IRAM/FLASH are declared later because the fragment must
+precede the device script. The device script then supplies their actual
+addresses and sizes. Region overflow and incorrect placement are link
+errors; assertions check the vector position, selected wake functions and
+that no existing IRAM input falls outside the startup copy.
+
+Both passes, their handshakes and their sample counts are unchanged. This
+is a code-placement experiment, not a change to the kernel algorithm.
+If the first-pass spike disappears, that supports flash-fetch cost as its
+source. A remaining spike requires further tracing; other interrupt code
+still runs from its ordinary locations. Neither outcome establishes a
+worst-case latency bound or makes the whole application cache-independent.
+
+The managed XML and linker placement/copy checks pass on the host. The
+diagnostic has not yet been built with the target toolchain or run on C6.
+
+## Remaining validation
 
 The generic RV32 QEMU regression covers archive linking, vector ownership,
 ordinary ISR wakeups and timed waits. The board result establishes the
