@@ -214,8 +214,8 @@ extern "C" {
  * must be set explicitly to the SYSTEM_CPU_INTR_FROM_CPU_0 register):
  * @code
  *     TaktOSCfg_t cfg = {
- *         .KernClockHz = 16000000u,
- *         .SoftIntAddr = 0x600C0014u,
+ *         .KernClockHz = 160000000u,
+ *         .SoftIntAddr = 0x600C0028u,
  *     };
  *     TaktOSInit(&cfg);
  *     TaktOSStart();

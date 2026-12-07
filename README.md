@@ -44,7 +44,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 ^2 RV32 has no hardware exception frame push, so save/restore of x1-x31 + mepc + mstatus is a structural cost shared by all RTOSes on RV32. See `RISCV/README.md`.
 
-**RISC-V RV32 status (May 2026):** The `RISCV/rv32/` arch lib (`libTaktOS_RV32.a`) is the first deliverable RISC-V port. It builds for `rv32imac_zicsr / ilp32` and ships weak CLINT-based defaults for `TaktOSTickInit` and `TaktHalTrapDispatch` in `RISCV/rv32/src/TaktKernelRiscv.cpp`. Chips outside the standard CLINT layout (ESP32-C3 in particular) override both functions with strong defs. The file structure mirrors the ARM ports. On-target validation, December 2026: the KVB suite passes 12 of 12 on the ESP32-C6 (`KVB/Targets/ESP32C6`, chip-data CLINT variant). The weak CLINT defaults and the CLIC variant have not run on silicon, and Thread-Metric has not run on RV32. The legacy `RISCV/esp32c3/` tree is design-sketch only and is not built. Treat ARM as the production target and RV32 as bring-up.
+**RISC-V RV32 status (May 2026):** The `RISCV/rv32/` arch lib (`libTaktOS_RV32.a`) is the first deliverable RISC-V port. It builds for `rv32imac_zicsr / ilp32` and ships weak CLINT-based defaults for `TaktOSTickInit` and `TaktHalTrapDispatch` in `RISCV/rv32/src/TaktKernelRiscv.cpp`. Chips outside the standard CLINT layout override the existing tick hook in their HAL/application. ESP32-C3 uses the same RV32 sources in the `Debug_imc` / `Release_imc` configurations, with IOsonata providing tick setup and software-interrupt routing. The file structure mirrors the ARM ports. On-target validation, December 2026: the KVB suite passes 12 of 12 on the ESP32-C6 (`KVB/Targets/ESP32C6`, chip-data CLINT variant). The weak CLINT defaults and the CLIC variant have not run on silicon, and Thread-Metric has not run on RV32. The duplicated C3 port has been removed; C3 hardware validation is pending. Treat ARM as the production target and RV32 as bring-up.
 
 ---
 
@@ -201,7 +201,7 @@ TaktOS/
 |   |   +-- src/TaktKernelRiscv.cpp   # stack init + weak CLINT tick / trap dispatch
 |   |   +-- include/port_rv32.h       # 144 B integer frame, including mcause and padding
 |   |   +-- ioc/                     # Debug + Release configurations
-|   +-- esp32c3/              # unsupported sketch used by legacy Thread-Metric projects
+|   +-- esp32c3/              # migration pointer to the shared RV32 port
 +-- src/
 |   +-- taktos.cpp            # scheduler, init
 |   +-- taktos_sem.cpp        # semaphore slow paths

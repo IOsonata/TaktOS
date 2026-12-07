@@ -10,6 +10,12 @@ The compiler prefix defaults to `riscv64-unknown-elf-`; override it through
 startup and test code against it. Newlib supplies declarations; small
 freestanding routines supply the required C functions. No HAL is needed.
 
+To exercise the C3 instruction set, build with `RISCV_ARCH=rv32imc_zicsr`
+and run QEMU with `-cpu rv32,a=false,zawrs=false`. Use
+`CPPFLAGS=-DTAKT_INLINE_OPTIMIZATION` for the inline build. Normal and inline
+IMC runs each pass 6,077 checks with zero failures. These runs validate the
+shared RV32 code, not C3 peripheral hardware.
+
 The board owns mtvec and the vector table. Software interrupts enter the
 kernel's complete context handler; the standard CLINT timer vector enters
 `TaktArchTrapEntry`. An ordinary compiler-generated C machine interrupt

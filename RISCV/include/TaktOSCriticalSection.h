@@ -10,9 +10,10 @@ g_TaktSoftIntReg. TaktOSInit obtains the register address from SoftIntAddr
 and the trigger value from g_TaktSoftIntTrigVal. The architecture archive
 contains no chip initialization.
 
-No vendor HAL is referenced here.  The arch library compiles standalone
-and the user's application supplies the address from its board / chip
-configuration when calling TaktOSInit().
+No vendor HAL is referenced here. The arch library compiles standalone.
+The application supplies SoftIntAddr when calling TaktOSInit(), or the HAL
+resolves the default in its existing TaktOSTickInit override before the
+first thread runs.
 
 @author Nguyen Hoan Hoang
 @date   Apr. 2026

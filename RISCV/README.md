@@ -23,7 +23,7 @@ The existing port functions provide the integration points:
   and ISR detection mode. `HandlerBaseAddr` does not relocate RV32 vectors.
 - `TaktOSTickInit`: the weak default uses the standard hart-0 CLINT layout,
   with `KernClockHz` equal to the MTIME frequency. Other timer layouts use
-  an application definition that initializes one scheduler tick source.
+  a HAL/application definition that initializes one scheduler tick source.
 - `TaktHalTrapDispatch`: the weak default acknowledges software interrupt
   ID 3 and returns 1 to request the context swap. If the default CLINT tick
   was initialized, ID 7 advances its compare and calls the kernel tick.
@@ -99,8 +99,10 @@ The C6 uses non-nesting handlers. R9A02 timer routing and nested CLIC
 operation still require their own hardware validation. FP variants are
 not covered by the integer RV32 regression or the C6 board run.
 
-The old `esp32c3` directory is an experimental sketch used by the legacy
-ESP32C3_RAM Thread-Metric projects. It is outside the supported RV32 library
-and has not been migrated to HAL-owned startup and interrupt routing. It
-does not establish ESP32-C3 or ESP32-C6 support. Wake tracing uses mcycle;
-leave it disabled on ESP32-C6, which uses a vendor cycle counter.
+ESP32-C3 uses the same RV32 sources with the `Debug_imc` / `Release_imc`
+configurations. Its IOsonata MCU library implements the existing tick hook
+and routes FROM_CPU0 to the generic software-interrupt entry. See
+[C3 integration](README_esp32c3.md). The duplicated C3 kernel port has been
+removed; the legacy RAM Thread-Metric application scaffolding remains
+unsupported. Wake tracing uses mcycle; leave it disabled on ESP32-C6,
+which uses a vendor cycle counter.

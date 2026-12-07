@@ -1,30 +1,10 @@
-# ESP32-C3 RAM bring-up notes
+# Legacy ESP32-C3 RAM Thread-Metric experiment
 
-This target is intentionally a **RAM-loaded JTAG/OpenOCD bring-up** target.
-It is meant to get the Thread-Metric harness alive before you solve the full
-ESP32-C3 image/bootloader flow.
+This unvalidated JTAG bring-up project is not a runnable C3 integration.
+Its linked kernel sources now use the shared RV32 implementation. Its local
+startup, console and benchmark adapter predate the current IOsonata port
+and still need migration. Changing kernel links does not validate them.
 
-## Assumptions
-- `riscv32-esp-elf-*` toolchain
-- ESP-IDF ROM linker scripts are available on the linker search path:
-  - `esp32c3.rom.ld`
-  - `esp32c3.rom.api.ld`
-- ELF is loaded directly to RAM by debugger / OpenOCD
-
-## What works in this pack
-- `_start`
-- stack / gp / mtvec setup
-- `.bss` clear
-- ROM-backed console output
-- benchmark project structure
-
-## What you still need for a full TaktOS port
-- `TaktOSStackInit()` for ESP32-C3/RISC-V
-- `TaktOSStartFirst()`
-- tick source init and ISR routing
-- context switch path from your trap/interrupt handler into TaktOS
-
-## Why default CPU clock is 80 MHz here
-ESP32-C3 ROM / APB defaults in Espressif headers are 80 MHz. Keep the benchmark
-accurate until you add your own clock-init path and then update
-`TM_ESP32C3_CORE_CLOCK_HZ`.
+Use the IOsonata ESP32C3 `UartPrbsTxTestTaktOS` project to exercise the
+current C3 integration with the unchanged shared UART example. See
+[TaktOS C3 integration](../../../../RISCV/README_esp32c3.md).
