@@ -133,26 +133,48 @@ This is a hypothesis for the observed first sample, not a measured cause.
 1. Keep the normal `Release` libraries for `TaktOS_RV32` and
    `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
 2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
-   then clean and build the application.
+   then clean and build the application. Python 3 must be on the build
+   PATH. The post-build step must report `Wake IRAM check: PASS` before
+   flashing; it creates the `.bin` only after validating the final ELF.
 3. Flash its `ioc/Release_WakeIRAM/TaktOS_ESP32C6_KvbSuite.bin`.
    The CPU description must include `wake IRAM diagnostic`.
 4. Capture the complete run and compare both passes against
    `results/two-pass-flash.txt`. Return to `Release` for the normal build.
 
-The application linker fragment `ioc/wake_iram.ld` precedes the existing
-IOsonata device script. It places the linked TaktOS code, KVB kernel
+The application uses three linker scripts in this order:
+
+1. `ioc/wake_iram.ld`
+2. The existing IOsonata `gcc_esp32c6.ld`
+3. `ioc/wake_iram_symbols.ld`
+
+The placement fragment puts the linked TaktOS code, KVB kernel
 adapter, time-test code, RV32 cycle reader and linked compiler helpers in
 the existing IRAM region. Their read-only constants move with them. The
 existing HAL IRAM code and vector table share the same contiguous image,
 with the vector table first. IOsonata still defines the memory regions,
 supplies startup and performs the copy through its existing `__iram_*`
-symbols. The fragment adds no initialization routine or public API.
+symbols. The final fragment defines those copy symbols after the HAL's
+defaults. Neither fragment adds an initialization routine or public API.
+
+The first diagnostic ELF exposed a zero-byte startup copy: its RAM image
+occupied `0x40808000..0x4080dd24`, but both `__iram_start__` and
+`__iram_end__` resolved to `0x4080de00`. The original single fragment
+defined the symbols before the HAL script. A reference-bearing object
+before the scripts reproduced this failure with the RV32 linker: the HAL
+defaults won, despite a successful link. Defining the copy symbols last
+corrects that case.
 
 GNU ld warns that IRAM/FLASH are declared later because the fragment must
 precede the device script. The device script then supplies their actual
 addresses and sizes. Region overflow and incorrect placement are link
 errors; assertions check the vector position, selected wake functions and
-that no existing IRAM input falls outside the startup copy.
+that no existing IRAM input falls outside the startup copy. The post-build
+`ioc/check_wake_iram.py` independently checks the finished ELF's copy
+symbols against the section and load segment, plus the reset entry,
+direct-boot header, vector and wake-code placement. It then runs objcopy
+and verifies the resulting binary contains the RAM payload. A failed check
+removes the diagnostic `.bin`, including an old image from a prior build.
+The checker uses only Python's standard library.
 
 Both passes, their handshakes and their sample counts are unchanged. This
 is a code-placement experiment, not a change to the kernel algorithm.
@@ -161,8 +183,20 @@ source. A remaining spike requires further tracing; other interrupt code
 still runs from its ordinary locations. Neither outcome establishes a
 worst-case latency bound or makes the whole application cache-independent.
 
-The managed XML and linker placement/copy checks pass on the host. The
-diagnostic has not yet been built with the target toolchain or run on C6.
+The regression uses the real IOsonata linker scripts and RV32 assembly
+fixtures, including a startup object before the script arguments:
+
+```sh
+python3 tests/test_wake_iram_link.py --iosonata-root /path/to/IOsonata
+```
+
+It requires RISC-V binutils on PATH; use `--toolchain-prefix` to select
+another installation. With GNU RISC-V ld 2.44, the original order links
+successfully but fails the ELF check; the corrected order passes copy
+symbol, binary payload and managed-project checks. The supplied failing
+diagnostic ELF is also rejected by the checker. These are link checks,
+not a firmware execution test. A clean diagnostic rebuild and C6 board
+rerun are still required.
 
 ## Remaining validation
 
