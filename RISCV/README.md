@@ -104,5 +104,5 @@ configurations. Its IOsonata MCU library implements the existing tick hook
 and routes FROM_CPU0 to the generic software-interrupt entry. See
 [C3 integration](README_esp32c3.md). The duplicated C3 kernel port has been
 removed; the legacy RAM Thread-Metric application scaffolding remains
-unsupported. Wake tracing uses mcycle; leave it disabled on ESP32-C6,
-which uses a vendor cycle counter.
+unsupported. Wake tracing uses mcycle; leave it disabled on ESP32-C3/C6,
+which use a vendor cycle counter.

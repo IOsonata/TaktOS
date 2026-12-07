@@ -10,6 +10,11 @@ with matching Debug or Release configurations. Place TaktOS and IOsonata
 beside each other. The example links the corresponding `_imc` TaktOS
 archive and compiles `exemples/uart/uart_prbs_tx_taktos.cpp` unchanged.
 
+The [C3 KVB project](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md)
+uses the same archives and the shared KVB test sources. Its separate
+benchmark interrupt probe uses FROM_CPU1; scheduler initialization stays
+in IOsonata. The console is UART0 at 1,000,000 baud.
+
 IOsonata owns reset, clocks, vectors, interrupt routing and timer devices.
 Its existing `TaktOSTickInit` override selects TIMG0 through `TimerInit`
 and a continuous trigger. The callback calls `TaktKernelTickHandler`.
@@ -32,7 +37,9 @@ and adapters and are not runnable examples of this integration.
 
 ## Validation
 
-Command-line Debug/Release compile and link checks use the existing IOsonata
-startup and drivers in a separate archive. Hardware validation remains
-pending. The generic RV32 QEMU regression tests scheduling and interrupt
+Command-line Debug/Release compile and link checks for UART and KVB use the
+existing IOsonata startup and drivers in a separate archive. The maintainer
+reports the preceding C3 integration built successfully. KVB's IOcomposer
+build and hardware validation remain pending. The generic RV32 QEMU
+regression tests scheduling and interrupt
 context on the IMC ISA; it does not emulate C3 timers or interrupt routing.
