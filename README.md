@@ -199,9 +199,9 @@ TaktOS/
 |   +-- rv32/                 # RV32IMAC arch lib - libTaktOS_RV32.a
 |   |   +-- src/ctx_switch.S          # SAFETY BOUNDARY - trap save/restore (rv32imac_zicsr)
 |   |   +-- src/TaktKernelRiscv.cpp   # stack init + weak CLINT tick / trap dispatch
-|   |   +-- include/port_rv32.h       # 32-word (128 B) frame layout (30 GP regs + mepc + mstatus)
+|   |   +-- include/port_rv32.h       # 144 B integer frame, including mcause and padding
 |   |   +-- ioc/                     # Debug + Release configurations
-|   +-- esp32c3/              # design sketch for non-CLINT RV32; not built
+|   +-- esp32c3/              # unsupported sketch used by legacy Thread-Metric projects
 +-- src/
 |   +-- taktos.cpp            # scheduler, init
 |   +-- taktos_sem.cpp        # semaphore slow paths
@@ -422,8 +422,8 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] C11/C17 `<threads.h>` draft (`include/threads.h`, `src/std/threads.cpp`)
 - [x] KVB suite TaktOS / FreeRTOS / ThreadX / Zephyr on nRF52832 and nRF54L15; 3-way on STM32F0308
 - [x] Thread-Metric TM1/TM2/TM3/TM6/TM7/TM8/TM9 - all four kernels on nRF52832 and nRF54L15
-- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - compile-tested, CLINT-based weak defaults, ESP32-C3 strong-def path
-- [x] Earlier RISC-V RV32 KVB implementation on ESP32-C6 (12 of 12); revised Timer integration awaits hardware validation
+- [x] RISC-V RV32IMAC arch lib (`libTaktOS_RV32.a`) - HAL-independent context switching, standard CLINT weak defaults and a QEMU integration regression
+- [x] ESP32-C6 integration using IOsonata startup, vectors and Timer - KVB 12 of 12 PASS in normal Release and the application RAM diagnostic; [board results](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)
 - [ ] RISC-V RV32 Thread-Metric on RV32 silicon; KVB on a standard CLINT chip and on the CLIC variant (R9A02G021)
 - [ ] RISC-V FP variants (`ilp32f`, `ilp32d`) - save/restore code is present in `ctx_switch.S` but not built or tested; enable when a target chip needs it
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)

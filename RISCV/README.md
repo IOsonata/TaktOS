@@ -90,10 +90,17 @@ integration and tests are compiled in the application project.
 
 `test/qemu_rv32` exercises a board-owned vector table, ordinary C machine
 interrupts, preserved mscratch, signals, queue operations and timed waits.
-It tests standard CLINT behavior and non-nesting MPP detection. MCU timer
-routing and nested CLIC operation still require hardware validation.
-The earlier C6 KVB hardware results do not validate this revised integration.
+It tests standard CLINT behavior and non-nesting MPP detection. The revised
+ESP32-C6 integration passes all 12 configured KVB tests using IOsonata's
+startup, vectors and Timer. Both normal Release and the application RAM
+diagnostic have board results; see the
+[C6 validation record](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md).
+The C6 uses non-nesting handlers. R9A02 timer routing and nested CLIC
+operation still require their own hardware validation. FP variants are
+not covered by the integer RV32 regression or the C6 board run.
 
-The old `esp32c3` directory is an experimental sketch, not the reusable RV32
-library or a reference for startup ownership. Wake tracing uses mcycle;
+The old `esp32c3` directory is an experimental sketch used by the legacy
+ESP32C3_RAM Thread-Metric projects. It is outside the supported RV32 library
+and has not been migrated to HAL-owned startup and interrupt routing. It
+does not establish ESP32-C3 or ESP32-C6 support. Wake tracing uses mcycle;
 leave it disabled on ESP32-C6, which uses a vendor cycle counter.

@@ -306,4 +306,3 @@ ordinary ISR wakeups and timed waits. The board result establishes the
 configured C6 integration's functional run; it does not establish a maximum
 latency guarantee or interrupt stack headroom. Stack high-water measurements
 remain to be collected.
-
