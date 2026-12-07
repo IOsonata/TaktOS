@@ -1,5 +1,6 @@
 // QEMU RV32 virt: library integration and scheduler regression.
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include "TaktOS.h"
 #include "TaktKernel.h"
@@ -163,9 +164,104 @@ extern "C" void Irq0_Handler(void)
 
 static void Sleep(uint32_t t) { TaktOSThreadSleepTicks(TaktOSCurrentThread(), t); }
 
+#if defined(__riscv_flen)
+#if __riscv_flen == 64
+typedef uint64_t FpWord_t;
+#else
+typedef uint32_t FpWord_t;
+#endif
+
+typedef struct {
+	const FpWord_t *Expected;
+	FpWord_t *Observed;
+	const volatile uint32_t *WaitFlag;
+	uint32_t Fcsr;
+	volatile uint32_t Ready;
+	volatile uint32_t Done;
+	uint32_t ObservedFcsr;
+} FpProbe_t;
+
+static_assert(offsetof(FpProbe_t, Expected) == 0u);
+static_assert(offsetof(FpProbe_t, Observed) == 4u);
+static_assert(offsetof(FpProbe_t, WaitFlag) == 8u);
+static_assert(offsetof(FpProbe_t, Fcsr) == 12u);
+static_assert(offsetof(FpProbe_t, Ready) == 16u);
+static_assert(offsetof(FpProbe_t, Done) == 20u);
+static_assert(offsetof(FpProbe_t, ObservedFcsr) == 24u);
+
+alignas(8) static FpWord_t s_Expected[2][32];
+alignas(8) static FpWord_t s_Observed[2][32];
+alignas(16) static uint8_t s_FpMem[2][TAKTOS_THREAD_MEM_SIZE(1536)];
+static FpProbe_t s_FpLow;
+static FpProbe_t s_FpHigh;
+
+extern "C" __attribute__((noreturn)) void FpContextProbe(void *);
+
+static void FpHighThread(void *)
+{
+	while (s_FpLow.Ready == 0u)
+	{
+		Sleep(1u);
+	}
+	FpContextProbe(&s_FpHigh);
+}
+
+static void CheckFpContext(void)
+{
+	hTaktOSThread_t high;
+	hTaktOSThread_t low;
+	unsigned int i;
+
+	for (i = 0; i < 32u; ++i)
+	{
+#if __riscv_flen == 64
+		s_Expected[0][i] = 0x3ff0000000000000ULL + i;
+		s_Expected[1][i] = 0x4008000000000000ULL + i;
+#else
+		s_Expected[0][i] = 0x3f800000u + i;
+		s_Expected[1][i] = 0x40400000u + i;
+#endif
+	}
+	s_FpLow = {s_Expected[0], s_Observed[0], &s_FpHigh.Done, 0x21u, 0u, 0u, 0u};
+	s_FpHigh = {s_Expected[1], s_Observed[1], nullptr, 0x43u, 0u, 0u, 0u};
+	high = TaktOSThreadCreate(s_FpMem[1], sizeof(s_FpMem[1]), FpHighThread, nullptr, 12u);
+	CHECK(high != nullptr);
+	low = TaktOSThreadCreate(s_FpMem[0], sizeof(s_FpMem[0]), FpContextProbe, &s_FpLow, 11u);
+	CHECK(low != nullptr);
+	for (i = 0; i < 10u && (s_FpHigh.Done == 0u || s_FpLow.Done == 0u); ++i)
+	{
+		Sleep(1u);
+	}
+	CHECK(s_FpHigh.Done == 1u && s_FpLow.Done == 1u);
+	if (s_FpHigh.Done != 1u || s_FpLow.Done != 1u)
+	{
+		puts_("done flags: "); putu(s_FpLow.Done); putc_(' '); putu(s_FpHigh.Done); putc_('\n');
+	}
+	for (i = 0; i < 32u; ++i)
+	{
+		if (s_Observed[0][i] != s_Expected[0][i])
+		{
+			puts_("FP low mismatch reg "); putu(i); putc_('\n');
+		}
+		CHECK(s_Observed[0][i] == s_Expected[0][i]);
+		if (s_Observed[1][i] != s_Expected[1][i])
+		{
+			puts_("FP high mismatch reg "); putu(i); putc_('\n');
+		}
+		CHECK(s_Observed[1][i] == s_Expected[1][i]);
+	}
+	CHECK(s_FpLow.ObservedFcsr == s_FpLow.Fcsr);
+	CHECK(s_FpHigh.ObservedFcsr == s_FpHigh.Fcsr);
+	puts_("FPU register and fcsr context checks complete\n");
+}
+#endif
+
 static void MainThread(void *)
 {
     puts_("TaktOS QEMU test start\n");
+#if defined(__riscv_flen)
+    CheckFpContext();
+#endif
 
     //--- 1. ISR -> thread signal wake, synchronous preemption --------------
     s_IsrMode = 0;

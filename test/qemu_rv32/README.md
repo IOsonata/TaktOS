@@ -31,3 +31,21 @@ queue waits, message priority ordering, and idle-thread timer wakeups.
 MPP-based ISR detection requires non-nesting handlers. This test does not
 validate nested CLIC operation or the INTMTX and CLIC target integration; those need
 runs on their target MCUs.
+
+## Floating-point variants
+
+The managed architecture projects use explicit ISA and ABI names. To
+exercise hardware floating-point context in QEMU, pass both the ISA and ABI:
+
+```sh
+RISCV_ARCH=rv32imafc_zicsr RISCV_ABI=ilp32f bash build.sh test-f.elf
+qemu-system-riscv32 -M virt -cpu rv32,f=true,d=false -bios none -nographic -kernel test-f.elf
+RISCV_ARCH=rv32imafdc_zicsr RISCV_ABI=ilp32d bash build.sh test-d.elf
+qemu-system-riscv32 -M virt -cpu rv32,f=true,d=true -bios none -nographic -kernel test-d.elf
+```
+
+The F and D tests enable the FPU at target startup, load distinct values
+into all 32 floating-point registers and fcsr in two threads, and verify
+their contents after timer-driven preemption. Each variant passes 6,146
+checks in QEMU. The integer IMC and IMAC variants each pass 6,077 checks.
+This does not validate FPU operation on MCU hardware.

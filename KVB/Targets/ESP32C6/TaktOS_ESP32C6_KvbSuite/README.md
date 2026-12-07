@@ -26,10 +26,11 @@ fresh hardware validation.
 
 ## Dependencies
 
-Build these in the same configuration (Debug or Release) first:
+Build these first, selecting Debug/Release for IOsonata and
+Debug_imac/Release_imac for TaktOS:
 
 - `IOsonata_ESP32C6`: `IOsonata/RISCV/Espressif/ESP32C/ESP32C6/lib/ioc`
-- `TaktOS_RV32_INTMTX`: `RISCV/rv32/intmtx/ioc` (rv32imac, the Debug and Release configurations)
+- `TaktOS_RV32_INTMTX`: `RISCV/rv32/intmtx/ioc` (rv32imac, Debug_imac and Release_imac)
 
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.
@@ -134,7 +135,7 @@ This is a hypothesis for the observed first sample, not a measured cause.
 
 `Release_WakeIRAM` is a separate application build for that comparison:
 
-1. Keep the normal `Release` libraries for `TaktOS_RV32_INTMTX` and
+1. Keep `Release_imac` for `TaktOS_RV32_INTMTX` and `Release` for
    `IOsonata_ESP32C6`; no diagnostic library rebuild is needed.
 2. Select `Release_WakeIRAM` for `TaktOS_ESP32C6_KvbSuite` in IOcomposer,
    then clean and build the application. Python 3 must be on the build

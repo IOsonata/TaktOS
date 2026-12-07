@@ -27,10 +27,11 @@ fresh hardware validation.
 
 ## Dependencies
 
-Build these in the same configuration (Debug or Release) first:
+Build these first, selecting Debug/Release for IOsonata and
+Debug_imac/Release_imac for TaktOS:
 
 - `IOsonata_R9A02G021`: `IOsonata/RISCV/Renesas/R9A02/R9A02G021/lib/ioc`
-- `TaktOS_RV32_CLIC`: `RISCV/rv32/clic/ioc` (rv32imac, the Debug and Release configurations)
+- `TaktOS_RV32_CLIC`: `RISCV/rv32/clic/ioc` (rv32imac, Debug_imac and Release_imac)
 
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.

@@ -16,10 +16,21 @@ hardware fallback. Missing required target data is a link error.
 | TaktOS_RV32_INTMTX | `rv32/intmtx/ioc` | SYSTIMER UNIT0 / COMP0 | ESP32-C3, ESP32-C6 |
 
 Each project builds the same RV32 kernel and context switch sources,
-selecting its own TaktKernelTick.cpp. Debug and Release select
-`rv32imac_zicsr` / `ilp32`; Debug_imc and Release_imc select
-`rv32imc_zicsr` / `ilp32` (C3 has no A extension). Build once per
-architecture, ISA/ABI and build configuration, not per MCU.
+selecting its architecture's TaktKernelTick.cpp. Use the explicit ISA
+suffix in every build configuration:
+
+| Debug | Release | ISA | ABI |
+| --- | --- | --- | --- |
+| Debug_imc | Release_imc | rv32imc_zicsr | ilp32 |
+| Debug_imac | Release_imac | rv32imac_zicsr | ilp32 |
+| Debug_imafc | Release_imafc | rv32imafc_zicsr | ilp32f |
+| Debug_imafdc | Release_imafdc | rv32imafdc_zicsr | ilp32d |
+
+The application and kernel archive must agree on floating-point ABI and
+context frame size. C3 uses IMC; C6 and R9A02 use IMAC. None requires F
+or D. Select hardware-FP builds only for a target with that extension,
+and enable the FPU during target startup before executing FP code.
+Build once per architecture, ISA/ABI and build configuration, not per MCU.
 
 ## Target interface
 
@@ -87,3 +98,9 @@ QEMU regression passes 6,077 checks with zero failures in both normal
 and inline RV32IMC builds; omitting the target-data provider fails at link
 time as intended. C6 wake-IRAM link regression passes. Hardware results
 remain pending.
+
+All 24 managed architecture configurations compile in a command-line
+cross-build using their ISA/ABI options (three architectures, four ISA
+variants, two build profiles). Hardware-FP variants pass the CLINT QEMU
+regression (6,146 checks each for F and D), including all FP registers and
+fcsr across preemption. There is no F/D MCU hardware validation yet.

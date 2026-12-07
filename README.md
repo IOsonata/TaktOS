@@ -323,7 +323,7 @@ If you prefer to manage toolchains yourself:
 
 The TaktOS kernel **builds to a static library**, one `.a` per architecture variant. Your firmware is a **separate application project** that links against that library. Nothing from the kernel is merged into your source tree - no `taktos_config.h` to edit, no kernel generator, no devicetree.
 
-Kernel library builds live under `ARM/<arch>/ioc/<config>/` for ARM and `RISCV/rv32/<architecture>/ioc/<config>/` for RV32. Example: `ARM/cm4/ioc/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/clint/ioc/Release/` builds `libTaktOS_RV32_CLINT.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `ioc/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
+Kernel library builds live under `ARM/<arch>/ioc/<config>/` for ARM and `RISCV/rv32/<architecture>/ioc/<config>/` for RV32. Example: `ARM/cm4/ioc/ReleaseFPU/` builds `libTaktOS_M4.a` (Cortex-M4 + FPU hard-float, size-optimized). `RISCV/rv32/clint/ioc/Release_imac/` builds `libTaktOS_RV32_CLINT.a` (`rv32imac_zicsr / ilp32`). Build by importing the relevant `ioc/` folder as an Eclipse project and hitting build; the `.a` lands in the configuration output folder.
 
 In your firmware's `.cproject` (or Makefile), link as:
 
@@ -332,7 +332,7 @@ In your firmware's `.cproject` (or Makefile), link as:
     -I .../include          # public API: TaktOS.h, TaktOSThread.h, ...
     -I .../ARM/include      # arch types: TAKTOS_THREAD_STACK_LAYOUT_OVERHEAD
 
-For RV32 substitute `RISCV/rv32/clint/ioc/Release` and `-lTaktOS_RV32_CLINT` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
+For RV32 substitute `RISCV/rv32/clint/ioc/Release_imac` and `-lTaktOS_RV32_CLINT` plus `-I .../RISCV/include` and `-I .../RISCV/rv32/include`.
 
 The Thread-Metric and KVB projects under `Benchmark/ThreadMetric/` and `KVB/Targets/` are worked examples of this model on multiple MCUs.
 
