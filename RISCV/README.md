@@ -53,9 +53,10 @@ TaktOS archive. Remove the obsolete TaktOS_RV32 project from the IDE
 workspace without deleting repository files. Import the new architecture
 project instead.
 
-The IOsonata installer library-discovery scripts currently look for
-RISCV/<core>/ioc, not RISCV/rv32/<architecture>/ioc. Import and build the
-new RV32 architecture libraries manually until discovery is updated.
+IOsonata installer library builders v2.4.3 discover
+`RISCV/rv32/<architecture>/ioc` on macOS, Linux and Windows. They build
+all eight named configurations and verify the expected archives. Manual
+IOcomposer builds remain available as described above.
 
 Check the managed project configuration and consumer references from the
 TaktOS repository:
