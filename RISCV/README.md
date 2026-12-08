@@ -11,7 +11,7 @@ hardware fallback. Missing required target data is a link error.
 
 | Library | IOcomposer project | Timer | Current target |
 | --- | --- | --- | --- |
-| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt |
+| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt; RP2350 Hazard3 core 0 (board test pending) |
 | TaktOS_RV32_CLIC | `rv32/clic/ioc` | MTIME / MTIMECMP | R9A02G021 |
 | TaktOS_RV32_INTMTX | `rv32/intmtx/ioc` | SYSTIMER UNIT0 / COMP0 | ESP32-C3, ESP32-C6 |
 
@@ -27,7 +27,7 @@ suffix in every build configuration:
 | Debug_imafdc | Release_imafdc | rv32imafdc_zicsr | ilp32d |
 
 The application and kernel archive must agree on floating-point ABI and
-context frame size. C3 uses IMC; C6 and R9A02 use IMAC. None requires F
+context frame size. C3 uses IMC; C6, R9A02 and RP2350 use IMAC. None requires F
 or D. Select hardware-FP builds only for a target with that extension,
 and enable the FPU during target startup before executing FP code.
 Build once per architecture, ISA/ABI and build configuration, not per MCU.
@@ -44,6 +44,7 @@ on TaktOS only:
 | ESP32-C3 | IOsonata_ESP32C3: Release | TaktOS_RV32_INTMTX: Release_imc | Release |
 | ESP32-C6 | IOsonata_ESP32C6: Release | TaktOS_RV32_INTMTX: Release_imac | Release |
 | R9A02G021 | IOsonata_R9A02G021: Release | TaktOS_RV32_CLIC: Release_imac | Release |
+| RP2350 Hazard3 | IOsonata_RP2350_RISCV: Release | TaktOS_RV32_CLINT: Release_imac | Release |
 
 For Debug use the corresponding Debug, Debug_imc or Debug_imac
 configurations. Build the MCU library and TaktOS library before the
@@ -181,3 +182,18 @@ See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
 [C6 KVB](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md),
 [R9A02 KVB](../KVB/Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md)
 and the [QEMU regression](../test/qemu_rv32/README.md).
+
+## RP2350 Hazard3 integration
+
+RP2350 core 0 uses the existing CLINT `Debug_imac` / `Release_imac`
+libraries without changes to the kernel or context frame. IOsonata supplies
+startup, a RAM vector table with weak MSIP/MTIP entries, and the existing
+required target data. SIO MTIME counts a 1 MHz crystal-derived reference;
+the core-local MTIMECMP drives machine timer IRQ 7. SIO software IRQ core 0
+uses distinct write-one set and clear bits in one register. TIMER0 and
+TIMER1 remain HAL peripherals. Ordinary ISRs must remain non-nesting.
+
+The [Pico 2 KVB project](../KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/README.md)
+uses the shared benchmark unchanged. IOsonata also supplies a managed
+project linking its shared UART PRBS TaktOS example. Hardware validation
+is pending; this does not add SMP or change RP2350's Arm integration.

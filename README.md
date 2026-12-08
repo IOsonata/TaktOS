@@ -339,6 +339,7 @@ For RV32, select the architecture first, then the ISA/ABI:
 | ESP32-C3 | `RISCV/rv32/intmtx/ioc` | `Debug_imc/libTaktOS_RV32_INTMTX.a` | `Release_imc/libTaktOS_RV32_INTMTX.a` |
 | ESP32-C6 | `RISCV/rv32/intmtx/ioc` | `Debug_imac/libTaktOS_RV32_INTMTX.a` | `Release_imac/libTaktOS_RV32_INTMTX.a` |
 | R9A02G021 | `RISCV/rv32/clic/ioc` | `Debug_imac/libTaktOS_RV32_CLIC.a` | `Release_imac/libTaktOS_RV32_CLIC.a` |
+| RP2350 Hazard3 core 0 | `RISCV/rv32/clint/ioc` | `Debug_imac/libTaktOS_RV32_CLINT.a` | `Release_imac/libTaktOS_RV32_CLINT.a` |
 | QEMU virt | `RISCV/rv32/clint/ioc` | Choose ISA suffix | Choose ISA suffix |
 
 Include `include`, `RISCV/include` and `RISCV/rv32/include` in the
