@@ -1,7 +1,7 @@
 # Pico 2 Hazard3 KVB
 
 Import `ioc/` into IOcomposer. This is a managed RISC-V application project
-using the shared KVB main, benchmark tests, IOsonata UART logging, RISC-V
+using the shared KVB main, benchmark tests, IOsonata UART or USB CDC logging, RISC-V
 cycle counter and TaktOS kernel adapter.
 
 Build the libraries first, matching the application's configuration:
@@ -16,6 +16,20 @@ Keep IOsonata, TaktOS and external as sibling directories. The target uses
 pico-sdk's RP2350 register headers. The managed build emits ELF, BIN and UF2;
 UF2 conversion uses `Tools/bin/picotool` under the IOcomposer installation.
 Copy the UF2 to the Pico 2 BOOTSEL drive.
+
+For USB, build the application in `Release_USB` with the Release IOsonata and
+`Release_imac` TaktOS libraries. Flash the UF2, then capture the native CDC
+port on macOS (substitute the port assigned to the board):
+
+```sh
+python3 -m serial.tools.miniterm --raw /dev/cu.usbmodem14101 115200 | tee pico2-kvb.log
+```
+
+Opening the port with DTR starts the run. The console prints
+`KVB USB console ready, starting kernel` before the scheduler starts. Keep
+the port open through `[KVB] SUMMARY` and `[KVB] END RUN`, then press
+Ctrl+] to quit miniterm. Reset the board to capture another complete run.
+The CDC console drains its transmit FIFO before each benchmark starts.
 
 UART0: GP0 TX, GP1 RX, common ground, 1,000,000 baud, 8-N-1, DMA enabled.
 The benchmark expects the startup default of 150 MHz throughout the run.

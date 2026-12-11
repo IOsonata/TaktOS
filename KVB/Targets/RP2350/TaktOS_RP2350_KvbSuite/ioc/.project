@@ -56,6 +56,11 @@
 			<locationURI>PARENT-3-PROJECT_LOC/src/kvb_platform_iosonata.cpp</locationURI>
 		</link>
 		<link>
+			<name>src/kvb_platform_usb_cdc.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-3-PROJECT_LOC/src/kvb_platform_usb_cdc.cpp</locationURI>
+		</link>
+		<link>
 			<name>src/kvb_default_tests.c</name>
 			<type>1</type>
 			<locationURI>PARENT-4-PROJECT_LOC/src/core/kvb_default_tests.c</locationURI>

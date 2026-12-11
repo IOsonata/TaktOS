@@ -23,6 +23,9 @@
 
 #include "board.h"            /* per-MCU: UART_TX_PORT/..., UART_DEVNO, ... */
 
+#ifdef KVB_USB_CDC
+bool KvbUsbConsoleInit(void);
+#else
 #ifndef KVB_UART_BAUD
 #define KVB_UART_BAUD       115200
 #endif
@@ -86,10 +89,15 @@ static void kvb_startup_delay_ms(uint32_t ms)
 #endif
     }
 }
-
+#endif
 
 int main(void)
 {
+#ifdef KVB_USB_CDC
+    if (!KvbUsbConsoleInit()) {
+        return 1;
+    }
+#else
     g_Uart.Init(s_UartCfg);
 
     /* Reset can leave partial bytes in the probe / USB-UART bridge.  Delay,
@@ -97,6 +105,7 @@ int main(void)
     kvb_startup_delay_ms(KVB_STARTUP_QUIET_MS);
     kvb_platform_log_write("\r\n\r\n", 4u);
     kvb_platform_log_flush();
+#endif
 
     /* kvb_kernel_start initialises the kernel under test, creates the
      * runner thread at KVB_PRIORITY_HIGHEST, and starts the scheduler.
