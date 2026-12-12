@@ -34,6 +34,11 @@
 #define KVB_QUEUE_MESSAGE_SIZE  16u
 #define KVB_LOG_BUFFER_SIZE     192u
 
+#define KVB_USE_SYSLOG          1
+#ifndef KVB_USB_CDC
+#define KVB_LOG_REPLAY          1
+#endif
+
 #define UARTFIFOSIZE            CFIFO_MEMSIZE(256)
 
 #define KVB_MAX_REGISTERED_TESTS 16u

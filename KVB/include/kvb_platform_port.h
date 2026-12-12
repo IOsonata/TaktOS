@@ -24,6 +24,9 @@ const char *kvb_platform_irq_probe_name(void);
 
 void kvb_platform_log_write(const char *data, size_t len);
 void kvb_platform_log_flush(void);
+#ifdef KVB_LOG_REPLAY
+void kvb_platform_log_poll(void);
+#endif
 
 const char *kvb_platform_board_name(void);
 const char *kvb_platform_cpu_name(void);

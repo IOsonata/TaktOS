@@ -23,6 +23,10 @@
 
 #include "board.h"            /* per-MCU: UART_TX_PORT/..., UART_DEVNO, ... */
 
+#ifdef KVB_USE_SYSLOG
+bool KvbLogInit(void);
+#endif
+
 #ifdef KVB_USB_CDC
 bool KvbUsbConsoleInit(void);
 #else
@@ -93,12 +97,25 @@ static void kvb_startup_delay_ms(uint32_t ms)
 
 int main(void)
 {
+#ifdef KVB_USE_SYSLOG
+	if (!KvbLogInit())
+	{
+		return 1;
+	}
+#endif
 #ifdef KVB_USB_CDC
     if (!KvbUsbConsoleInit()) {
         return 1;
     }
 #else
+#ifdef KVB_USE_SYSLOG
+	if (!g_Uart.Init(s_UartCfg))
+	{
+		return 1;
+	}
+#else
     g_Uart.Init(s_UartCfg);
+#endif
 
     /* Reset can leave partial bytes in the probe / USB-UART bridge.  Delay,
      * emit only line separators, and drain before the first [KVB] record. */

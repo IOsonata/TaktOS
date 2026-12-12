@@ -25,13 +25,30 @@ port on macOS (substitute the port assigned to the board):
 python3 -m serial.tools.miniterm --raw /dev/cu.usbmodem14101 115200 | tee pico2-kvb.log
 ```
 
-Opening the port with DTR starts the run. The console prints
-`KVB USB console ready, starting kernel` before the scheduler starts. Keep
-the port open through `[KVB] SUMMARY` and `[KVB] END RUN`, then press
-Ctrl+] to quit miniterm. Reset the board to capture another complete run.
-The CDC console drains its transmit FIFO before each benchmark starts.
+Wait for `Press Enter to start KVB`, then press Enter once. A probe that
+only asserts DTR cannot start the kernel. If the terminal missed the prompt,
+Enter still works. An automated capture should assert DTR and send CR or LF
+once it is reading. The console prints `KVB USB console ready, starting kernel`
+before the scheduler starts. Capture from `[KVB] BEGIN RUN` through
+`[KVB] SUMMARY` and `[KVB] END RUN`, then press Ctrl+] to quit miniterm.
+Reset the board for another run.
 
-UART0: GP0 TX, GP1 RX, common ground, 1,000,000 baud, 8-N-1, DMA enabled.
+USB and UART use buffered IOsonata SysLog. The runner flushes each batch
+before the next measurement. If DTR drops, the next USB flush waits for the
+port to reopen. Keep the cable connected throughout the run. Data already
+sent to the host is not replayed over USB.
+
+UART0 uses GP0 TX, GP1 RX, common ground, 1,000,000 baud, 8-N-1 and DMA.
+The UART builds start automatically and print live. With the adapter's TX
+wired to GP1, press Enter to replay the log from RAM after the run. An Enter
+received during the run is serviced after the summary and END RUN. For timing
+measurements, avoid sending input during the tests. Each new request replays
+the same run until reset. A TX-only connection requires capture before reset.
+
+The UART history reserves 60,672 bytes for 16 tests with up to 16 metrics
+each, including metadata and the summary. A replay reports truncation if
+the output exceeds that space. The USB build omits this buffer.
+
 The benchmark expects the startup default of 150 MHz throughout the run.
 Its elapsed time and cycle measurements use `mcycle`; the scheduler tick
 is independently clocked from SIO MTIME at 1 MHz, with a 1 kHz tick rate.

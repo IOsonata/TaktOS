@@ -1,4 +1,4 @@
-// IOsonata USB CDC output for the KVB runner. Opening the port starts the run.
+// IOsonata USB CDC output for the KVB runner. Wait for the terminal before starting.
 #include "app_evt_handler.h"
 #include "coredev/interrupt.h"
 #include "usb/usbd_cdc.h"
@@ -40,47 +40,59 @@ static void KvbUsbProcess(void)
 	AppEvtHandlerExec();
 }
 
+DevIntrf_t *KvbUsbConsoleWait(void)
+{
+	do
+	{
+		KvbUsbProcess();
+	} while (!s_Cdc.IsPortOpen());
+
+	return s_Cdc.Data();
+}
+
 bool KvbUsbConsoleInit(void)
 {
+	static const char prompt[] = "Press Enter to start KVB\r\n";
 	static const char banner[] = "KVB USB console ready, starting kernel\r\n";
+	uint8_t input[USB_CTRLR_PKT_LEN_MAX(0, BULK)];
+	int sent = 0;
+	int n;
+	int count;
+	int i;
 
 	if (!AppEvtHandlerInit(s_Events, sizeof(s_Events)) ||
 		!UsbInit(&s_UsbCfg) || !s_Cdc.Init(s_CdcCfg) || !UsbEnable(0))
 	{
 		return false;
 	}
-	while (!s_Cdc.IsPortOpen())
+
+	// A host can assert DTR before a terminal is reading the port.
+	// Consume complete CDC packets, ignoring input while DTR is low.
+	for (;;)
 	{
 		KvbUsbProcess();
-	}
-	kvb_platform_log_write(banner, sizeof(banner) - 1);
-	kvb_platform_log_flush();
-	return true;
-}
-
-void kvb_platform_log_write(const char *data, size_t len)
-{
-	int sent;
-
-	while (len > 0 && s_Cdc.IsPortOpen())
-	{
-		KvbUsbProcess();
-		// KVB passes one formatted line or its newline per call.
-		sent = s_Cdc.Tx(0, (const uint8_t *)data, (int)len);
-		if (sent < 0)
+		count = s_Cdc.Rx(0, input, sizeof(input));
+		if (!s_Cdc.IsPortOpen())
 		{
-			return;
+			sent = 0;
+			continue;
 		}
-		data += sent;
-		len -= sent;
-	}
-}
-
-void kvb_platform_log_flush(void)
-{
-	// The byte FIFO releases bytes on the endpoint completion interrupt.
-	while (s_Cdc.IsPortOpen() && !DeviceIntrfWaitTxComplete(s_Cdc.Data(), 1))
-	{
-		KvbUsbProcess();
+		if (sent < (int)sizeof(prompt) - 1)
+		{
+			n = s_Cdc.Tx(0, (const uint8_t *)prompt + sent, sizeof(prompt) - 1 - sent);
+			if (n > 0)
+			{
+				sent += n;
+			}
+		}
+		for (i = 0; i < count; ++i)
+		{
+			if (input[i] == '\r' || input[i] == '\n')
+			{
+				kvb_platform_log_write(banner, sizeof(banner) - 1);
+				kvb_platform_log_flush();
+				return true;
+			}
+		}
 	}
 }
