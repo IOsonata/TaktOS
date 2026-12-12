@@ -1,24 +1,35 @@
-# Pico 2 Hazard3 KVB
+# Pico 2 Hazard3 KVB (RP235xA)
 
 Import `ioc/` into IOcomposer. This is a managed RISC-V application project
 using the shared KVB main, benchmark tests, IOsonata UART or USB CDC logging, RISC-V
 cycle counter and TaktOS kernel adapter.
 
-Build the libraries first, matching the application's configuration:
+For Pico 2 (RP2350A), keep the existing `TaktOS_RP2350_KvbSuite` project.
+It uses `IOsonata_RP235xA_RISCV` and `PICO_RP2350A=1`. For RP2350B or
+RP2354B, import the [RP235xB project](../TaktOS_RP235xB_KvbSuite/README.md)
+instead. Both projects use the same KVB sources and RV32IMAC kernel.
 
-| Project | Debug | Release |
-|---|---|---|
-| `IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc` | `Debug` | `Release` |
-| `TaktOS/RISCV/rv32/clint/ioc` | `Debug_imac` | `Release_imac` |
-| `TaktOS/KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/ioc` | `Debug` | `Release` |
+Build the libraries first. For an existing workspace, import the new
+package library and clean the application before rebuilding.
+
+| Project | Debug | Release | Release_USB |
+|---|---|---|---|
+| `IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc` | `Debug` | `Release` | `Release` |
+| `TaktOS/RISCV/rv32/clint/ioc` | `Debug_imac` | `Release_imac` | `Release_imac` |
+| `TaktOS/KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/ioc` | `Debug` | `Release` | `Release_USB` |
+
+Both package libraries use the scripts in `IOsonata/RISCV/RPI/RP23/ldscript`.
+The default `gcc_rp2350_riscv.ld` assumes 4 MiB external flash. For RP2354A/B
+select `gcc_rp2354_riscv.ld` (2 MiB) under the application linker settings.
+Keep the same package library. On a custom board check the 12 MHz crystal,
+pin map and board name before recording results.
 
 Keep IOsonata, TaktOS and external as sibling directories. The target uses
 pico-sdk's RP2350 register headers. The managed build emits ELF, BIN and UF2;
 UF2 conversion uses `Tools/bin/picotool` under the IOcomposer installation.
 Copy the UF2 to the Pico 2 BOOTSEL drive.
 
-For USB, build the application in `Release_USB` with the Release IOsonata and
-`Release_imac` TaktOS libraries. Flash the UF2, then capture the native CDC
+For USB, flash the `Release_USB` UF2, then capture the native CDC
 port on macOS (substitute the port assigned to the board):
 
 ```sh
@@ -70,34 +81,33 @@ Scope: Hazard3 core 0, RV32IMAC/ILP32, non-nesting peripheral interrupts.
 
 ## Pico 2 hardware results, 2026-12-12
 
-The Hazard3 `Release_USB` run at 150 MHz reached `[KVB] END RUN` over
-USB CDC. KVB reported 12 passes out of 12, with zero failures, unsupported,
-skipped or invalid tests. The captured excerpt starts during the mutex tests
-and contains nine complete individual results and the suite summary.
+The [complete USB CDC log](results/2026-12-12-release-usb.txt) from Pico 2
+(RP2350A, 150 MHz) contains all 12 individual results and the summary:
+12 passed, zero failed, unsupported, skipped or invalid. This run predates
+the IOsonata package split.
 
 The TIMER0 alarm 0 interrupt probe completed 64 samples with zero trigger
-or ISR errors. The average ISR-to-thread latency was 393 cycles (2.62 us).
-The average from software trigger to thread was 1,237 cycles (8.25 us),
-including alarm setup and HAL dispatch. The longest was 10,292 cycles
-(68.61 us) on the first sample.
+or ISR errors. The average ISR-to-thread latency was 371 cycles (2.47 us).
+The average from software trigger to thread was 1,204 cycles (8.03 us),
+including alarm setup and HAL dispatch. The longest was 10,617 cycles
+(70.78 us) on the first sample.
 
 The sleep test matched the requested kernel tick counts in all 80 samples.
 The separate jitter test measured all 28 intervals shorter than their nominal
-durations. The largest difference was 41 us for a one-tick request.
+durations. The largest difference was 39 us for a one-tick request.
 
-## Build validation, 2026-12-08
+## Build validation, 2026-12-12
 
-- Eclipse managed Debug and Release builds pass using xPack RISC-V GCC
-  15.2.0 and matching precompiled libraries. Both generate ELF/BIN/UF2.
-- IOsonata's linked-image check verifies all 16 fixed-width vector jumps,
-  the strong kernel MSIP/MTIP destinations, RP2350 target data and the
-  RISC-V boot block in both builds. The shared executable-RAM linker
-  layout retains its RWX load-segment warning.
-- The unchanged CLINT RV32IMAC QEMU regression passes 6,077 checks, zero
-  failures. Omitting target data fails the link as required.
-- The managed configuration checker passes 24 architecture configurations
-  and 58 consumer library references across TaktOS and IOsonata.
+- Eclipse managed Debug, Release and Release_USB builds with xPack RISC-V
+  GCC 15.2.0 produced ELF, BIN and UF2 for both packages with each flash
+  script. Link maps confirmed the selected package, flash size and matching
+  CLINT profile for all 12 builds.
+- IOsonata's linked-image check verified the RISC-V boot block, all 16
+  vector jumps, kernel MSIP/MTIP entries and CLINT target data in each ELF.
+  The executable RAM segment still produces the existing RWX linker warning.
+- The managed configuration checker passed 24 architecture configurations
+  and 70 consumer library references across TaktOS and IOsonata.
 
-No portable kernel or architecture-library source changed, so this work
-adds no kernel branch or context-save path requiring new MC/DC coverage.
-These checks do not constitute formal MC/DC or Pico 2 hardware validation.
+The earlier CLINT RV32IMAC QEMU regression passed 6,077 checks. Omitting
+the target data failed the link as required. No new board run or formal
+MC/DC coverage is claimed for the package change.

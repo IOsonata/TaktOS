@@ -1,4 +1,4 @@
-/* Pico 2 Hazard3 identification and IRQ probe, independent of the kernel.
+/* RP235x Hazard3 identification and IRQ probe, independent of the kernel.
  * The probe reserves TIMER0 alarm 0 through the normal IOsonata timer API.
  * Its counter is stopped at the driver level; INTF forces each single-shot
  * callback without waiting for a deadline. The scheduler uses SIO MTIME.
@@ -8,6 +8,16 @@
 #include "rp2.h"
 #include "hardware/regs/timer.h"
 #include "kvb_platform_port.h"
+
+#ifndef PICO_RP2350A
+#error "Select the RP235xA or RP235xB package to match the IOsonata library"
+#elif PICO_RP2350A
+#define KVB_RP_BOARD "Raspberry Pi Pico 2"
+#define KVB_RP_PACKAGE "RP235xA"
+#else
+#define KVB_RP_BOARD "RP235xB"
+#define KVB_RP_PACKAGE "RP235xB"
+#endif
 
 static TimerDev_t s_ProbeTimer;
 static KvbPlatformIrqHandler s_ProbeHandler;
@@ -90,12 +100,12 @@ const char *kvb_platform_irq_probe_name(void)
 
 const char *kvb_platform_board_name(void)
 {
-	return "Raspberry Pi Pico 2";
+	return KVB_RP_BOARD;
 }
 
 const char *kvb_platform_cpu_name(void)
 {
-	return "Hazard3 RV32IMAC @ 150 MHz (RP2350 core 0)";
+	return "Hazard3 RV32IMAC @ 150 MHz (" KVB_RP_PACKAGE " core 0)";
 }
 
 const char *kvb_platform_timing_source(void)

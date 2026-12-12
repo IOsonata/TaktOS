@@ -1,6 +1,6 @@
 /**-------------------------------------------------------------------------
- * @file    kvb_config_r9a02g021.h
- * @brief   KVB build configuration for the Pico 2 Hazard3.
+ * @file    kvb_config_rp2350.h
+ * @brief   KVB build configuration for RP235x Hazard3 core 0.
  *
  * Forced into every TU with -include in the Eclipse project settings, so
  * its values land before the #ifndef guarded defaults of include/kvb_config.h.

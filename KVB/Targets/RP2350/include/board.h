@@ -1,4 +1,4 @@
-// Pico 2 Hazard3: UART0 GP0 TX / GP1 RX, 1 Mbaud, 8N1.
+// RP235xA/B Hazard3: UART0 GP0 TX / GP1 RX, 1 Mbaud, 8N1.
 #ifndef KVB_RP2350_BOARD_H
 #define KVB_RP2350_BOARD_H
 

@@ -66,8 +66,10 @@ Initial platform focus:
 
 RISC-V managed projects are available for
 [ESP32-C3](Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
-[ESP32-C6](Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md) and
-[R9A02G021](Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md).
+[ESP32-C6](Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md),
+[R9A02G021](Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md),
+[RP235xA (Pico 2)](Targets/RP2350/TaktOS_RP2350_KvbSuite/README.md) and
+[RP235xB](Targets/RP2350/TaktOS_RP235xB_KvbSuite/README.md).
 Each target's README records its build requirements and validation status.
 
 Future platform targets may include Cortex-A, x86/x64, POSIX-hosted kernels, and simulator-based test targets.

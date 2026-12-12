@@ -133,6 +133,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
@@ -155,6 +156,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
@@ -321,6 +323,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
@@ -343,6 +346,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
@@ -511,6 +515,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
@@ -533,6 +538,7 @@
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
