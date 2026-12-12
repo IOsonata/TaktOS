@@ -46,7 +46,7 @@
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.1321394713.rp2350" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.1532653030.rp2350" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
 							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1521345435.rp2350" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
-							<builder buildPath="${workspace_loc:/TaktOS_RP2350_KvbSuite}/Debug" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.984898558.rp2350" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xA_RISCV_KvbSuite}/Debug" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.984898558.rp2350" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.297758564.rp2350" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.1259468796.rp2350" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.1250843901.rp2350" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
@@ -83,7 +83,7 @@
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb1.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb1.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.2102823777.rp2350" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.898108921.rp2350" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
 							</tool>
@@ -112,7 +112,7 @@
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb2.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb2.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.74373831.rp2350" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.2117088818.rp2350" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.884127878.rp2350" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
@@ -233,7 +233,7 @@
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.366439236.rp2350" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.537686810.rp2350" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
 							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1730910710.rp2350" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
-							<builder buildPath="${workspace_loc:/TaktOS_RP2350_KvbSuite}/Release" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp2350" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xA_RISCV_KvbSuite}/Release" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp2350" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.667944489.rp2350" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.780192251.rp2350" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.453278902.rp2350" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
@@ -272,7 +272,7 @@
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.1492336345.rp2350" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp2350" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
 							</tool>
@@ -302,7 +302,7 @@
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp2350" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.1973126675.rp2350" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.1012986721.rp2350" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.2028806571.rp2350" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
@@ -423,7 +423,7 @@
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.366439236.rp2350usb" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
 							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.537686810.rp2350usb" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
 							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1730910710.rp2350usb" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
-							<builder buildPath="${workspace_loc:/TaktOS_RP2350_KvbSuite}/Release_USB" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp2350usb" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xA_RISCV_KvbSuite}/Release_USB" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp2350usb" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.667944489.rp2350usb" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.780192251.rp2350usb" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.453278902.rp2350usb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
@@ -463,7 +463,7 @@
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp2350usb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp2350usb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.1492336345.rp2350usb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp2350usb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
 							</tool>
@@ -494,7 +494,7 @@
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
-								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp2350usb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp2350.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp2350usb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.1973126675.rp2350usb" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.1012986721.rp2350usb" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.2028806571.rp2350usb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
@@ -573,7 +573,7 @@
 		</cconfiguration>
 	</storageModule>
 	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
-		<project id="TaktOS_RP2350_KvbSuite.ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf.1350084065.rp2350" name="Executable" projectType="ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf" />
+		<project id="TaktOS_RP235xA_RISCV_KvbSuite.ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf.1350084065.rp2350" name="Executable" projectType="ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf" />
 	</storageModule>
 	<storageModule moduleId="scannerConfiguration">
 		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />

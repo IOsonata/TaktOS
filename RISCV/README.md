@@ -194,8 +194,8 @@ the core-local MTIMECMP drives machine timer IRQ 7. SIO software IRQ core 0
 uses distinct write-one set and clear bits in one register. TIMER0 and
 TIMER1 remain HAL peripherals. Ordinary ISRs must remain non-nesting.
 
-Use the [Pico 2 KVB project](../KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/README.md)
-for RP235xA and the [RP235xB project](../KVB/Targets/RP2350/TaktOS_RP235xB_KvbSuite/README.md)
+Use the [Pico 2 KVB project](../KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/README.md)
+for RP235xA and the [RP235xB project](../KVB/Targets/RP235x/TaktOS_RP235xB_RISCV_KvbSuite/README.md)
 for RP235xB. Both share the benchmark sources and CLINT library. The
 application linker script selects 4 MiB (RP2350) or 2 MiB (RP2354) flash.
 The IOsonata UART PRBS TaktOS example still awaits a hardware run.

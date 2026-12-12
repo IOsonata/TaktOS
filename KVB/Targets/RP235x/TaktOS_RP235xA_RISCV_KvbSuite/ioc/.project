@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>TaktOS_RP235xB_KvbSuite</name>
+	<name>TaktOS_RP235xA_RISCV_KvbSuite</name>
 	<comment></comment>
 	<projects>
 	</projects>
@@ -36,14 +36,14 @@
 			<locationURI>PARENT-2-PROJECT_LOC/include/board.h</locationURI>
 		</link>
 		<link>
-			<name>src/kvb_config_rp2350.h</name>
+			<name>src/kvb_config_rp235x.h</name>
 			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/include/kvb_config_rp2350.h</locationURI>
+			<locationURI>PARENT-2-PROJECT_LOC/include/kvb_config_rp235x.h</locationURI>
 		</link>
 		<link>
-			<name>src/kvb_platform_rp2350.c</name>
+			<name>src/kvb_platform_rp235x.c</name>
 			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/src/kvb_platform_rp2350.c</locationURI>
+			<locationURI>PARENT-2-PROJECT_LOC/src/kvb_platform_rp235x.c</locationURI>
 		</link>
 		<link>
 			<name>src/main.cpp</name>
