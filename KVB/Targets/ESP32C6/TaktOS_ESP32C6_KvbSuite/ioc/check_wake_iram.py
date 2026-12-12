@@ -93,11 +93,14 @@ def check_elf(path):
 		raise ValueError("startup copy routine must execute from flash")
 	if by_name.get(".iram.text", (0, 0, 0, 0, 0, 0))[5]:
 		raise ValueError("IRAM input exists outside the startup copy")
-	for name in ("TaktArchTrapEntry", "TaktArchTrapDispatch", "TaktOSSemGiveSlowPath",
+	for name in ("MSIP_IRQHandler", "SYSTIMER_IRQHandler", "TaktArchTickHandler",
+		"TaktOSSemGiveSlowPath",
 		"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath", "kvb_sem_post",
 		"kvb_platform_cycle_count", "RISCV_TrapHandler", "kvb_platform_irq_probe_trigger"):
 		if not start <= symbols[name] < end:
 			raise ValueError(f"{name} is outside the copied RAM code")
+	if len({symbols[name] for name in ("MSIP_IRQHandler", "SYSTIMER_IRQHandler", "RISCV_TrapHandler")}) != 3:
+		raise ValueError("software, timer and peripheral interrupts must have distinct entries")
 	probe = local_functions.get("_ZL21kvb_esp32c6_probe_isrv", [])
 	if len(probe) != 1 or not start <= probe[0] < end:
 		raise ValueError("kvb_esp32c6_probe_isr is missing, ambiguous or outside the copied RAM code")

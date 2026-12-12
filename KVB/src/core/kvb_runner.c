@@ -233,6 +233,9 @@ void kvb_runner_main(void *arg)
     (void)kvb_run_all_tests();
 
     for (;;) {
+#ifdef KVB_LOG_REPLAY
+		kvb_platform_log_poll();
+#endif
         (void)kvb_thread_sleep_ticks(KVB_TICK_HZ);
     }
 }

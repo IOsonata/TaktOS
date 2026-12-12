@@ -46,8 +46,9 @@ def parse_int_pairs(text: str) -> dict[str, int]:
 
 
 def parse_string_pairs(text: str) -> dict[str, str]:
+    # Board and CPU names contain spaces. Only the next key starts a field.
     out: dict[str, str] = {}
-    for item in text.split():
+    for item in re.split(r"\s+(?=\w+=)", text):
         if "=" not in item:
             continue
         key, value = item.split("=", 1)

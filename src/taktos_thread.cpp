@@ -568,14 +568,15 @@ TaktOSErr_t TaktOSThreadDestroy(hTaktOSThread_t hThread)
         }
     }
 
-    // Stamp DEAD before clearing the guard word, while still holding the lock.
-    // Any concurrent Resume/Suspend that is spinning waiting for the lock will
-    // see DEAD on the next iteration and return ERR_INVALID cleanly.
-    hThread->State = TAKTOS_DEAD;
-    uint32_t *guard = (uint32_t*)((uint8_t*)hThread + TAKTOS_GUARD_OFFSET);
-    *guard = 0u;
-
     bool isCurrent = (hThread == TaktOSCurrentThread());
+    hThread->State = TAKTOS_DEAD;
+    // A tick can still interrupt this stack between unlocking and switching.
+    // Keep its guard intact. Create initializes it again when memory is reused.
+    if (!isCurrent)
+    {
+        uint32_t *guard = (uint32_t*)((uint8_t*)hThread + TAKTOS_GUARD_OFFSET);
+        *guard = 0u;
+    }
     TaktOSExitCritical(primask);
 
     if (isCurrent)

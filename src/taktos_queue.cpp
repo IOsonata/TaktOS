@@ -101,49 +101,6 @@ TaktOSErr_t TaktOSQueueInit(TaktOSQueue_t *pQue, void *pStorage,
 #ifndef TAKT_INLINE_OPTIMIZATION
 
 /**
- * @brief	Word-aligned fast memory copy for fixed small sizes.
- *
- * Uses struct-assignment to let the compiler emit LDM/STM for sizes 4, 8,
- * 12, 16, and 32 bytes (~8 cycles regardless of word count).  Sizes that do
- * not match a known case fall back to TAKT_MEMCPY.
- *
- * @param	pDst  : Destination pointer (must be 4-byte aligned).
- * @param	pSrc  : Source pointer (must be 4-byte aligned).
- * @param	Size  : Number of bytes to copy (must be a multiple of 4).
- */
-TAKT_ALWAYS_INLINE void TaktQueueFastCopy(void *pDst, const void *pSrc, uint32_t Size) {
-    if (TAKT_LIKELY(Size == 16u))
-    {
-        typedef struct { uint32_t w[4]; } b16;
-        *(b16*)pDst = *(const b16*)pSrc;
-    }
-    else if (Size == 32u)
-    {
-        typedef struct { uint32_t w[8]; } b32;
-        *(b32*)pDst = *(const b32*)pSrc;
-    }
-    else if (Size == 8u)
-    {
-        typedef struct { uint32_t w[2]; } b8;
-        *(b8*)pDst = *(const b8*)pSrc;
-    }
-    else if (Size == 4u)
-    {
-        *(uint32_t*)pDst = *(const uint32_t*)pSrc;
-    }
-    else if (Size == 12u)
-    {
-        typedef struct { uint32_t w[3]; } b12;
-        *(b12*)pDst = *(const b12*)pSrc;
-    }
-    else
-    {
-        TAKT_MEMCPY(pDst, pSrc, Size);
-    }
-}
-
-
-/**
  * @brief	Advance the write pointer and claim one ring-buffer slot.
  *
  * Must be called inside a critical section.  Returns a pointer to the slot

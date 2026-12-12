@@ -19,6 +19,11 @@ Examples of no-DWT parts include STM32F03xx devices. On those targets the port m
 
 ## No-DWT fallback
 
+On a core with optional CYCCNT, set `KVB_CORTEX_M_PROBE_DWT=1` and provide
+the fallback below. KVB checks NOCYCCNT and verifies that the counter
+advances before reporting a nonzero cycle frequency. The probe is off by
+default and does not enable DWT on cores without it.
+
 For Cortex-M0/M0+ targets, provide a board-specific strong implementation of:
 
 ```c

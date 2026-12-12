@@ -32,7 +32,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 | | ARM Cortex-M | RISC-V RV32 |
 |---|---|---|
 | **Variants** | M0/M0+, M3, M4/M4F, M7, M33, M55 | CLINT, CLIC, INTMTX; IMC, IMAC, IMAFC, IMAFDC |
-| **Hardware validation** | nRF52832 (M4F), nRF54L15 (M33), STM32F0308 (M0) | CLINT QEMU validated; C3 and C6 INTMTX KVB 12/12 PASS each; R9A02 board unavailable |
+| **Hardware validation** | nRF52832 (M4F), nRF54L15 (M33), STM32F0308 (M0), Pico 2 RP2350A (M33) | Pico 2 RP2350A CLINT, C3 and C6 INTMTX: KVB 12/12 PASS each; R9A02 board unavailable |
 | **Context switch** | ~47 cycles ^1 | structural frame + scheduler body ^2 |
 | **Interrupt model** | Application owns all IRQ vectors | Application owns all IRQs / traps |
 | **Memory model** | Static allocation only - zero heap | Same |
@@ -44,7 +44,7 @@ So the operational rule is: **immediate yield in normal Thread mode; deferred yi
 
 ^2 RV32 has no hardware exception frame push, so save/restore of x1-x31 + mepc + mstatus is a structural cost shared by all RTOSes on RV32. See `RISCV/README.md`.
 
-**RISC-V RV32 status (December 2026):** The CLINT, CLIC and INTMTX architecture libraries in `RISCV/rv32/` share the RV32 kernel and context switching, and implement their respective tick and interrupt controllers directly. They have no HAL dependency; the target supplies required register addresses, clock frequency and routing data. All 24 Debug/Release ISA/ABI configurations compile; QEMU verifies integer and hardware-FP context switching. The previous ESP32-C6 KVB result was 12/12 with the preceding timer integration; the new ESP32-C3 INTMTX/SYSTIMER implementation passed 12/12 KVB tests on 2026-12-07 ([Release hardware result](KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md)). The new C6 INTMTX/SYSTIMER port also passed 12/12 KVB tests on 2026-12-07 ([Release hardware result](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)). R9A02 hardware validation is deferred because the board is defective. See [RV32 architecture libraries](RISCV/README.md).
+**RISC-V RV32 status (December 2026):** The CLINT, CLIC and INTMTX architecture libraries in `RISCV/rv32/` share the RV32 kernel and context switching, and implement their respective tick and interrupt controllers directly. They have no HAL dependency; the target supplies required register addresses, clock frequency and routing data. All 24 Debug/Release ISA/ABI configurations compile; QEMU verifies integer and hardware-FP context switching. On INTMTX/SYSTIMER, [ESP32-C3](KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md) passed all 12 Release KVB tests on 2026-12-07. [ESP32-C6](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md) passed all 12 on 2026-12-07 and again on 2026-12-12 after the RV32 context switch and queue changes. R9A02 hardware validation is deferred because the board is defective. See [RV32 architecture libraries](RISCV/README.md).
 
 ---
 
@@ -339,6 +339,7 @@ For RV32, select the architecture first, then the ISA/ABI:
 | ESP32-C3 | `RISCV/rv32/intmtx/ioc` | `Debug_imc/libTaktOS_RV32_INTMTX.a` | `Release_imc/libTaktOS_RV32_INTMTX.a` |
 | ESP32-C6 | `RISCV/rv32/intmtx/ioc` | `Debug_imac/libTaktOS_RV32_INTMTX.a` | `Release_imac/libTaktOS_RV32_INTMTX.a` |
 | R9A02G021 | `RISCV/rv32/clic/ioc` | `Debug_imac/libTaktOS_RV32_CLIC.a` | `Release_imac/libTaktOS_RV32_CLIC.a` |
+| RP235xA/B Hazard3 core 0 | `RISCV/rv32/clint/ioc` | `Debug_imac/libTaktOS_RV32_CLINT.a` | `Release_imac/libTaktOS_RV32_CLINT.a` |
 | QEMU virt | `RISCV/rv32/clint/ioc` | Choose ISA suffix | Choose ISA suffix |
 
 Include `include`, `RISCV/include` and `RISCV/rv32/include` in the
@@ -455,8 +456,10 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] HAL-independent RV32 CLINT, CLIC and INTMTX architecture libraries; 24 ISA/ABI Debug/Release compile checks
 - [x] Previous ESP32-C6 integration using IOsonata Timer: KVB 12/12 PASS; [historical board results](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md)
 - [x] ESP32-C3 new INTMTX/SYSTIMER integration: KVB 12/12 PASS ([Release hardware result](KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md))
-- [x] ESP32-C6 new INTMTX/SYSTIMER integration: KVB 12/12 PASS ([Release hardware result](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md))
-- [ ] CLIC/MTIMER hardware KVB on R9A02 (deferred: defective board), CLINT on silicon, and RV32 Thread-Metric hardware validation
+- [x] ESP32-C6 INTMTX/SYSTIMER: KVB 12/12 PASS ([Release hardware result](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/results/2026-12-12-release-intmtx-optimized.txt), [before and after](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md))
+- [x] Pico 2 RP2350A Cortex-M33: KVB 12/12 PASS ([USB hardware result](KVB/Targets/RP235x/TaktOS_RP235xA_ARM_KvbSuite/results/2026-12-12-release-usb.txt))
+- [x] Pico 2 RP2350A Hazard3 CLINT: KVB 12/12 PASS ([USB hardware result](KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/results/2026-12-12-release-usb-rp235xa-optimized.txt), [before and after](KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/README.md))
+- [ ] CLIC/MTIMER hardware KVB on R9A02 (deferred: defective board) and RV32 Thread-Metric hardware validation
 - [x] RISC-V IMC, IMAC, F and D QEMU regressions; F/D checks preserve all 32 FP registers and fcsr across preemption
 - [ ] F/D physical MCU hardware validation
 - [ ] MC/DC coverage run - pending KVB host platform port (gcov-instrumented x86 build of cert-boundary modules running KVB test bodies)

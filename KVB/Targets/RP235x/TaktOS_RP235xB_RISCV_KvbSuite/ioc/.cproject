@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 4.0.0?>
+<cproject storage_type_id="org.eclipse.cdt.core.XmlProjectDescriptionStorage">
+	<storageModule moduleId="org.eclipse.cdt.core.settings">
+		<cconfiguration id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170.rp235xb">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170.rp235xb" moduleId="org.eclipse.cdt.core.settings" name="Debug">
+				<externalSettings />
+				<extensions>
+					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser" />
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.build.core.buildArtefactType.exe" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.build.core.buildArtefactType.exe,org.eclipse.cdt.build.core.buildType=org.eclipse.cdt.build.core.buildType.debug" cleanCommand="${cross_rm} -rf" description="" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170.rp235xb" name="Debug" optionalBuildProperties="org.eclipse.cdt.docker.launcher.containerbuild.property.selectedvolumes=,org.eclipse.cdt.docker.launcher.containerbuild.property.volumes=" parent="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug" postbuildStep="riscv-none-elf-objcopy -O binary ${ProjName}.elf ${ProjName}.bin &amp;&amp; &quot;${system_property:iocomposer_home}/Tools/bin/picotool&quot; uf2 convert &quot;${ProjName}.elf&quot; &quot;${ProjName}.uf2&quot; --family 0xe48bff5a" artifactExtension="elf">
+					<folderInfo id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170..rp235xb" name="/" resourcePath="">
+						<toolChain id="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.debug.391771634.rp235xb" name="RISC-V Cross GCC" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.debug">
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash.1720288863.rp235xb" name="Create flash image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting.2064625780.rp235xb" name="Create extended listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize.2109817588.rp235xb" name="Print size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.970546601.rp235xb" name="Optimization Level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.none" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength.1837191340.rp235xb" name="Message length (-fmessage-length=0)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar.2017682305.rp235xb" name="'char' is signed (-fsigned-char)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections.570760979.rp235xb" name="Function sections (-ffunction-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections.1089505994.rp235xb" name="Data sections (-fdata-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level.1882358244.rp235xb" name="Debug level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level.max" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format.24753602.rp235xb" name="Debug format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id.1686669373.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id" value="2273142913" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name.856338192.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name" value="xPack GNU RISC-V Embedded GCC" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix.988460705.rp235xb" name="Prefix" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix" value="riscv-none-elf-" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c.471972353.rp235xb" name="C compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c" value="gcc" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp.1603598280.rp235xb" name="C++ compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp" value="g++" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar.810475692.rp235xb" name="Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar" value="ar" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy.242505777.rp235xb" name="Hex/Bin converter" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy" value="objcopy" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump.689228400.rp235xb" name="Listing generator" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump" value="objdump" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size.1801856147.rp235xb" name="Size command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size" value="size" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make.1231525761.rp235xb" name="Build command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make" value="make" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm.134797274.rp235xb" name="Remove command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm" value="rm" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base.1017826449.rp235xb" name="Architecture" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.arch.rv32i" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply.931061085.rp235xb" name="Multiply extension (RVM)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed.1249656376.rp235xb" name="Compressed extension (RVC)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer.1358355547.rp235xb" name="Integer ABI" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.abi.integer.ilp32" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.1321394713.rp235xb" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.1532653030.rp235xb" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
+							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1521345435.rp235xb" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xB_RISCV_KvbSuite}/Debug" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.984898558.rp235xb" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.297758564.rp235xb" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.1259468796.rp235xb" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.1250843901.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.1453648110.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+								</option>
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.1033468263.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.651970401.rp235xb" name="GNU RISC-V Cross C Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths.632409231.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.921411548.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb1.rp235xb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.2102823777.rp235xb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.898108921.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.775455738.rp235xb" name="GNU RISC-V Cross C++ Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths.1995436426.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.1276654623.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb2.rp235xb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.74373831.rp235xb" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.2117088818.rp235xb" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.884127878.rp235xb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.1651175154.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker.58463969.rp235xb" name="GNU RISC-V Cross C Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections.1751327189.rp235xb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other.195530216.rp235xb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile.789310450.rp235xb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.396738537.rp235xb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.1548726001.rp235xb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Debug&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.67068570.rp235xb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1311444731.rp235xb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.1179476638.rp235xb" name="GNU RISC-V Cross C++ Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections.88530109.rp235xb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other.1632944346.rp235xb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile.2090873790.rp235xb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.718669253.rp235xb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.1960216996.rp235xb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Debug&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.717984443.rp235xb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.627764398.rp235xb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input.1326342510.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input">
+									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)" />
+									<additionalInput kind="additionalinput" paths="$(LIBS)" />
+								</inputType>
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver.298616724.rp235xb" name="GNU RISC-V Cross Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash.760455368.rp235xb" name="GNU RISC-V Cross Create Flash Image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting.893333546.rp235xb" name="GNU RISC-V Cross Create Listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source.152114067.rp235xb" name="Display source (--source|-S)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders.2124356690.rp235xb" name="Display all headers (--all-headers|-x)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle.150273980.rp235xb" name="Demangle names (--demangle|-C)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers.86025426.rp235xb" name="Display line numbers (--line-numbers|-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide.1204688785.rp235xb" name="Wide lines (--wide|-w)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize.149507562.rp235xb" name="GNU RISC-V Cross Print Size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format.591085664.rp235xb" name="Size format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format" />
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry excluding="kvb_platform_usb_cdc.cpp" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src" />
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings" />
+		</cconfiguration>
+		<cconfiguration id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xb">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xb" moduleId="org.eclipse.cdt.core.settings" name="Release">
+				<externalSettings />
+				<extensions>
+					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser" />
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.build.core.buildArtefactType.exe" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.build.core.buildArtefactType.exe,org.eclipse.cdt.build.core.buildType=org.eclipse.cdt.build.core.buildType.release" cleanCommand="${cross_rm} -rf" description="" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xb" name="Release" optionalBuildProperties="" parent="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release" postbuildStep="riscv-none-elf-objcopy -O binary ${ProjName}.elf ${ProjName}.bin &amp;&amp; &quot;${system_property:iocomposer_home}/Tools/bin/picotool&quot; uf2 convert &quot;${ProjName}.elf&quot; &quot;${ProjName}.uf2&quot; --family 0xe48bff5a" artifactExtension="elf">
+					<folderInfo id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xb" name="/" resourcePath="">
+						<toolChain id="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.release.150785872.rp235xb" name="RISC-V Cross GCC" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.release">
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash.248186546.rp235xb" name="Create flash image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting.1428434600.rp235xb" name="Create extended listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize.1095484982.rp235xb" name="Print size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.1989682819.rp235xb" name="Optimization Level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.size" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength.1162186174.rp235xb" name="Message length (-fmessage-length=0)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar.1999170896.rp235xb" name="'char' is signed (-fsigned-char)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections.1087757316.rp235xb" name="Function sections (-ffunction-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections.603964305.rp235xb" name="Data sections (-fdata-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level.852101720.rp235xb" name="Debug level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format.2098865220.rp235xb" name="Debug format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id.1085565695.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id" value="2273142913" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name.354434866.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name" value="xPack GNU RISC-V Embedded GCC" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix.1483345824.rp235xb" name="Prefix" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix" value="riscv-none-elf-" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c.621628047.rp235xb" name="C compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c" value="gcc" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp.628074381.rp235xb" name="C++ compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp" value="g++" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar.1147836078.rp235xb" name="Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar" value="ar" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy.1559159738.rp235xb" name="Hex/Bin converter" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy" value="objcopy" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump.1886782726.rp235xb" name="Listing generator" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump" value="objdump" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size.1396248308.rp235xb" name="Size command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size" value="size" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make.2014759174.rp235xb" name="Build command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make" value="make" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm.1703116731.rp235xb" name="Remove command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm" value="rm" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base.612340510.rp235xb" name="Architecture" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.arch.rv32i" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply.37623942.rp235xb" name="Multiply extension (RVM)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed.834760363.rp235xb" name="Compressed extension (RVC)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer.1500519929.rp235xb" name="Integer ABI" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.abi.integer.ilp32" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.366439236.rp235xb" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.537686810.rp235xb" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
+							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1730910710.rp235xb" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xB_RISCV_KvbSuite}/Release" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp235xb" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.667944489.rp235xb" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.780192251.rp235xb" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.453278902.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.950847288.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.104834051.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.1384196207.rp235xb" name="GNU RISC-V Cross C Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths.2125300762.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.856948907.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp235xb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.1492336345.rp235xb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.1599705883.rp235xb" name="GNU RISC-V Cross C++ Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths.394058470.rp235xb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.488859970.rp235xb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp235xb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.1973126675.rp235xb" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.1012986721.rp235xb" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.2028806571.rp235xb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.180179828.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker.1392296814.rp235xb" name="GNU RISC-V Cross C Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections.679970476.rp235xb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other.210887051.rp235xb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile.1928406112.rp235xb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580.rp235xb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532.rp235xb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.2024870525.rp235xb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1031295038.rp235xb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.754456098.rp235xb" name="GNU RISC-V Cross C++ Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections.126835333.rp235xb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other.207919050.rp235xb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile.1988061925.rp235xb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345.rp235xb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903.rp235xb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.752375229.rp235xb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.1637827937.rp235xb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input.1063936083.rp235xb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input">
+									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)" />
+									<additionalInput kind="additionalinput" paths="$(LIBS)" />
+								</inputType>
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver.1972131829.rp235xb" name="GNU RISC-V Cross Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash.599498243.rp235xb" name="GNU RISC-V Cross Create Flash Image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting.1658791047.rp235xb" name="GNU RISC-V Cross Create Listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source.1851950584.rp235xb" name="Display source (--source|-S)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders.1233123188.rp235xb" name="Display all headers (--all-headers|-x)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle.1377411714.rp235xb" name="Demangle names (--demangle|-C)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers.897350684.rp235xb" name="Display line numbers (--line-numbers|-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide.2009409759.rp235xb" name="Wide lines (--wide|-w)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize.2041761993.rp235xb" name="GNU RISC-V Cross Print Size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format.1586964215.rp235xb" name="Size format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format" />
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry excluding="kvb_platform_usb_cdc.cpp" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src" />
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings" />
+		</cconfiguration>
+		<cconfiguration id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xbusb">
+			<storageModule buildSystemId="org.eclipse.cdt.managedbuilder.core.configurationDataProvider" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xbusb" moduleId="org.eclipse.cdt.core.settings" name="Release_USB">
+				<externalSettings />
+				<extensions>
+					<extension id="org.eclipse.cdt.core.GNU_ELF" point="org.eclipse.cdt.core.BinaryParser" />
+					<extension id="org.eclipse.cdt.core.GASErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GmakeErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GLDErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.CWDLocator" point="org.eclipse.cdt.core.ErrorParser" />
+					<extension id="org.eclipse.cdt.core.GCCErrorParser" point="org.eclipse.cdt.core.ErrorParser" />
+				</extensions>
+			</storageModule>
+			<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+				<configuration artifactName="${ProjName}" buildArtefactType="org.eclipse.cdt.build.core.buildArtefactType.exe" buildProperties="org.eclipse.cdt.build.core.buildArtefactType=org.eclipse.cdt.build.core.buildArtefactType.exe,org.eclipse.cdt.build.core.buildType=org.eclipse.cdt.build.core.buildType.release" cleanCommand="${cross_rm} -rf" description="" id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xbusb" name="Release_USB" optionalBuildProperties="" parent="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release" postbuildStep="riscv-none-elf-objcopy -O binary ${ProjName}.elf ${ProjName}.bin &amp;&amp; &quot;${system_property:iocomposer_home}/Tools/bin/picotool&quot; uf2 convert &quot;${ProjName}.elf&quot; &quot;${ProjName}.uf2&quot; --family 0xe48bff5a" artifactExtension="elf">
+					<folderInfo id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xbusb" name="/" resourcePath="">
+						<toolChain id="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.release.150785872.rp235xbusb" name="RISC-V Cross GCC" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.toolchain.elf.release">
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash.248186546.rp235xbusb" name="Create flash image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createflash" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting.1428434600.rp235xbusb" name="Create extended listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.createlisting" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize.1095484982.rp235xbusb" name="Print size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.addtools.printsize" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.1989682819.rp235xbusb" name="Optimization Level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.level.size" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength.1162186174.rp235xbusb" name="Message length (-fmessage-length=0)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.messagelength" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar.1999170896.rp235xbusb" name="'char' is signed (-fsigned-char)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.signedchar" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections.1087757316.rp235xbusb" name="Function sections (-ffunction-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.functionsections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections.603964305.rp235xbusb" name="Data sections (-fdata-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.optimization.datasections" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level.852101720.rp235xbusb" name="Debug level" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.level" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format.2098865220.rp235xbusb" name="Debug format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.debugging.format" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id.1085565695.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.id" value="2273142913" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name.354434866.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.toolchain.name" value="xPack GNU RISC-V Embedded GCC" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix.1483345824.rp235xbusb" name="Prefix" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.prefix" value="riscv-none-elf-" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c.621628047.rp235xbusb" name="C compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.c" value="gcc" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp.628074381.rp235xbusb" name="C++ compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.cpp" value="g++" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar.1147836078.rp235xbusb" name="Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.ar" value="ar" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy.1559159738.rp235xbusb" name="Hex/Bin converter" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objcopy" value="objcopy" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump.1886782726.rp235xbusb" name="Listing generator" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.objdump" value="objdump" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size.1396248308.rp235xbusb" name="Size command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.size" value="size" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make.2014759174.rp235xbusb" name="Build command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.make" value="make" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm.1703116731.rp235xbusb" name="Remove command" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.command.rm" value="rm" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base.612340510.rp235xbusb" name="Architecture" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.base" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.arch.rv32i" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply.37623942.rp235xbusb" name="Multiply extension (RVM)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.multiply" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed.834760363.rp235xbusb" name="Compressed extension (RVC)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.compressed" value="true" valueType="boolean" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer.1500519929.rp235xbusb" name="Integer ABI" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.abi.integer" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.abi.integer.ilp32" valueType="enumerated" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions.366439236.rp235xbusb" name="Other extensions" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.extensions" value="zicsr_zifencei" valueType="string" />
+							<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic.537686810.rp235xbusb" name="Atomic extension (RVA)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.target.isa.atomic" value="true" valueType="boolean" />
+							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform.1730910710.rp235xbusb" isAbstract="false" osList="all" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.targetPlatform" />
+							<builder buildPath="${workspace_loc:/TaktOS_RP235xB_RISCV_KvbSuite}/Release_USB" id="ilg.gnumcueclipse.managedbuild.cross.riscv.builder.489501835.rp235xbusb" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="Gnu Make Builder" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.builder" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.667944489.rp235xbusb" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor.780192251.rp235xbusb" name="Use preprocessor" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.usepreprocessor" value="true" valueType="boolean" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths.453278902.rp235xbusb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.950847288.rp235xbusb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.104834051.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.1384196207.rp235xbusb" name="GNU RISC-V Cross C Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths.2125300762.rp235xbusb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.856948907.rp235xbusb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="KVB_USB_CDC" />
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other.kvb3.rp235xbusb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.1492336345.rp235xbusb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std" useByScannerDiscovery="true" value="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.std.gnu17" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.1599705883.rp235xbusb" name="GNU RISC-V Cross C++ Compiler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler">
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths.394058470.rp235xbusb" name="Include paths (-I)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.include.paths" useByScannerDiscovery="true" valueType="includePath">
+									<listOptionValue builtIn="false" value="&quot;../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/platforms/riscv&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../ports/kernels/taktos&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/ARM/RPI/include&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/external/pico-sdk/src/rp2350/hardware_regs/include&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.488859970.rp235xbusb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
+									<listOptionValue builtIn="false" value="KVB_USB_CDC" />
+									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=0" />
+									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
+									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
+									<listOptionValue builtIn="false" value="NDEBUG" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other.kvb4.rp235xbusb" name="Other compiler flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.other" useByScannerDiscovery="true" value="-include kvb_config_rp235x.h" valueType="string" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions.1973126675.rp235xbusb" name="Do not use exceptions (-fno-exceptions)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.noexceptions" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti.1012986721.rp235xbusb" name="Do not use RTTI (-fno-rtti)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.nortti" useByScannerDiscovery="true" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std.2028806571.rp235xbusb" name="Language standard" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.std" useByScannerDiscovery="true" value="ilg.gnuarmeclipse.managedbuild.cross.option.cpp.compiler.std.gnucpp23" valueType="enumerated" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.180179828.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker.1392296814.rp235xbusb" name="GNU RISC-V Cross C Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections.679970476.rp235xbusb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other.210887051.rp235xbusb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile.1928406112.rp235xbusb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580.rp235xbusb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532.rp235xbusb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.2024870525.rp235xbusb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1031295038.rp235xbusb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.754456098.rp235xbusb" name="GNU RISC-V Cross C++ Linker" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections.126835333.rp235xbusb" name="Remove unused sections (-Xlinker --gc-sections)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.gcsections" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other.207919050.rp235xbusb" name="Other linker flags" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.other" value="-Wl,--undefined=ResetEntry -Wl,--start-group -lgcc -lc -lm -Wl,--end-group" valueType="string" />
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile.1988061925.rp235xbusb" name="Script files (-T)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.scriptfile" valueType="stringList">
+									<listOptionValue builtIn="false" value="&quot;gcc_rp2350_riscv.ld&quot;" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345.rp235xbusb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
+									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xB_RISCV" />
+								</option>
+								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903.rp235xbusb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xB/lib/ioc/Release&quot;" />
+								</option>
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.752375229.rp235xbusb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.1637827937.rp235xbusb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
+								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input.1063936083.rp235xbusb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.linker.input">
+									<additionalInput kind="additionalinputdependency" paths="$(USER_OBJS)" />
+									<additionalInput kind="additionalinput" paths="$(LIBS)" />
+								</inputType>
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver.1972131829.rp235xbusb" name="GNU RISC-V Cross Archiver" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.archiver" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash.599498243.rp235xbusb" name="GNU RISC-V Cross Create Flash Image" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createflash" />
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting.1658791047.rp235xbusb" name="GNU RISC-V Cross Create Listing" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.createlisting">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source.1851950584.rp235xbusb" name="Display source (--source|-S)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.source" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders.1233123188.rp235xbusb" name="Display all headers (--all-headers|-x)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.allheaders" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle.1377411714.rp235xbusb" name="Demangle names (--demangle|-C)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.demangle" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers.897350684.rp235xbusb" name="Display line numbers (--line-numbers|-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.linenumbers" value="true" valueType="boolean" />
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide.2009409759.rp235xbusb" name="Wide lines (--wide|-w)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.createlisting.wide" value="true" valueType="boolean" />
+							</tool>
+							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize.2041761993.rp235xbusb" name="GNU RISC-V Cross Print Size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize">
+								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format.1586964215.rp235xbusb" name="Size format" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.printsize.format" />
+							</tool>
+						</toolChain>
+					</folderInfo>
+					<sourceEntries>
+						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="src" />
+					</sourceEntries>
+				</configuration>
+			</storageModule>
+			<storageModule moduleId="org.eclipse.cdt.core.externalSettings" />
+		</cconfiguration>
+	</storageModule>
+	<storageModule moduleId="cdtBuildSystem" version="4.0.0">
+		<project id="TaktOS_RP235xB_RISCV_KvbSuite.ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf.1350084065.rp235xb" name="Executable" projectType="ilg.gnumcueclipse.managedbuild.cross.riscv.target.elf" />
+	</storageModule>
+	<storageModule moduleId="scannerConfiguration">
+		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.1384196207.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp235xb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.1384196207.rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1882567144.rp235xbusb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.1599705883.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.180179828.rp235xb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608.rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1746268608..rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.1599705883.rp235xbusb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.180179828.rp235xbusb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170..rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.651970401.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.898108921.rp235xb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.426324170..rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.775455738.rp235xb;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.cpp.compiler.input.1651175154.rp235xb">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="" />
+		</scannerConfigBuildInfo>
+	</storageModule>
+	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders" />
+	<storageModule moduleId="refreshScope" />
+	<storageModule moduleId="org.eclipse.cdt.make.core.buildtargets" />
+</cproject>

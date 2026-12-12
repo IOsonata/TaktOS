@@ -1,7 +1,7 @@
 /* TaktOS RV32 context switch. MIT License, Copyright (c) 2026 I-SYST inc.
  * Complete machine software interrupt entry, supplied by libTaktOS.
  * MCU vectors branch here with every interrupted register intact.
- * Context save and C dispatch use the interrupted thread's stack.
+ * Only the timer calls C. Both entries use the interrupted thread's stack.
  * CLIC software interrupts must have the lowest nonzero interrupt level.
  */
 
@@ -171,41 +171,32 @@
 #endif
 
 	.extern g_TaktosCtx
-	.extern TaktArchTrapDispatch
+	.extern g_TaktSoftIntReg
+	.extern g_TaktSoftIntClrVal
+	.extern g_TaktSwitchSequence
+	.extern TaktArchTickHandler
+	.extern g_TaktArchTickIrq
 
-	.section .iram.text.TaktArchTrapEntry, "ax"
-	.global TaktArchTrapEntry
-	.type   TaktArchTrapEntry, %function
-	.align  6
-
-	.global MSIP_IRQHandler
-	.type MSIP_IRQHandler, %function
 #if defined(TAKT_RV32_INTMTX)
-	.global SYSTIMER_IRQHandler
-	.type SYSTIMER_IRQHandler, %function
-SYSTIMER_IRQHandler:
+#define TICK_ENTRY SYSTIMER_IRQHandler
 #else
-	.global MTIP_IRQHandler
-	.type MTIP_IRQHandler, %function
-MTIP_IRQHandler:
+#define TICK_ENTRY MTIP_IRQHandler
 #endif
-MSIP_IRQHandler:
-TaktArchTrapEntry:
 
+	/* Keep the CLIC return level in mcause, including on a timer tick. */
+	.macro TAKT_TRAP_FRAME
 	addi    sp, sp, -FRAME_SIZE
-	sw      x5,  FRAME_T0(sp)
+	sw      t0, FRAME_T0(sp)
+	csrr    t0, mcause
+	sw      t0, FRAME_MCAUSE(sp)
+	.endm
 
-	csrr    x5,  mepc
-	sw      x5,  FRAME_MEPC(sp)
-	csrr    x5,  mstatus
-	sw      x5,  FRAME_MSTATUS(sp)
-	csrr    x5, mcause
-	sw      x5, FRAME_MCAUSE(sp)
-
-	sw      x1,  FRAME_RA(sp)
-	sw      x3,  FRAME_GP(sp)
-	sw      x4,  FRAME_TP(sp)
-
+	.macro TAKT_SAVE_CALLER
+	csrr    t0, mepc
+	sw      t0, FRAME_MEPC(sp)
+	csrr    t0, mstatus
+	sw      t0, FRAME_MSTATUS(sp)
+	sw      x1, FRAME_RA(sp)
 	sw      x6,  FRAME_T1(sp)
 	sw      x7,  FRAME_T2(sp)
 	sw      x10, FRAME_A0(sp)
@@ -220,6 +211,20 @@ TaktArchTrapEntry:
 	sw      x29, FRAME_T4(sp)
 	sw      x30, FRAME_T5(sp)
 	sw      x31, FRAME_T6(sp)
+	TAKT_FSAVE
+	.endm
+
+	/* Vectored switch. No C prologue, cause dispatch or timer call. */
+	.section .iram.text.MSIP_IRQHandler, "ax"
+	.global MSIP_IRQHandler
+	.type MSIP_IRQHandler, %function
+	.balign 64
+MSIP_IRQHandler:
+	TAKT_TRAP_FRAME
+.Lswitch:
+	TAKT_SAVE_CALLER
+	sw      x3, FRAME_GP(sp)
+	sw      x4, FRAME_TP(sp)
 	sw      x8,  FRAME_S0(sp)
 	sw      x9,  FRAME_S1(sp)
 	sw      x18, FRAME_S2(sp)
@@ -233,36 +238,55 @@ TaktArchTrapEntry:
 	sw      x26, FRAME_S10(sp)
 	sw      x27, FRAME_S11(sp)
 
-	TAKT_FSAVE
-
-	call    TaktArchTrapDispatch
-	beqz    a0, TaktArchRestoreAndReturn
-
+	/* The target supplies both address and clear value. Publish the
+	 * acknowledgement only after the MMIO write, as required by
+	 * TaktOSCtxSwitchBlock(). Never read a write-only interrupt register. */
+	lw      t0, g_TaktSoftIntReg
+	lw      t1, g_TaktSoftIntClrVal
+	la      t2, g_TaktSwitchSequence
+	sw      t1, 0(t0)
+	fence   iorw, iorw
+	lw      t1, 0(t2)
 	la      t0, g_TaktosCtx
+	addi    t1, t1, 1
+	sw      t1, 0(t2)
+
 	lw      t1, CTX_CURRENT(t0)
-	sw      sp, TCB_SP(t1)
 	lw      t2, CTX_NEXT_THREAD(t0)
-	sw      t2, CTX_CURRENT(t0)
+	sw      sp, TCB_SP(t1)
 	lw      sp, TCB_SP(t2)
+	sw      t2, CTX_CURRENT(t0)
 
-TaktArchRestoreAndReturn:
+	lw      x3, FRAME_GP(sp)
+	lw      x4, FRAME_TP(sp)
+	lw      x8,  FRAME_S0(sp)
+	lw      x9,  FRAME_S1(sp)
+	lw      x18, FRAME_S2(sp)
+	lw      x19, FRAME_S3(sp)
+	lw      x20, FRAME_S4(sp)
+	lw      x21, FRAME_S5(sp)
+	lw      x22, FRAME_S6(sp)
+	lw      x23, FRAME_S7(sp)
+	lw      x24, FRAME_S8(sp)
+	lw      x25, FRAME_S9(sp)
+	lw      x26, FRAME_S10(sp)
+	lw      x27, FRAME_S11(sp)
 
+.Lreturn:
 #if defined(__riscv_flen)
 	li      t0, (1 << 13)
 	csrs    mstatus, t0
 #endif
 	TAKT_FRESTORE
 
-	lw      x5, FRAME_MCAUSE(sp)
-	csrw    mcause, x5
-	lw      x5,  FRAME_MEPC(sp)
-	csrw    mepc, x5
-	lw      x5,  FRAME_MSTATUS(sp)
-	csrw    mstatus, x5
+	lw      t0, FRAME_MCAUSE(sp)
+	lw      t1, FRAME_MEPC(sp)
+	lw      t2, FRAME_MSTATUS(sp)
+	csrw    mcause, t0
+	csrw    mepc, t1
+	csrw    mstatus, t2
 
-	lw      x1,  FRAME_RA(sp)
-	lw      x3,  FRAME_GP(sp)
-	lw      x4,  FRAME_TP(sp)
+	lw      x1, FRAME_RA(sp)
 	lw      x6,  FRAME_T1(sp)
 	lw      x7,  FRAME_T2(sp)
 	lw      x10, FRAME_A0(sp)
@@ -277,24 +301,47 @@ TaktArchRestoreAndReturn:
 	lw      x29, FRAME_T4(sp)
 	lw      x30, FRAME_T5(sp)
 	lw      x31, FRAME_T6(sp)
-	lw      x8,  FRAME_S0(sp)
-	lw      x9,  FRAME_S1(sp)
-	lw      x18, FRAME_S2(sp)
-	lw      x19, FRAME_S3(sp)
-	lw      x20, FRAME_S4(sp)
-	lw      x21, FRAME_S5(sp)
-	lw      x22, FRAME_S6(sp)
-	lw      x23, FRAME_S7(sp)
-	lw      x24, FRAME_S8(sp)
-	lw      x25, FRAME_S9(sp)
-	lw      x26, FRAME_S10(sp)
-	lw      x27, FRAME_S11(sp)
-
-	lw      x5,  FRAME_T0(sp)
-
-	addi    sp,  sp, FRAME_SIZE
+	lw      t0, FRAME_T0(sp)
+	addi    sp, sp, FRAME_SIZE
 	mret
+	.size MSIP_IRQHandler, . - MSIP_IRQHandler
 
+	/* A tick pends MSIP if necessary and always returns to this frame.
+	 * The C ABI preserves s0-s11, gp and tp. Keep the full FP state. */
+	.global TICK_ENTRY
+	.type TICK_ENTRY, %function
+	.balign 4
+TICK_ENTRY:
+	TAKT_TRAP_FRAME
+.Ltick:
+	TAKT_SAVE_CALLER
+	call    TaktArchTickHandler
+	j       .Lreturn
+	.size TICK_ENTRY, . - TICK_ENTRY
+
+	/* Compatibility for ports routing both kernel IRQs to a single
+	 * entry. Separate vectors bypass this section entirely. */
+	.section .iram.text.TaktArchTrapEntry, "ax"
+	.global TaktArchTrapEntry
+	.type TaktArchTrapEntry, %function
+	.balign 4
+TaktArchTrapEntry:
+	TAKT_TRAP_FRAME
+	bgez    t0, .Lignored
+	slli    t0, t0, 20
+	srli    t0, t0, 20
+	addi    t0, t0, -3
+	beqz    t0, .Lswitch
+	sw      t1, FRAME_T1(sp)
+	lw      t1, g_TaktArchTickIrq
+	addi    t0, t0, 3
+	sub     t0, t0, t1
+	lw      t1, FRAME_T1(sp)
+	beqz    t0, .Ltick
+.Lignored:
+	lw      t0, FRAME_T0(sp)
+	addi    sp, sp, FRAME_SIZE
+	mret
 	.size TaktArchTrapEntry, . - TaktArchTrapEntry
 
 	.section .text.TaktOSStartFirst, "ax"

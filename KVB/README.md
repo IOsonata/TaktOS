@@ -64,11 +64,12 @@ Initial platform focus:
 - nRF52832
 - nRF54L15
 
-RISC-V managed projects are available for
+[RP235x](Targets/RP235x/README.md) has four managed projects for the
+A and B packages, each with Cortex-M33 and Hazard3 builds. Pico 2 uses
+RP235xA. Other RISC-V managed projects are available for
 [ESP32-C3](Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
 [ESP32-C6](Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md) and
 [R9A02G021](Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md).
-Each target's README records its build requirements and validation status.
 
 Future platform targets may include Cortex-A, x86/x64, POSIX-hosted kernels, and simulator-based test targets.
 

@@ -1,5 +1,5 @@
 /*
- * TaktOS RV32 context and software interrupt dispatch.
+ * TaktOS RV32 initial context and software interrupt configuration.
  * MIT License. Copyright (c) 2026 I-SYST inc.
  * Startup, vectors, clocks and peripheral routing belong to the HAL/application.
  */
@@ -10,9 +10,7 @@
 #include "port_rv32.h"
 
 extern "C" void TaktOSThreadExit(void);
-extern "C" const uint32_t g_TaktArchTickIrq;
 extern "C" const uint32_t g_TaktArchIsrMode;
-extern "C" void TaktArchTickHandler(void);
 extern "C" {
 uint32_t g_TaktSoftIntTrigVal = 1u;
 uint32_t g_TaktSoftIntClrVal = 0u;
@@ -59,30 +57,4 @@ bool TaktKernelHandlerAssign(uintptr_t HandlerBaseAddr)
 		__asm__ volatile ("csrc mstatus, %0" :: "r"(0x1800u) : "memory");
 	}
 	return false;
-}
-
-extern "C" int TaktArchTrapDispatch(void)
-{
-	uint32_t cause;
-	uint32_t id;
-
-	__asm__ volatile ("csrr %0, mcause" : "=r"(cause));
-	id = cause & 0xFFFu;
-	if ((cause & 0x80000000u) == 0u)
-	{
-		return 0;
-	}
-	if (id == g_TaktArchTickIrq)
-	{
-		TaktArchTickHandler();
-		return 0;
-	}
-	if (id == 3u)
-	{
-		*g_TaktSoftIntReg = g_TaktSoftIntClrVal;
-		__asm__ volatile ("fence iorw, iorw" ::: "memory");
-		++g_TaktSwitchSequence;
-		return 1;
-	}
-	return 0;
 }

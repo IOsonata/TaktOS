@@ -43,6 +43,10 @@
 #define KVB_CORTEX_M_ENABLE_DWT KVB_CORTEX_M_HAS_DWT
 #endif
 
+#ifndef KVB_CORTEX_M_PROBE_DWT
+#define KVB_CORTEX_M_PROBE_DWT 0
+#endif
+
 #if (KVB_CORTEX_M_ENABLE_DWT != 0) && (KVB_CORTEX_M_HAS_DWT == 0)
 #error "KVB_CORTEX_M_ENABLE_DWT=1 but this target is configured as no-DWT. ARMv6-M/M0/M0+ targets such as STM32F03xx must use a timer fallback."
 #endif
@@ -53,6 +57,7 @@
 #define KVB_DWT_CYCCNT (*(volatile uint32_t *)0xE0001004u)
 
 #define KVB_DEMCR_TRCENA        (1u << 24)
+#define KVB_DWT_CTRL_NOCYCCNT   (1u << 25)
 #define KVB_DWT_CTRL_CYCCNTENA  (1u << 0)
 #endif
 
@@ -75,18 +80,41 @@
    under a race. */
 static uint32_t g_last_cycle32;
 static uint64_t g_cycle_high;
-static int      g_cycle_initialized;
+static int      g_cycle_status; /* 0: untested, 1: running, -1: unavailable */
 
-static void kvb_cortex_m_cycle_init(void)
+static int kvb_cortex_m_cycle_init(void)
 {
-    if (!g_cycle_initialized) {
+#if KVB_CORTEX_M_PROBE_DWT
+    uint32_t start;
+#endif
+    if (!g_cycle_status) {
         KVB_DEMCR |= KVB_DEMCR_TRCENA;
+#if KVB_CORTEX_M_PROBE_DWT
+        if (KVB_DWT_CTRL & KVB_DWT_CTRL_NOCYCCNT) {
+            g_cycle_status = -1;
+            return 0;
+        }
+#endif
         KVB_DWT_CYCCNT = 0u;
         KVB_DWT_CTRL |= KVB_DWT_CTRL_CYCCNTENA;
+#if KVB_CORTEX_M_PROBE_DWT
+        /* A disabled or locked counter must not stall a timed test. */
+        start = KVB_DWT_CYCCNT;
+        __asm volatile ("dsb 0xF\n\tisb 0xF" ::: "memory");
+        if (KVB_DWT_CYCCNT == start) {
+            g_cycle_status = -1;
+            return 0;
+        }
+#endif
         g_last_cycle32 = 0u;
         g_cycle_high = 0u;
-        g_cycle_initialized = 1;
+        g_cycle_status = 1;
     }
+#if KVB_CORTEX_M_PROBE_DWT
+    return g_cycle_status > 0;
+#else
+    return 1;
+#endif
 }
 #endif
 
@@ -113,7 +141,9 @@ uint64_t kvb_platform_cycle_count(void)
 #if (KVB_CORTEX_M_ENABLE_DWT != 0)
     uint32_t now32;
 
-    kvb_cortex_m_cycle_init();
+    if (!kvb_cortex_m_cycle_init()) {
+        return 0u;
+    }
 
     now32 = KVB_DWT_CYCCNT;
 
@@ -131,8 +161,7 @@ uint64_t kvb_platform_cycle_count(void)
 uint32_t kvb_platform_cycle_count32(void)
 {
 #if (KVB_CORTEX_M_ENABLE_DWT != 0)
-    kvb_cortex_m_cycle_init();
-    return KVB_DWT_CYCCNT;
+    return kvb_cortex_m_cycle_init() ? KVB_DWT_CYCCNT : 0u;
 #else
     return 0u;
 #endif
@@ -141,6 +170,11 @@ uint32_t kvb_platform_cycle_count32(void)
 uint32_t kvb_platform_cycle_frequency_hz(void)
 {
 #if (KVB_CORTEX_M_ENABLE_DWT != 0)
+#if KVB_CORTEX_M_PROBE_DWT
+    if (!kvb_cortex_m_cycle_init()) {
+        return 0u;
+    }
+#endif
     return KVB_CORE_CLOCK_HZ;
 #else
     return 0u;
@@ -154,7 +188,7 @@ uint64_t kvb_platform_time_us(void)
     uint32_t hz = kvb_platform_cycle_frequency_hz();
 
     if (hz == 0u) {
-        return 0u;
+        return kvb_platform_cortex_m_fallback_time_us();
     }
 
     return (cycles * 1000000ull) / (uint64_t)hz;

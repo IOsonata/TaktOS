@@ -14,8 +14,14 @@ ASSERT(RISCV_VectorTable == __iram_start__,
 	"Wake IRAM: vector table must remain first")
 ASSERT(SIZEOF(.iram.text) == 0,
 	"Wake IRAM: executable-RAM input escaped the startup copy")
-ASSERT(TaktArchTrapDispatch >= __iram_start__ && TaktArchTrapDispatch < __iram_end__,
-	"Wake IRAM: trap dispatch was not placed in RAM")
+ASSERT(MSIP_IRQHandler >= __iram_start__ && MSIP_IRQHandler < __iram_end__,
+	"Wake IRAM: software interrupt entry was not placed in RAM")
+ASSERT(SYSTIMER_IRQHandler >= __iram_start__ && SYSTIMER_IRQHandler < __iram_end__,
+	"Wake IRAM: timer entry was not placed in RAM")
+ASSERT(MSIP_IRQHandler != SYSTIMER_IRQHandler,
+	"Wake IRAM: software and timer interrupts must have separate entries")
+ASSERT(TaktArchTickHandler >= __iram_start__ && TaktArchTickHandler < __iram_end__,
+	"Wake IRAM: tick handler was not placed in RAM")
 ASSERT(TaktOSSemGiveSlowPath >= __iram_start__ && TaktOSSemGiveSlowPath < __iram_end__,
 	"Wake IRAM: semaphore wake was not placed in RAM")
 ASSERT(TaktQueueHandoffToReceiver >= __iram_start__ && TaktQueueHandoffToReceiver < __iram_end__,
