@@ -8,7 +8,7 @@ Build the libraries first, matching the application's configuration:
 
 | Project | Debug | Release |
 |---|---|---|
-| `IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc` | `Debug` | `Release` |
+| `IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc` | `Debug` | `Release` |
 | `TaktOS/RISCV/rv32/clint/ioc` | `Debug_imac` | `Release_imac` |
 | `TaktOS/KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/ioc` | `Debug` | `Release` |
 

@@ -44,7 +44,8 @@ on TaktOS only:
 | ESP32-C3 | IOsonata_ESP32C3: Release | TaktOS_RV32_INTMTX: Release_imc | Release |
 | ESP32-C6 | IOsonata_ESP32C6: Release | TaktOS_RV32_INTMTX: Release_imac | Release |
 | R9A02G021 | IOsonata_R9A02G021: Release | TaktOS_RV32_CLIC: Release_imac | Release |
-| RP2350 Hazard3 | IOsonata_RP2350_RISCV: Release | TaktOS_RV32_CLINT: Release_imac | Release |
+| RP235xA Hazard3 (Pico 2) | IOsonata_RP235xA_RISCV: Release | TaktOS_RV32_CLINT: Release_imac | Release |
+| RP235xB Hazard3 | IOsonata_RP235xB_RISCV: Release | TaktOS_RV32_CLINT: Release_imac | Release |
 
 For Debug use the corresponding Debug, Debug_imc or Debug_imac
 configurations. Build the MCU library and TaktOS library before the
@@ -183,9 +184,9 @@ See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
 [R9A02 KVB](../KVB/Targets/R9A02G021/TaktOS_R9A02G021_KvbSuite/README.md)
 and the [QEMU regression](../test/qemu_rv32/README.md).
 
-## RP2350 Hazard3 integration
+## RP235x Hazard3 integration
 
-RP2350 core 0 uses the existing CLINT `Debug_imac` / `Release_imac`
+RP235x core 0 uses the existing CLINT `Debug_imac` / `Release_imac`
 libraries without changes to the kernel or context frame. IOsonata supplies
 startup, a RAM vector table with weak MSIP/MTIP entries, and the existing
 required target data. SIO MTIME counts a 1 MHz crystal-derived reference;

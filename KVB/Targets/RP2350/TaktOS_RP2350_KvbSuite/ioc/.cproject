@@ -54,6 +54,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.1453648110.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 								</option>
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.1033468263.rp2350" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
 							</tool>
@@ -78,6 +79,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.921411548.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 								</option>
@@ -106,6 +108,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.1276654623.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 								</option>
@@ -123,16 +126,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.396738537.rp2350" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.1548726001.rp2350" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.67068570.rp2350" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1311444731.rp2350" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
@@ -145,16 +148,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.718669253.rp2350" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.1960216996.rp2350" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Debug_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Debug&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Debug&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.717984443.rp2350" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.627764398.rp2350" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
@@ -236,6 +239,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.950847288.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.104834051.rp2350" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
@@ -261,6 +265,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.856948907.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
@@ -290,6 +295,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.488859970.rp2350" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
@@ -308,16 +314,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580.rp2350" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532.rp2350" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.2024870525.rp2350" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1031295038.rp2350" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
@@ -330,16 +336,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345.rp2350" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903.rp2350" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.752375229.rp2350" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.1637827937.rp2350" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
@@ -421,6 +427,7 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs.950847288.rp2350usb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.assembler.defs" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
 								</option>
 								<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.104834051.rp2350usb" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input" />
@@ -447,6 +454,7 @@
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs.856948907.rp2350usb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="KVB_USB_CDC" />
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
@@ -477,6 +485,7 @@
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs.488859970.rp2350usb" name="Defined symbols (-D)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.compiler.defs" useByScannerDiscovery="true" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="KVB_USB_CDC" />
 									<listOptionValue builtIn="false" value="RP2350" />
+									<listOptionValue builtIn="false" value="PICO_RP2350A=1" />
 									<listOptionValue builtIn="false" value="KVB_PORT_TAKTOS=1" />
 									<listOptionValue builtIn="false" value="TAKT_ARCH_RISCV=1" />
 									<listOptionValue builtIn="false" value="NDEBUG" />
@@ -495,16 +504,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs.1039590580.rp2350usb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths.964960532.rp2350usb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano.2024870525.rp2350usb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys.1031295038.rp2350usb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.c.linker.usenewlibnosys" value="true" valueType="boolean" />
@@ -517,16 +526,16 @@
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs.1532648345.rp2350usb" name="Libraries (-l)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.libs" valueType="libs">
 									<listOptionValue builtIn="false" value="TaktOS_RV32_CLINT" />
-									<listOptionValue builtIn="false" value="IOsonata_RP2350_RISCV" />
+									<listOptionValue builtIn="false" value="IOsonata_RP235xA_RISCV" />
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths.139015903.rp2350usb" name="Library search path (-L)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.paths" valueType="libPaths">
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../RISCV/rv32/clint/ioc/Release_imac&quot;" />
 									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;../../../../../../../IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
 									<listOptionValue builtIn="false" value="&quot;${system_property:iocomposer_home}/IOsonata/RISCV/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/ldscript&quot;" />
-									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP2350/lib/ioc/Release&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/ldscript&quot;" />
+									<listOptionValue builtIn="false" value="&quot;${system_property:iosonata_loc}/IOsonata/RISCV/RPI/RP23/RP235xA/lib/ioc/Release&quot;" />
 								</option>
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano.752375229.rp2350usb" name="Use newlib-nano (--specs=nano.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnano" value="true" valueType="boolean" />
 								<option id="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys.1637827937.rp2350usb" name="Do not use syscalls (--specs=nosys.specs)" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.option.cpp.linker.usenewlibnosys" value="true" valueType="boolean" />
