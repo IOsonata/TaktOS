@@ -100,6 +100,8 @@ both flash scripts. Link maps and image checks covered the library paths,
 boot blocks and interrupt vectors. The RISC-V linker still reports the
 existing executable RAM segment warning.
 
-The [Pico 2 Hazard3 USB result](TaktOS_RP235xA_RISCV_KvbSuite/README.md)
-predates the library split. No hardware results are recorded for the
-reorganized builds yet.
+On Pico 2 (RP235xA), the [Cortex-M33 Release_USB run](TaktOS_RP235xA_ARM_KvbSuite/README.md)
+passed all 12 tests and completed 64 interrupt probes without errors.
+The [Hazard3 USB run](TaktOS_RP235xA_RISCV_KvbSuite/README.md) also passed
+12/12 before the library split. Hardware results are still pending for
+the reorganized Hazard3 project and both RP235xB projects.
