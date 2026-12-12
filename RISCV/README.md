@@ -170,17 +170,18 @@ SysTick. An ordinary HAL Timer handle cannot take an active ICLK MTIMER.
 
 ## Switch and queue measurements
 
-The Pico 2 Hazard3 and ESP32-C6 KVB hardware results below predate the
-separate switch and tick entries. With xPack RISC-V GCC 15.2.0 at `-Os`,
+With separate switch and tick entries and xPack RISC-V GCC 15.2.0 at `-Os`,
 the linked Pico 2 `Release_USB` and C6 `Release` software interrupt paths
 went from 106 to 93 instructions (entry through `mret`, including the
 former dispatcher). These are instruction counts, not cycle measurements.
 
 In the same images the 16-byte queue copy changed from a byte loop in
 `memcpy` to four aligned word loads and stores. The KVB queue test also
-compares the payload. Compare the same KVB builds on hardware after
-rebuilding the matching Release archives. Check yields, queue pairs per
-second, second-pass wake latencies and the 64 interrupt probes.
+compares the payload. The [Pico 2 USB runs](../KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/README.md)
+show 12.8% more yields/s and 61.7% more queue pairs/s. Average interrupt
+callback-to-thread latency fell from 385 to 359 cycles, while the first
+sample rose from 1,745 to 2,086 cycles. The C6 still needs a new hardware
+run with `TaktOS_RV32_INTMTX/Release_imac` and KVB `Release`.
 
 ## Validation
 
@@ -196,9 +197,10 @@ pass 6,153 checks each, including all FP registers and fcsr across
 preemption. Omitting the target-data provider fails at link time as
 intended. There is no F/D MCU hardware validation yet.
 
-Before the switch and queue changes, the 2026-12-07 ESP32-C3 and ESP32-C6
-Release runs and the Pico 2 Hazard3 USB CDC run each passed all 12 KVB
-tests. The maintainer also confirmed the unchanged IOsonata UART PRBS TX
+Pico 2 Hazard3 passed all 12 KVB tests over USB CDC before and after the
+switch and queue changes. Both ESP32-C3 and ESP32-C6 passed all 12 in
+Release on 2026-12-07, before those changes. The maintainer also
+confirmed the unchanged IOsonata UART PRBS TX
 with TaktOS example works on C3 and C6 (receiver statistics not supplied).
 R9A02 hardware validation is deferred because the board is defective.
 
