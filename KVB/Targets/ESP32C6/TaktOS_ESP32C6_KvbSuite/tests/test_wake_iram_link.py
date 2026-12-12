@@ -108,7 +108,7 @@ ret
 		def link(scripts, output):
 			# Put a reference-bearing object before -T, as a compiler driver can.
 			options = ["-melf32lriscv", "--gc-sections", work / "startup.o",
-				"-L", work, "-L", common]
+				"-L", work, "-L", common, "-L", device.parent]
 			for script in scripts:
 				options += ["-T", script]
 			options += ["-o", output]
@@ -131,7 +131,7 @@ ret
 			print("Old script order: rejected by linker")
 
 		good = work / "fixed.elf"
-		r = link([placement, device, symbols], good)
+		r = link([placement, device.name, symbols], good)
 		assert r.returncode == 0, r.stderr
 		r = subprocess.run([sys.executable, str(checker), str(good),
 			"--binary", str(work / "fixed.bin"), "--objcopy", args.toolchain_prefix + "objcopy"],
@@ -170,17 +170,30 @@ ret
 				assert not (work / "bad.bin").exists()
 
 	xml = ET.parse(target / "ioc/.cproject")
-	configs = xml.findall("./storageModule/cconfiguration")
-	diag = next(c for c in configs if c.attrib["id"].endswith(".wakeiram"))
-	for option in diag.iter("option"):
-		if option.attrib.get("superClass", "").endswith(".linker.scriptfile"):
-			paths = [v.attrib["value"].strip('"') for v in option]
-			assert len(paths) == 3
-			assert paths[0] == "../wake_iram.ld" and paths[2] == "../wake_iram_symbols.ld"
-			assert paths[1].endswith("/gcc_esp32c6.ld")
-	configuration = diag.find("./storageModule/configuration")
-	assert "check_wake_iram.py" in configuration.attrib["postbuildStep"]
-	print("PASS: RV32 final copy symbols, flash image and managed script order")
+	configs = xml.findall("./storageModule/cconfiguration/storageModule/configuration")
+	assert {"Debug", "Release", "Release_WakeIRAM"} <= {c.get("name") for c in configs}
+	sibling = target.parents[3].parent / "IOsonata"
+	for config in configs:
+		name = config.get("name")
+		expected = [device.name]
+		if name == "Release_WakeIRAM":
+			expected = ["../wake_iram.ld", device.name, "../wake_iram_symbols.ld"]
+			assert "check_wake_iram.py" in config.attrib["postbuildStep"]
+		for lang in ("c", "cpp"):
+			tool = next(t for t in config.iter("tool")
+				if t.get("superClass", "").endswith("." + lang + ".linker"))
+			options = {o.get("superClass").split(".")[-1]:
+				[v.get("value").strip('"') for v in o] for o in tool.findall("option")}
+			assert options["scriptfile"] == expected, (name, lang)
+			# A stale installed script must not override the sibling HAL archive.
+			for directory in (device.parent, common):
+				relative = directory.relative_to(args.iosonata_root)
+				paths = [p for p in options["paths"] if p.endswith("/" + relative.as_posix())]
+				assert paths, (name, lang, relative)
+				first = (target / "ioc" / name / paths[0]).resolve()
+				assert first == (sibling / relative).resolve(), (name, lang, paths)
+				assert any(p.startswith("${system_property:") for p in paths[1:]), (name, lang, paths)
+	print("PASS: RV32 copy symbols, flash image, managed script order and IOsonata search paths")
 
 
 if __name__ == "__main__":

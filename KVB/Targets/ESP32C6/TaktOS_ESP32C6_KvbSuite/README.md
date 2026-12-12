@@ -35,10 +35,14 @@ Debug_imac/Release_imac for TaktOS:
 Path variables: `iosonata_loc` (folder that holds `IOsonata`) and
 `iocomposer_home`.
 
-Header and library searches use the sibling `IOsonata` checkout first when
-available, followed by the IOcomposer installation paths. Both Debug and
-Release retain this search order. Keep the selected headers and archive at
-the same revision, and clean and rebuild after changing revisions.
+Debug, Release and Release_WakeIRAM search the sibling `IOsonata` checkout
+first for headers, the archive and both linker scripts, then use the
+IOcomposer installation paths. Build the matching IOsonata archive there
+before building KVB. Refresh and clean the managed project after changing
+checkouts. The link command should use `-T "gcc_esp32c6.ld"` with no
+absolute path. That script supplies `Esp32RomClockUpdate` and includes
+`gcc_riscv_flash.ld`. For direct boot the map must show `.reset` at
+`0x42000008`, immediately after the eight-byte flash header.
 
 The IOsonata library is built as rv32imc, the TaktOS library and this project
 as rv32imac. The chip has the A extension, the objects link together.
