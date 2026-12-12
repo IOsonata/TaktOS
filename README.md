@@ -458,7 +458,7 @@ IOsonata architecture (the Land/Roots/Trees/Fruit metaphor and `DevIntrf_t` driv
 - [x] ESP32-C3 new INTMTX/SYSTIMER integration: KVB 12/12 PASS ([Release hardware result](KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md))
 - [x] ESP32-C6 new INTMTX/SYSTIMER integration: KVB 12/12 PASS ([Release hardware result](KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md))
 - [x] Pico 2 RP2350A Cortex-M33: KVB 12/12 PASS ([USB hardware result](KVB/Targets/RP235x/TaktOS_RP235xA_ARM_KvbSuite/results/2026-12-12-release-usb.txt))
-- [x] Pico 2 RP2350A Hazard3 CLINT: KVB 12/12 PASS ([USB hardware result](KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/results/2026-12-12-release-usb.txt))
+- [x] Pico 2 RP2350A Hazard3 CLINT: KVB 12/12 PASS ([USB hardware result](KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/results/2026-12-12-release-usb-rp235xa.txt))
 - [ ] CLIC/MTIMER hardware KVB on R9A02 (deferred: defective board) and RV32 Thread-Metric hardware validation
 - [x] RISC-V IMC, IMAC, F and D QEMU regressions; F/D checks preserve all 32 FP registers and fcsr across preemption
 - [ ] F/D physical MCU hardware validation
