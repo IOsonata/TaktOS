@@ -50,8 +50,23 @@ benchmark identification and the IRQ probe. No kernel startup, timer API
 or scheduler callback is added to the application or HAL.
 
 Scope: Hazard3 core 0, RV32IMAC/ILP32, non-nesting peripheral interrupts.
-Pico 2 TaktOS hardware validation is pending. The generic CLINT regression
-in QEMU is not a test of RP2350 peripherals.
+
+## Pico 2 hardware results, 2026-12-12
+
+The Hazard3 `Release_USB` run at 150 MHz reached `[KVB] END RUN` over
+USB CDC. KVB reported 12 passes out of 12, with zero failures, unsupported,
+skipped or invalid tests. The captured excerpt starts during the mutex tests
+and contains nine complete individual results and the suite summary.
+
+The TIMER0 alarm 0 interrupt probe completed 64 samples with zero trigger
+or ISR errors. The average ISR-to-thread latency was 393 cycles (2.62 us).
+The average from software trigger to thread was 1,237 cycles (8.25 us),
+including alarm setup and HAL dispatch. The longest was 10,292 cycles
+(68.61 us) on the first sample.
+
+The sleep test matched the requested kernel tick counts in all 80 samples.
+The separate jitter test measured all 28 intervals shorter than their nominal
+durations. The largest difference was 41 us for a one-tick request.
 
 ## Build validation, 2026-12-08
 

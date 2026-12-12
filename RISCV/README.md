@@ -11,7 +11,7 @@ hardware fallback. Missing required target data is a link error.
 
 | Library | IOcomposer project | Timer | Current target |
 | --- | --- | --- | --- |
-| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt; RP2350 Hazard3 core 0 (board test pending) |
+| TaktOS_RV32_CLINT | `rv32/clint/ioc` | MTIME / MTIMECMP | QEMU virt; RP2350 Hazard3 core 0 (Pico 2 USB KVB 12/12) |
 | TaktOS_RV32_CLIC | `rv32/clic/ioc` | MTIME / MTIMECMP | R9A02G021 |
 | TaktOS_RV32_INTMTX | `rv32/intmtx/ioc` | SYSTIMER UNIT0 / COMP0 | ESP32-C3, ESP32-C6 |
 
@@ -194,6 +194,5 @@ uses distinct write-one set and clear bits in one register. TIMER0 and
 TIMER1 remain HAL peripherals. Ordinary ISRs must remain non-nesting.
 
 The [Pico 2 KVB project](../KVB/Targets/RP2350/TaktOS_RP2350_KvbSuite/README.md)
-uses the shared benchmark unchanged. IOsonata also supplies a managed
-project linking its shared UART PRBS TaktOS example. Hardware validation
-is pending; this does not add SMP or change RP2350's Arm integration.
+passed all 12 tests with USB CDC logging on Hazard3 core 0 at 150 MHz.
+The IOsonata UART PRBS TaktOS example still awaits a hardware run.
