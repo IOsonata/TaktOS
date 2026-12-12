@@ -130,7 +130,19 @@ clock selection is not supported by these ports.
 
 ## Interrupt ownership
 
-Machine software IRQ 3 enters the common TaktOS context entry directly.
+Machine software IRQ 3 enters `MSIP_IRQHandler` directly. It saves the
+full thread context, clears the software interrupt using the configured
+address and value, and acknowledges the request after the I/O fence.
+It switches to the preselected thread without calling C. The hardware
+vector selects the handler; no cause dispatch is needed on this path.
+
+The timer vector calls `TaktArchTickHandler` with the integer caller-saved
+registers, trap state and any floating-point context protected. The ABI
+preserves the other integer registers. The timer always returns to the
+same thread frame, pending MSIP if a switch is needed. Both entries
+preserve `mcause` for CLIC. Ports that route both interrupts to
+`TaktArchTrapEntry` can still use the shared entry.
+
 CLINT and CLIC reserve MTIP 7 for the scheduler timer. INTMTX reserves
 CPU input 9 for SYSTIMER_TARGET0; C3 also routes FROM_CPU0 to input 3;
 C6 uses its native MSIP source. The HAL vector table supplies the normal
@@ -156,28 +168,39 @@ leaving TAU channels free. Do not change the R9A02 CPU clock while the
 scheduler is running without reconfiguring the tick, as with CPU-clock
 SysTick. An ordinary HAL Timer handle cannot take an active ICLK MTIMER.
 
+## Switch and queue measurements
+
+The Pico 2 Hazard3 and ESP32-C6 KVB hardware results below predate the
+separate switch and tick entries. With xPack RISC-V GCC 15.2.0 at `-Os`,
+the linked Pico 2 `Release_USB` and C6 `Release` software interrupt paths
+went from 106 to 93 instructions (entry through `mret`, including the
+former dispatcher). These are instruction counts, not cycle measurements.
+
+In the same images the 16-byte queue copy changed from a byte loop in
+`memcpy` to four aligned word loads and stores. The KVB queue test also
+compares the payload. Compare the same KVB builds on hardware after
+rebuilding the matching Release archives. Check yields, queue pairs per
+second, second-pass wake latencies and the 64 interrupt probes.
+
 ## Validation
 
-The prior C6 KVB hardware results were obtained using the previous
-implementation; they do not validate this architecture refactoring.
-C3, C6 and R9A02 Debug and Release command-line compile/link checks use their
-managed project source lists, production core MCU objects and xPack
-RISC-V GCC 15.2.0. Standalone HAL links without TaktOS pass for all three MCUs. The CLINT
-QEMU regression passes 6,077 checks with zero failures in both normal
-and inline RV32IMC builds and in the RV32IMAC build; omitting the target-data provider fails at link
-time as intended. C6 wake-IRAM link regression passes. The 2026-12-07 ESP32-C3 Release hardware run passed 12/12 KVB tests
-with no failures, unsupported, skipped or invalid tests. The 2026-12-07 ESP32-C6 Release hardware run also passed 12/12 KVB tests
-with no failures, unsupported, skipped or invalid tests. The maintainer
-also confirmed the unchanged IOsonata UART PRBS TX with TaktOS example
-works on both C3 and C6 (receiver statistics not supplied). R9A02 board
-validation is deferred because the board is defective. The Pico 2
-RP2350A CLINT hardware run passed all 12 KVB tests over USB CDC.
+All 24 managed architecture configurations build in Eclipse Embedded CDT
+(three architectures, four ISA variants, two build profiles). The managed
+KVB builds link for RP235xA/B Hazard3 (`Release_USB`), C3, C6 and R9A02
+(`Release`), and C6 (`Release_WakeIRAM`). The C6 wake-IRAM placement
+regression also passes.
 
-All 24 managed architecture configurations compile in a command-line
-cross-build using their ISA/ABI options (three architectures, four ISA
-variants, two build profiles). Hardware-FP variants pass the CLINT QEMU
-regression (6,146 checks each for F and D), including all FP registers and
-fcsr across preemption. There is no F/D MCU hardware validation yet.
+The CLINT QEMU regression covers normal, inline and shared-entry builds
+for each ISA. IMC and IMAC pass 6,084 checks each. The F and D variants
+pass 6,153 checks each, including all FP registers and fcsr across
+preemption. Omitting the target-data provider fails at link time as
+intended. There is no F/D MCU hardware validation yet.
+
+Before the switch and queue changes, the 2026-12-07 ESP32-C3 and ESP32-C6
+Release runs and the Pico 2 Hazard3 USB CDC run each passed all 12 KVB
+tests. The maintainer also confirmed the unchanged IOsonata UART PRBS TX
+with TaktOS example works on C3 and C6 (receiver statistics not supplied).
+R9A02 hardware validation is deferred because the board is defective.
 
 See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
 [C6 KVB](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md),

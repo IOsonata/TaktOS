@@ -11,8 +11,7 @@ Alignment requirements:
   - storage must be 4-byte aligned.
   - itemSize must be a non-zero multiple of 4.
   - data pointer passed to Send / Receive must be 4-byte aligned.
-  fast_copy() uses word-sized LDM/STM which require 4-byte alignment on all
-  supported targets.  Alignment cannot be silently relaxed.  Use
+  TaktQueueFastCopy() copies aligned words on all targets. Use
   __attribute__((aligned(4))) on all queue backing buffers.
 
 Buffer sizing:
@@ -123,6 +122,79 @@ bool TaktQueueHandoffToReceiver(TaktOSQueue_t *pQue, const void *pData);
  */
 bool TaktQueueHandoffFromSender(TaktOSQueue_t *pQue);
 
+/**
+ * @brief	Word-aligned fast memory copy for fixed small sizes.
+ *
+ * Both queue paths check alignment and require whole words. RV32 GCC
+ * at -Os lowers a 16-byte struct assignment to a byte-wise memcpy call.
+ * Copy aligned words instead, including during a direct handoff.
+ *
+ * @param	pDst  : Destination pointer (must be 4-byte aligned).
+ * @param	pSrc  : Source pointer (must be 4-byte aligned).
+ * @param	Size  : Number of bytes to copy (must be a multiple of 4).
+ */
+TAKT_ALWAYS_INLINE void TaktQueueFastCopy(void *pDst, const void *pSrc, uint32_t Size) {
+#if defined(__riscv) && (__riscv_xlen == 32) && (defined(__GNUC__) || defined(__clang__))
+	uint8_t *dst = (uint8_t *)__builtin_assume_aligned(pDst, 4);
+	const uint8_t *src = (const uint8_t *)__builtin_assume_aligned(pSrc, 4);
+
+	if (TAKT_LIKELY(Size == 16u))
+	{
+		TAKT_MEMCPY(dst, src, 4u);
+		TAKT_MEMCPY(dst + 4, src + 4, 4u);
+		TAKT_MEMCPY(dst + 8, src + 8, 4u);
+		TAKT_MEMCPY(dst + 12, src + 12, 4u);
+		return;
+	}
+	if (Size == 4u || Size == 8u)
+	{
+		TAKT_MEMCPY(dst, src, 4u);
+		if (Size == 8u)
+		{
+			TAKT_MEMCPY(dst + 4, src + 4, 4u);
+		}
+		return;
+	}
+	while (Size >= 4u)
+	{
+		TAKT_MEMCPY(dst, src, 4u);
+		dst += 4;
+		src += 4;
+		Size -= 4u;
+	}
+#else
+    if (TAKT_LIKELY(Size == 16u))
+    {
+        typedef struct { uint32_t w[4]; } b16;
+        *(b16*)pDst = *(const b16*)pSrc;
+    }
+    else if (Size == 32u)
+    {
+        typedef struct { uint32_t w[8]; } b32;
+        *(b32*)pDst = *(const b32*)pSrc;
+    }
+    else if (Size == 8u)
+    {
+        typedef struct { uint32_t w[2]; } b8;
+        *(b8*)pDst = *(const b8*)pSrc;
+    }
+    else if (Size == 4u)
+    {
+        *(uint32_t*)pDst = *(const uint32_t*)pSrc;
+    }
+    else if (Size == 12u)
+    {
+        typedef struct { uint32_t w[3]; } b12;
+        *(b12*)pDst = *(const b12*)pSrc;
+    }
+    else
+    {
+        TAKT_MEMCPY(pDst, pSrc, Size);
+    }
+#endif
+}
+
+
 #ifndef TAKT_INLINE_OPTIMIZATION
 /**
  * @brief	Send an item to the queue.
@@ -163,49 +235,6 @@ TaktOSErr_t TaktOSQueueSend(TaktOSQueue_t *pQue, const void *pData, bool bBlocki
 TaktOSErr_t TaktOSQueueReceive(TaktOSQueue_t *pQue, void *pData, bool bBlocking, uint32_t TimeoutTicks);
 
 #else
-/**
- * @brief	Word-aligned fast memory copy for fixed small sizes.
- *
- * Uses struct-assignment to let the compiler emit LDM/STM for sizes 4, 8,
- * 12, 16, and 32 bytes (~8 cycles regardless of word count).  Sizes that do
- * not match a known case fall back to TAKT_MEMCPY.
- *
- * @param	pDst  : Destination pointer (must be 4-byte aligned).
- * @param	pSrc  : Source pointer (must be 4-byte aligned).
- * @param	Size  : Number of bytes to copy (must be a multiple of 4).
- */
-TAKT_ALWAYS_INLINE void TaktQueueFastCopy(void *pDst, const void *pSrc, uint32_t Size) {
-    if (TAKT_LIKELY(Size == 16u))
-    {
-        typedef struct { uint32_t w[4]; } b16;
-        *(b16*)pDst = *(const b16*)pSrc;
-    }
-    else if (Size == 32u)
-    {
-        typedef struct { uint32_t w[8]; } b32;
-        *(b32*)pDst = *(const b32*)pSrc;
-    }
-    else if (Size == 8u)
-    {
-        typedef struct { uint32_t w[2]; } b8;
-        *(b8*)pDst = *(const b8*)pSrc;
-    }
-    else if (Size == 4u)
-    {
-        *(uint32_t*)pDst = *(const uint32_t*)pSrc;
-    }
-    else if (Size == 12u)
-    {
-        typedef struct { uint32_t w[3]; } b12;
-        *(b12*)pDst = *(const b12*)pSrc;
-    }
-    else
-    {
-        TAKT_MEMCPY(pDst, pSrc, Size);
-    }
-}
-
-
 /**
  * @brief	Advance the write pointer and claim one ring-buffer slot.
  *

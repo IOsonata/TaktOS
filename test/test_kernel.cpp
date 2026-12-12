@@ -8,7 +8,7 @@ MC/DC requirement: every boolean condition in every decision must be shown
 to independently affect the outcome.  See TaktOS Engineering Spec 13.
 
 Build (no CMake  single compile command, run from the test/ directory):
-  g++ -std=c++20 -O0 -g -DTAKT_ARCH_STUB=1 -DTAKT_TEST_ACCESS=1
+  g++ -std=c++20 -O0 -g -DTAKT_ARCH_STUB=1 -DTAKT_TEST_ACCESS=1 -D__ARM_ARCH_7EM__=1
       -I../include -I../ARM/include -I.
       test_kernel.cpp takt_arch_stub.cpp
       ../src/taktos.cpp ../src/taktos_thread.cpp
@@ -425,6 +425,26 @@ extern "C" TaktOSThread_t *TaktTestGetDeferredYieldFor(void);
 extern "C" void            TaktTestSetDeferredYieldFor(TaktOSThread_t *t);
 extern "C" void TaktKernelTickHandler(void);
 
+// The host switch stub leaves pCurrent on the outgoing stack. This lets a
+// tick run deterministically after self-destruction but before the switch.
+static void test_tick_during_exit(void)
+{
+	TaktOSCfg_t cfg = { .KernClockHz = 1000000u };
+	TaktOSThread_t *exiting;
+	TaktOSThread_t *next;
+
+	SUITE("tick_during_exit");
+	TaktOSInit(&cfg);
+	next = MakeThread(gStack0, sizeof(gStack0), 1u);
+	exiting = MakeThread(gStack1, sizeof(gStack1), 2u);
+	g_TaktosCtx.pCurrent = exiting;
+	CHECK(TaktOSThreadDestroy(exiting) == TAKTOS_OK);
+	CHECK(exiting->State == TAKTOS_DEAD);
+	CHECK(TaktOSThreadGuardCheck(exiting));
+	TaktKernelTickHandler();
+	CHECK(g_TaktosCtx.pNextThread == next);
+}
+
 static void test_deferred_yield(void)
 {
     SUITE("deferred_yield");
@@ -532,8 +552,7 @@ static void test_handoff_guarantee(void)
     CHECK(tA->State            == TAKTOS_BLOCKED);
     CHECK(tB->State            == TAKTOS_READY);  // B still ready, deferred one turn
 
-    //  Case B 
-    TaktOSCfg_t cfg = { .KernClockHz     = 1000000u };
+    //  Case B
     TaktOSInit(&cfg);
 
     tA = MakeThread(gStack0, sizeof(gStack0), 5u);
@@ -566,6 +585,7 @@ int main(void)
     test_queue();
     test_suspend_blocked();
     test_dead_state();
+    test_tick_during_exit();
     test_yield_caller_check();
     test_deferred_yield();
     test_handoff_guarantee();

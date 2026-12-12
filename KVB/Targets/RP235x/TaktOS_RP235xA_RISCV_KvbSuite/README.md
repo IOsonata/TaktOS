@@ -10,6 +10,10 @@ identifies Hazard3 RV32IMAC core 0 at 150 MHz with a 1 kHz tick and
 `mcycle` timing. All 12 tests passed. None failed, were skipped, or were
 reported as unsupported or invalid.
 
+This is the baseline before the RV32 software interrupt and queue copy
+optimizations. Rebuild `TaktOS_RV32_CLINT/Release_imac` and then this
+project's `Release_USB` configuration for a comparison run.
+
 All 64 TIMER0 alarm 0 probes completed without trigger or ISR errors.
 The interrupt callback posted a semaphore to wake the waiting thread.
 

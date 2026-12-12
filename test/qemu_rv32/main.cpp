@@ -256,6 +256,31 @@ static void CheckFpContext(void)
 }
 #endif
 
+// One slot forces the ring to wrap on every transfer. Check both ends
+// of each copy, including the words between the first and last.
+static bool CheckQueueCopy(uint32_t words)
+{
+	TaktOSQueue_t queue;
+	uint32_t storage[19] = {};
+	uint32_t tx[17];
+	uint32_t rx[19] = {};
+	uint32_t i;
+
+	for (i = 0; i < words; ++i)
+	{
+		tx[i] = 0x12345678u + i;
+	}
+	if (TaktOSQueueInit(&queue, storage + 1, words * sizeof(uint32_t), 1u) != TAKTOS_OK ||
+		TaktOSQueueSend(&queue, tx, false, TAKTOS_NO_WAIT) != TAKTOS_OK ||
+		TaktOSQueueReceive(&queue, rx + 1, false, TAKTOS_NO_WAIT) != TAKTOS_OK)
+	{
+		return false;
+	}
+	return storage[0] == 0u && storage[words + 1] == 0u &&
+		rx[0] == 0u && rx[words + 1] == 0u &&
+		memcmp(tx, rx + 1, words * sizeof(uint32_t)) == 0;
+}
+
 static void MainThread(void *)
 {
     puts_("TaktOS QEMU test start\n");
@@ -336,6 +361,13 @@ static void MainThread(void *)
     }
 
     //--- 10. queue: blocked consumer, thread sends ------------------------
+	CHECK(CheckQueueCopy(1u));
+	CHECK(CheckQueueCopy(2u));
+	CHECK(CheckQueueCopy(3u));
+	CHECK(CheckQueueCopy(4u));
+	CHECK(CheckQueueCopy(5u));
+	CHECK(CheckQueueCopy(8u));
+	CHECK(CheckQueueCopy(17u));
     CHECK(TaktOSQueueInit(&s_Q, s_QBuf, 16u, 4u) == TAKTOS_OK);
     hQ = TaktOSThreadCreate(s_QMem, sizeof(s_QMem), QThread, nullptr, 18);
     Sleep(1);

@@ -23,6 +23,10 @@ _start:
 1: j 1b
 
 .section .vectors, "ax"
+#if defined(TEST_SHARED_TRAP_ENTRY)
+#define MSIP_IRQHandler TaktArchTrapEntry
+#define MTIP_IRQHandler TaktArchTrapEntry
+#endif
 .option push
 .option norvc
 .balign 256

@@ -28,9 +28,9 @@ def main():
 			text=True, capture_output=True)
 
 	groups = {
-		"kernel": ["TaktArchTrapDispatch", "TaktOSSemGiveSlowPath",
+		"kernel": ["TaktOSSemGiveSlowPath",
 			"TaktQueueHandoffToReceiver", "TaktOSMutexUnlockSlowPath"],
-		"TaktKernelTick": ["TaktOSTickInit"],
+		"TaktKernelTick": ["TaktOSTickInit", "TaktArchTickHandler"],
 		"kvb_port_taktos": ["kvb_sem_post"],
 		"kvb_test_time": ["kvb_rt_sem_waiter_thread", "kvb_rt_queue_receiver_thread",
 			"kvb_rt_mutex_waiter_thread"],
@@ -78,11 +78,15 @@ ResetEntryInit:
 .balign 256
 .global RISCV_VectorTable
 RISCV_VectorTable:
-j TaktArchTrapEntry
+j MSIP_IRQHandler
+j SYSTIMER_IRQHandler
 .space 256
 .section .iram.text.entry,"ax"
-.global TaktArchTrapEntry
-TaktArchTrapEntry:
+.global MSIP_IRQHandler
+MSIP_IRQHandler:
+ret
+.global SYSTIMER_IRQHandler
+SYSTIMER_IRQHandler:
 ret
 .section .iram.text,"ax"
 .global RISCV_TrapHandler
