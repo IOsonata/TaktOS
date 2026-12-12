@@ -21,8 +21,8 @@ The project links the reusable TaktOS_RV32_INTMTX archive and the IOsonata MCU
 archive. TaktOS implements SYSTIMER with INTMTX directly; the HAL supplies
 only target data and startup clocks/vectors. The application platform
 source contains benchmark identification and the interrupt probe.
-Clean-build both archives. The new architecture passed Release hardware
-validation on 2026-12-07.
+Clean-build both archives. The Release hardware runs below cover the
+INTMTX port before and after the RV32 switch and queue changes.
 
 ## Dependencies
 
@@ -70,6 +70,43 @@ non-nesting handlers. IOsonata supplies the clock and target data; TaktOS
 owns system timer and routing. Both TIMG channels remain free.
 
 ## Validation
+
+### INTMTX/SYSTIMER Release after the RV32 switch and queue changes, 2026-12-12
+
+The [new KVB log](results/2026-12-12-release-intmtx-optimized.txt) and the
+[2026-12-07 baseline](results/2026-12-07-release-intmtx.txt) report
+the same settings: ESP32-C6-DevKitC-1 at 160 MHz, 1 kHz tick, GCC 15.2.0,
+size optimization and 16-byte queue messages. Both are normal Release
+runs, not the WakeIRAM diagnostic. Both passed all 12 tests, all 80 sleep
+samples matched the requested tick counts, and all 64 interrupt probes
+completed without trigger or ISR errors.
+
+| KVB measurement | Before | After |
+|---|---:|---:|
+| Cooperative yields/s | 679,829 | 764,648 |
+| Queue send/receive pairs/s | 239,048 | 397,219 |
+| Semaphore wake, pass 2 (cycles) | 321 | 295 |
+| Queue wake, pass 2 (cycles) | 488 | 337 |
+| Mutex wake, pass 2 (cycles) | 365 | 339 |
+| Trigger to KVB callback, average (cycles) | 176 | 176 |
+| KVB callback to thread, average (cycles) | 391 | 365 |
+| Trigger to thread, average (cycles) | 567 | 541 |
+| KVB callback to thread, maximum (cycles) | 994 | 969 |
+| Trigger to thread, maximum (cycles) | 2,828 | 2,803 |
+
+The 10-second yield rate rose 12.5%. The same-thread queue test, which
+checks the payload, completed 66.2% more pairs per second. Uncontended
+semaphore and mutex throughput changed by less than 0.04%.
+
+Each second-pass wake time was identical across its 64 samples. The
+semaphore and mutex saved 26 cycles each. The queue saved 151 cycles.
+The interrupt callback posts a semaphore; its average time to the waiting
+thread fell by the same 26 cycles, from 2.44 to 2.28 us.
+
+The largest first-pass wake times were on sample 1: 772 cycles for the
+semaphore, 12,234 for the queue (76.46 us) and 13,144 for the mutex
+(82.15 us). The separate jitter test measured 28 early intervals and no
+late intervals. The largest deviation was 241 us on a one-tick sleep.
 
 ### INTMTX/SYSTIMER Release hardware result — 2026-12-07
 

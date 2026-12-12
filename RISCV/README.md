@@ -177,11 +177,21 @@ former dispatcher). These are instruction counts, not cycle measurements.
 
 In the same images the 16-byte queue copy changed from a byte loop in
 `memcpy` to four aligned word loads and stores. The KVB queue test also
-compares the payload. The [Pico 2 USB runs](../KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/README.md)
-show 12.8% more yields/s and 61.7% more queue pairs/s. Average interrupt
-callback-to-thread latency fell from 385 to 359 cycles, while the first
-sample rose from 1,745 to 2,086 cycles. The C6 still needs a new hardware
-run with `TaktOS_RV32_INTMTX/Release_imac` and KVB `Release`.
+compares the payload. The hardware runs compare each board with its own
+baseline at the same clock and compiler settings.
+
+| KVB measurement | [Pico 2 Hazard3, 150 MHz](../KVB/Targets/RP235x/TaktOS_RP235xA_RISCV_KvbSuite/README.md) | [ESP32-C6, 160 MHz](../KVB/Targets/ESP32C6/TaktOS_ESP32C6_KvbSuite/README.md) |
+|---|---:|---:|
+| Cooperative yields/s | +12.8% | +12.5% |
+| Queue send/receive pairs/s | +61.7% | +66.2% |
+| Queue wake, pass 2 (cycles) | 411 to 293 | 488 to 337 |
+| Interrupt callback to thread, average (cycles) | 385 to 359 | 391 to 365 |
+| Interrupt callback to thread, maximum (cycles) | 1,745 to 2,086 | 994 to 969 |
+
+Both boards saved 26 cycles on average from the callback to the waiting
+thread. The maximum occurred on sample 1 in all four runs and increased
+only on the Pico 2. The interrupt sources differ: TIMER0 alarm 0 on
+Pico 2 and FROM_CPU_INTR1 on C6.
 
 ## Validation
 
@@ -197,11 +207,11 @@ pass 6,153 checks each, including all FP registers and fcsr across
 preemption. Omitting the target-data provider fails at link time as
 intended. There is no F/D MCU hardware validation yet.
 
-Pico 2 Hazard3 passed all 12 KVB tests over USB CDC before and after the
-switch and queue changes. Both ESP32-C3 and ESP32-C6 passed all 12 in
-Release on 2026-12-07, before those changes. The maintainer also
-confirmed the unchanged IOsonata UART PRBS TX
-with TaktOS example works on C3 and C6 (receiver statistics not supplied).
+Pico 2 Hazard3 and ESP32-C6 passed all 12 KVB tests before and after the
+switch and queue changes. ESP32-C3 passed all 12 in Release on 2026-12-07,
+before those changes. The maintainer also confirmed the unchanged IOsonata
+UART PRBS TX with TaktOS example works on C3 and C6 (receiver statistics
+not supplied).
 R9A02 hardware validation is deferred because the board is defective.
 
 See [C3 KVB](../KVB/Targets/ESP32C3/TaktOS_ESP32C3_KvbSuite/README.md),
